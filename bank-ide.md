@@ -1,0 +1,8 @@
+# Bank Ide
+Status: `baru` → `siap` → `naskah` → `jadi` → `tayang`
+
+| No | Pilar | Ide / Judul | Status | Catatan |
+|----|-------|-------------|--------|---------|
+| 1 | Overthinking | Kenapa susah tidur padahal capek | baru | |
+| 2 | Hubungan | Kenapa kita gak enakan nolak orang | baru | |
+| 3 | Emosi | Capek tapi gak ngapa-ngapain | baru | |
