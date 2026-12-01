@@ -1,0 +1,9 @@
+      - name: Simpan permanen ke Release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="konten-$(date -u +%F-%H%M)"
+          VID=$(ls -t 05_video/final/*.mp4 | head -1)
+          CAP=$(ls -t 06_caption/*.md | head -1)
+          gh release create "$TAG" "$VID" "$CAP" --title "Konten $(date -u +%F)" --notes "Hasil produksi harian"
