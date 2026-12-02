@@ -1,9 +1,63 @@
+name: Produksi konten harian
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 05:00 WIB setiap hari
+  workflow_dispatch:
+    inputs:
+      sampai:
+        description: "naskah | suara | video | semua"
+        default: "semua"
+
+permissions:
+  contents: write
+
+jobs:
+  produksi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev \
+            libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 \
+            libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+          pip install edge-tts
+          cd video && npm install --no-audit --no-fund
+      - name: Produksi
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/harian.py --sampai "${{ inputs.sampai || 'semua' }}"
+      - name: Simpan video untuk diunduh
+        uses: actions/upload-artifact@v4
+        with:
+          name: konten-harian
+          path: |
+            05_video/final/*.mp4
+            06_caption/*.md
+          retention-days: 14
       - name: Simpan permanen ke Release
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="konten-$(date -u +%F-%H%M)"
-          VID=$(ls -t 05_video/final/*.mp4 | head -1)
-          CAP=$(ls -t 06_caption/*.md | head -1)
-          gh release create "$TAG" "$VID" "$CAP" --title "Konten $(date -u +%F)" --notes "Hasil produksi harian"
+          VID=$(ls -t 05_video/final/*.mp4 2>/dev/null | head -1)
+          CAP=$(ls -t 06_caption/*.md 2>/dev/null | head -1)
+          if [ -n "$VID" ]; then
+            gh release create "konten-$(date -u +%F-%H%M)" "$VID" "$CAP" \
+              --title "Konten $(date -u +%F)" --notes "Hasil produksi harian"
+          fi
+      - name: Catat perubahan ke repo
+        run: |
+          git config user.name "produksi-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add status.json 01_ide 02_naskah 03_voiceover 06_caption _otomatis/laporan
+          git diff --cached --quiet || (git commit -m "produksi harian $(date -u +%F)" && git push)
