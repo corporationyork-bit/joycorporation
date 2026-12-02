@@ -18,7 +18,7 @@ permissions:
 jobs:
   produksi:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Pakai skrip terbaru
@@ -27,7 +27,17 @@ jobs:
             cp harian.py scripts/harian.py
             echo "SKRIP BARU DIPAKAI"
           fi
-          grep -c llm_gemini scripts/harian.py || true
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("scripts/harian.py")
+          s = p.read_text(encoding="utf-8")
+          kunci = 'jalankan(["node", "scripts/siapkan.mjs", str(n)], video)\n'
+          tambah = kunci + '    try:\n        jalankan([sys.executable, "scripts/gambar.py"], ROOT)\n    except Exception as e:\n        print("Gambar dilewati:", e)\n'
+          if "gambar.py" not in s and kunci in s:
+              p.write_text(s.replace(kunci, tambah), encoding="utf-8")
+              print("PATCH GAMBAR DIPASANG")
+          PY
+          ls scripts
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
