@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pusat Kontrol — Konten Psikologi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0d10">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#0d0d10;--card:#17171c;--line:#332d22;--text:#f1ece2;--muted:#a49c8c;--accent:#d4af37;--accent2:#e8c96a;--num:#2a2310;--bad:#f08a8a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#faf6ec;--card:#fff;--line:#e3d9bf;--text:#211c10;--muted:#6f6650;--accent:#8a6a0a;--accent2:#a0721a;--num:#f5ecc9;--bad:#c0392b;color-scheme:light}}
@@ -94,6 +98,7 @@ function render(){
 }
 document.addEventListener("click",function(ev){
  var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+ if(a=="nilai"){bukaSkor(v);return}
  if(a=="hapusv"){hapusVideo(v);return}
  if(a=="tok"){try{var tk=document.getElementById("tk").value.trim();if(tk){localStorage.setItem("gh-token",tk);alert("Token tersimpan di HP ini.");render()}}catch(e){alert("Gagal menyimpan token.")}return}
  if(a=="buka"){bukaFile(b.dataset.v,b.dataset.f);return}
@@ -112,6 +117,12 @@ document.addEventListener("click",function(ev){
  save();render();
 });
 document.addEventListener("change",function(ev){var i=ev.target;if(i.dataset.a=="an"){var e=S.eps.filter(function(x){return x.id==i.dataset.v})[0];e[i.dataset.f]=+i.value||0;save();render()}});
+function bukaSkor(ep){var o=document.getElementById("o-"+ep);if(!o)return;o.style.whiteSpace="pre-wrap";o.textContent="Memuat...";
+fetch("09_analitik/skor/"+ep+".json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+ var t="SKOR "+d.skor+"/10 \u00b7 "+d.putusan+"\n\n";
+ (d.rincian||[]).forEach(function(x){t+=x.judul+": "+x.nilai+"/2\n"+x.catatan+"\n\n"});
+ if(d.saran)t+="Saran perbaikan:\n"+d.saran;
+ o.textContent=t}).catch(function(){o.textContent="Belum ada penilaian untuk episode ini."})}
 function adaToken(){try{return !!localStorage.getItem("gh-token")}catch(e){return false}}
 function hapusVideo(ep){
  var tok="";try{tok=localStorage.getItem("gh-token")||""}catch(e){}
@@ -128,10 +139,11 @@ function loadHasil(){var el=document.getElementById("hs");
 fetch("status.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
  var L=(d.topik_terpakai||[]).slice().reverse();
  if(!L.length){el.innerHTML='<p class="m">Belum ada episode dari mesin otomatis.</p>';return}
- el.innerHTML=L.map(function(t){return'<div class="card"><h2>'+esc(t.ep)+' · '+esc(t.topik)+'</h2><p class="m">'+esc(t.tanggal||"")+' · '+esc(t.status||"")+'</p><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="02_naskah">Baca naskah</button><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="06_caption">Caption</button><button data-a="putar" data-v="'+esc(t.ep)+'">Putar video</button><a class="btn" target="_blank" rel="noopener" href="'+repoUrl()+'/releases">Unduh</a><button class="x" data-a="hapusv" data-v="'+esc(t.ep)+'">Hapus video</button><div class="m" id="o-'+esc(t.ep)+'" style="white-space:pre-wrap;margin-top:8px"></div></div>'}).join("")
+ el.innerHTML=L.map(function(t){return'<div class="card"><h2>'+esc(t.ep)+' · '+esc(t.topik)+'</h2><p class="m">'+esc(t.tanggal||"")+' · '+esc(t.status||"")+(t.skor!=null?' · Skor '+esc(t.skor)+'/10':'')+'</p><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="02_naskah">Baca naskah</button><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="06_caption">Caption</button><button data-a="nilai" data-v="'+esc(t.ep)+'">Penilaian</button><button data-a="putar" data-v="'+esc(t.ep)+'">Putar video</button><a class="btn" target="_blank" rel="noopener" href="'+repoUrl()+'/releases">Unduh</a><button class="x" data-a="hapusv" data-v="'+esc(t.ep)+'">Hapus video</button><div class="m" id="o-'+esc(t.ep)+'" style="white-space:pre-wrap;margin-top:8px"></div></div>'}).join("")
 }).catch(function(){el.innerHTML='<p class="m">Data belum bisa dibaca. Buka halaman ini lewat alamat GitHub Pages: corporationyork-bit.github.io/joycorporation/</p>'})}
 function bukaFile(ep,f){var o=document.getElementById("o-"+ep);if(!o)return;o.textContent="Memuat...";
 fetch(f+"/"+ep+".md?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){o.textContent=t}).catch(function(){o.textContent="File belum ada. Mungkin belum dibuat oleh mesin."})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 S=load();render();
 </script>
 </body>
