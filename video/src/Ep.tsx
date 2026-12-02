@@ -2,6 +2,7 @@ import React from 'react';
 import {
   AbsoluteFill,
   Audio,
+  Img,
   Sequence,
   interpolate,
   spring,
@@ -25,11 +26,11 @@ const PALET: [string, string][] = [
 ];
 
 type Token = {t: string; mulai: number; selesai: number};
-type Adegan = {no: number; teks: string; mulai: number; selesai: number; token: Token[]};
+type Adegan = {no: number; teks: string; mulai: number; selesai: number; token: Token[]; gambar?: string};
 
 const Adegan: React.FC<{a: Adegan}> = ({a}) => {
   const frame = useCurrentFrame(); // waktu lokal adegan
-  const {fps} = useVideoConfig();
+  const {fps, durationInFrames} = useVideoConfig();
   const t = frame / fps + a.mulai; // waktu absolut (detik), dikunci ke timing kata
   const [c1, c2] = PALET[(a.no - 1) % PALET.length];
   const masuk = spring({frame, fps, durationInFrames: 8, config: {damping: 200}});
@@ -37,19 +38,46 @@ const Adegan: React.FC<{a: Adegan}> = ({a}) => {
 
   return (
     <AbsoluteFill style={{background: `linear-gradient(160deg, ${c1}, ${c2})`}}>
-      {/* bentuk dekoratif di area aman tengah */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 540 - 260,
-          top: 560,
-          width: 520,
-          height: 520,
-          borderRadius: '50%',
-          background: 'rgba(255,255,255,0.10)',
-          transform: `scale(${denyut * (0.9 + 0.1 * masuk)})`,
-        }}
-      />
+      {a.gambar ? (
+        <>
+          <Img
+            src={staticFile(a.gambar)}
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              transform: `scale(${1 + 0.1 * (frame / Math.max(1, durationInFrames))})`,
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              right: 0,
+              bottom: 0,
+              background:
+                'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.10) 40%, rgba(0,0,0,0.78) 100%)',
+            }}
+          />
+        </>
+      ) : (
+        <div
+          style={{
+            position: 'absolute',
+            left: 540 - 260,
+            top: 560,
+            width: 520,
+            height: 520,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.10)',
+            transform: `scale(${denyut * (0.9 + 0.1 * masuk)})`,
+          }}
+        />
+      )}
       <div
         style={{
           position: 'absolute',
