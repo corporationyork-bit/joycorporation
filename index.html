@@ -37,27 +37,6 @@ nav button.on{color:var(--accent)}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .ov{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
 textarea{width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:ui-monospace,monospace;font-size:.75rem}
-
-/* ===== PLAYER STYLES (baru) ===== */
-.player-wrap{position:relative;width:100%;max-width:360px;margin:12px 0 4px;border-radius:12px;overflow:hidden;background:#0f172a;aspect-ratio:9/16;cursor:pointer}
-.player-poster{
-  position:absolute;inset:0;
-  background:linear-gradient(160deg,#1e3a8a 0%,#312e81 45%,#1e1b4b 100%);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  color:#e0e7ff;text-align:center;padding:20px;
-}
-.player-poster .label{font-size:.9rem;opacity:.85;margin-bottom:6px}
-.player-poster .ep{font-size:1.05rem;font-weight:600;line-height:1.3;margin-bottom:18px}
-.player-poster .play-btn{
-  width:64px;height:64px;border-radius:50%;
-  background:rgba(255,255,255,.92);color:#1e1b4b;
-  display:flex;align-items:center;justify-content:center;
-  font-size:28px;box-shadow:0 4px 20px rgba(0,0,0,.35);
-  transition:transform .15s;
-}
-.player-wrap:hover .play-btn{transform:scale(1.08)}
-.player-wrap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.player-wrap.playing .player-poster{display:none}
 </style>
 </head>
 <body>
@@ -106,6 +85,7 @@ function render(){
   h+='<h1>Tautan &amp; cadangan</h1><div class="card"><h2>Repo GitHub</h2><input id="rp" placeholder="namakamu/konten-psikologi" value="'+esc(S.repo)+'"><button data-a="repo">Simpan</button></div>';
   if(S.repo)h+='<div class="card"><h2>Buka di GitHub</h2><a class="btn" target="_blank" rel="noopener" href="'+link("/actions")+'">Actions</a><a class="btn" target="_blank" rel="noopener" href="'+link("/blob/main/01_ide/bank-ide.md")+'">Bank ide</a><a class="btn" target="_blank" rel="noopener" href="'+link("/blob/main/status.json")+'">status.json</a><a class="btn" target="_blank" rel="noopener" href="'+link("/blob/main/AGENTS.md")+'">AGENTS.md</a></div>';
   h+='<div class="card"><h2>Tempat unggah</h2><a class="btn" target="_blank" rel="noopener" href="https://www.tiktok.com/tiktokstudio/upload">TikTok</a><a class="btn" target="_blank" rel="noopener" href="https://studio.youtube.com">YouTube</a><a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com">Instagram</a><a class="btn" target="_blank" rel="noopener" href="https://member.bilibili.com/platform/upload/video/frame">Bilibili</a></div>';
+  h+='<div class="card"><h2>Token GitHub (untuk hapus video)</h2><p class="m">'+(adaToken()?"Token sudah tersimpan di HP ini.":"Belum ada token.")+' Buat token khusus repo ini dengan izin Contents: Read and write. Jangan kirim token ke siapa pun.</p><input id="tk" type="password" placeholder="github_pat_..."><button data-a="tok">Simpan token</button></div>';
   h+='<div class="card"><h2>Cadangan data</h2><p class="m">Data tersimpan di browser HP ini saja. Salin teks ini sebagai cadangan, tempel kembali untuk memulihkan.</p><textarea id="bk">'+esc(JSON.stringify(S))+'</textarea><br><button data-a="pulih">Pulihkan dari teks</button></div>';
  }
  if(tab=="has"){h+='<h1>Hasil produksi</h1><p class="m">Naskah, caption, dan video dari mesin otomatis.</p><div id="hs"><p class="m">Memuat...</p></div>'}
@@ -114,8 +94,10 @@ function render(){
 }
 document.addEventListener("click",function(ev){
  var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+ if(a=="hapusv"){hapusVideo(v);return}
+ if(a=="tok"){try{var tk=document.getElementById("tk").value.trim();if(tk){localStorage.setItem("gh-token",tk);alert("Token tersimpan di HP ini.");render()}}catch(e){alert("Gagal menyimpan token.")}return}
  if(a=="buka"){bukaFile(b.dataset.v,b.dataset.f);return}
- if(a=="putar"){playVideo(v);return}
+ if(a=="putar"){var po=document.getElementById("o-"+v);if(po){po.style.whiteSpace="normal";po.innerHTML='<video controls playsinline preload="metadata" style="width:100%;max-width:360px;border-radius:10px;background:#000" src="05_video/final/'+esc(v)+'.mp4" onerror="this.nextElementSibling.textContent=\'Video belum ada di repo. Render ulang episode ini, atau pakai Unduh.\'"></video><p class="m">Kalau layar hitam, video belum tersimpan di repo. Pakai tombol Unduh.</p>'}return}
  if(a=="tab"){tab=v}
  else if(a=="add"){var t=document.getElementById("nj").value.trim();if(!t)return;S.eps.push({id:(S.eps.reduce(function(m,e){return Math.max(m,e.id)},0)+1),judul:t,d:[0,0,0,0,0,0,0,0],v:0,l:0,k:0})}
  else if(a=="tg"){var e=S.eps.filter(function(x){return x.id==v})[0];e.d[+b.dataset.i]=e.d[+b.dataset.i]?0:1}
@@ -130,58 +112,26 @@ document.addEventListener("click",function(ev){
  save();render();
 });
 document.addEventListener("change",function(ev){var i=ev.target;if(i.dataset.a=="an"){var e=S.eps.filter(function(x){return x.id==i.dataset.v})[0];e[i.dataset.f]=+i.value||0;save();render()}});
+function adaToken(){try{return !!localStorage.getItem("gh-token")}catch(e){return false}}
+function hapusVideo(ep){
+ var tok="";try{tok=localStorage.getItem("gh-token")||""}catch(e){}
+ var o=document.getElementById("o-"+ep);if(!o)return;
+ if(!tok){o.style.whiteSpace="normal";o.textContent="Untuk menghapus, isi Token GitHub dulu di tab Tautan.";return}
+ if(!confirm("Hapus video "+ep+" dari repo? Tidak bisa dibatalkan."))return;
+ var r=(S.repo||"corporationyork-bit/joycorporation"),u="https://api.github.com/repos/"+r+"/contents/05_video/final/"+ep+".mp4",h={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
+ o.style.whiteSpace="normal";o.textContent="Menghapus...";
+ fetch(u,{headers:h}).then(function(x){if(x.status==404)throw "nf";if(!x.ok)throw 0;return x.json()}).then(function(j){
+  return fetch(u,{method:"DELETE",headers:Object.assign({"Content-Type":"application/json"},h),body:JSON.stringify({message:"hapus video "+ep,sha:j.sha})})
+ }).then(function(x){if(!x.ok)throw 0;o.textContent="Video dihapus. Halaman diperbarui dalam 1-2 menit."}).catch(function(e){o.textContent=(e=="nf")?"Video "+ep+" tidak ada di repo.":"Gagal menghapus. Cek token (izin Contents: Read and write untuk repo ini)."})}
 function repoUrl(){return"https://github.com/"+(S.repo||"corporationyork-bit/joycorporation")}
-
-/* ===== FUNGSI BARU: player + poster ===== */
-function playVideo(ep){
-  var wrap=document.getElementById("player-"+ep);
-  if(!wrap || wrap.classList.contains("playing")) return;
-  wrap.classList.add("playing");
-  var video=document.createElement("video");
-  video.controls=true;
-  video.playsInline=true;
-  video.preload="metadata";
-  video.src="05_video/final/"+ep+".mp4";
-  video.style.cssText="width:100%;height:100%;object-fit:cover;background:#000";
-  wrap.appendChild(video);
-  video.play().catch(function(){});
-}
-
-function loadHasil(){
-  var el=document.getElementById("hs");
-  fetch("status.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-    var L=(d.topik_terpakai||[]).slice().reverse();
-    if(!L.length){el.innerHTML='<p class="m">Belum ada episode dari mesin otomatis.</p>';return}
-    el.innerHTML=L.map(function(t){
-      var ep=esc(t.ep);
-      var judul=esc(t.topik);
-      return '<div class="card">'+
-        '<h2>'+ep+' · '+judul+'</h2>'+
-        '<p class="m">'+esc(t.tanggal||"")+' · '+esc(t.status||"")+'</p>'+
-        '<button data-a="buka" data-v="'+ep+'" data-f="02_naskah">Baca naskah</button>'+
-        '<button data-a="buka" data-v="'+ep+'" data-f="06_caption">Caption</button>'+
-        '<button data-a="putar" data-v="'+ep+'">Putar video</button>'+
-        '<a class="btn" target="_blank" rel="noopener" href="'+repoUrl()+'/releases">Unduh</a>'+
-        '<div class="player-wrap" id="player-'+ep+'" data-a="putar" data-v="'+ep+'">'+
-          '<div class="player-poster">'+
-            '<div class="label">Psikologi Sehari-hari</div>'+
-            '<div class="ep">'+ep+'</div>'+
-            '<div class="play-btn">▶</div>'+
-          '</div>'+
-        '</div>'+
-        '<div class="m" id="o-'+ep+'" style="white-space:pre-wrap;margin-top:8px"></div>'+
-      '</div>';
-    }).join("");
-  }).catch(function(){
-    el.innerHTML='<p class="m">Data belum bisa dibaca. Buka halaman ini lewat alamat GitHub Pages: corporationyork-bit.github.io/joycorporation/</p>';
-  });
-}
-
-function bukaFile(ep,f){
-  var o=document.getElementById("o-"+ep);if(!o)return;
-  o.textContent="Memuat...";
-  fetch(f+"/"+ep+".md?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){o.textContent=t}).catch(function(){o.textContent="File belum ada. Mungkin belum dibuat oleh mesin."});
-}
+function loadHasil(){var el=document.getElementById("hs");
+fetch("status.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+ var L=(d.topik_terpakai||[]).slice().reverse();
+ if(!L.length){el.innerHTML='<p class="m">Belum ada episode dari mesin otomatis.</p>';return}
+ el.innerHTML=L.map(function(t){return'<div class="card"><h2>'+esc(t.ep)+' · '+esc(t.topik)+'</h2><p class="m">'+esc(t.tanggal||"")+' · '+esc(t.status||"")+'</p><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="02_naskah">Baca naskah</button><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="06_caption">Caption</button><button data-a="putar" data-v="'+esc(t.ep)+'">Putar video</button><a class="btn" target="_blank" rel="noopener" href="'+repoUrl()+'/releases">Unduh</a><button class="x" data-a="hapusv" data-v="'+esc(t.ep)+'">Hapus video</button><div class="m" id="o-'+esc(t.ep)+'" style="white-space:pre-wrap;margin-top:8px"></div></div>'}).join("")
+}).catch(function(){el.innerHTML='<p class="m">Data belum bisa dibaca. Buka halaman ini lewat alamat GitHub Pages: corporationyork-bit.github.io/joycorporation/</p>'})}
+function bukaFile(ep,f){var o=document.getElementById("o-"+ep);if(!o)return;o.textContent="Memuat...";
+fetch(f+"/"+ep+".md?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){o.textContent=t}).catch(function(){o.textContent="File belum ada. Mungkin belum dibuat oleh mesin."})}
 S=load();render();
 </script>
 </body>
