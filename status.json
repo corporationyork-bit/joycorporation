@@ -1,5 +1,5 @@
 {
-  "episode_terakhir": 3,
+  "episode_terakhir": 4,
   "topik_terpakai": [
     {
       "ep": "ep-001",
@@ -16,6 +16,12 @@
     {
       "ep": "ep-003",
       "topik": "Kenapa kita gak enakan nolak orang",
+      "tanggal": "2026-12-02",
+      "status": "jadi"
+    },
+    {
+      "ep": "ep-004",
+      "topik": "Capek tapi gak ngapa-ngapain",
       "tanggal": "2026-12-02",
       "status": "jadi"
     }

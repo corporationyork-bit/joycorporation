@@ -5,4 +5,4 @@ Status: `baru` → `siap` → `naskah` → `jadi` → `tayang`
 |----|-------|-------------|--------|---------|
 | 1 | Overthinking | Kenapa susah tidur padahal capek | naskah |  |
 | 2 | Hubungan | Kenapa kita gak enakan nolak orang | naskah |  |
-| 3 | Emosi | Capek tapi gak ngapa-ngapain | baru | |
+| 3 | Emosi | Capek tapi gak ngapa-ngapain | naskah |  |
