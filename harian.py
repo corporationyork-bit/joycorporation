@@ -12,7 +12,7 @@ Pakai:
     python scripts/harian.py --sampai naskah    # berhenti setelah naskah (murah)
     python scripts/harian.py --ep 6             # lanjutkan ep-006 yang sudah ada
 
-Butuh: ANTHROPIC_API_KEY (untuk naskah, caption, ide). Model: ANTHROPIC_MODEL.
+Butuh: GEMINI_API_KEY (gratis) atau ANTHROPIC_API_KEY.
 """
 import argparse
 import datetime
@@ -39,6 +39,7 @@ LARANG = [r"kamu pasti (punya|mengidap|kena)", r"pasti sembuh", r"dijamin",
           r"100% (berhasil|sembuh)"]
 TOPIK_BERAT = r"depresi|bunuh diri|menyakiti diri|self.?harm|trauma|gangguan jiwa"
 ANJURAN = r"psikolog|psikiater|profesional|konselor"
+PAGAR = "`" * 3  # pagar kode markdown
 
 
 # ---------- AI ----------
@@ -65,7 +66,7 @@ def llm_gemini(sistem: str, pesan: str, max_tokens: int, kunci: str) -> str:
             sys.exit(f"Gemini error {e.code}: {detail}")
     bagian = d["candidates"][0]["content"]["parts"]
     teks = "".join(b.get("text", "") for b in bagian)
-    return re.sub(r"^```\w*\n|\n```$", "", teks.strip())
+    return re.sub(r"^" + PAGAR + r"\w*\n|\n" + PAGAR + r"$", "", teks.strip())
 
 
 def llm(sistem: str, pesan: str, max_tokens: int = 1500) -> str:
@@ -87,7 +88,7 @@ def llm(sistem: str, pesan: str, max_tokens: int = 1500) -> str:
     except urllib.error.HTTPError as e:
         sys.exit(f"Anthropic error {e.code}: {e.read().decode('utf-8', 'ignore')[:400]}")
     teks = "".join(b.get("text", "") for b in d["content"] if b.get("type") == "text")
-    return re.sub(r"^```\w*\n|\n```$", "", teks.strip())
+    return re.sub(r"^" + PAGAR + r"\w*\n|\n" + PAGAR + r"$", "", teks.strip())
 
 
 # ---------- status & bank ide ----------
