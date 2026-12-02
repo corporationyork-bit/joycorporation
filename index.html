@@ -5,14 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pusat Kontrol — Konten Psikologi</title>
 <style>
-:root{--bg:#0f1419;--card:#1a222c;--line:#2c3846;--text:#e8eef4;--muted:#93a3b5;--accent:#7dd3c0;--accent2:#f0c674;--num:#1b3a34;--bad:#f08a8a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f7fa;--card:#fff;--line:#d5dde6;--text:#16202a;--muted:#5b6b7c;--accent:#0f7b66;--accent2:#9a6b00;--num:#d8f1ea;--bad:#c0392b;color-scheme:light}}
-:root[data-theme="light"]{--bg:#f4f7fa;--card:#fff;--line:#d5dde6;--text:#16202a;--muted:#5b6b7c;--accent:#0f7b66;--accent2:#9a6b00;--num:#d8f1ea;--bad:#c0392b;color-scheme:light}
+:root{--bg:#0d0d10;--card:#17171c;--line:#332d22;--text:#f1ece2;--muted:#a49c8c;--accent:#d4af37;--accent2:#e8c96a;--num:#2a2310;--bad:#f08a8a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#faf6ec;--card:#fff;--line:#e3d9bf;--text:#211c10;--muted:#6f6650;--accent:#8a6a0a;--accent2:#a0721a;--num:#f5ecc9;--bad:#c0392b;color-scheme:light}}
+:root[data-theme="light"]{--bg:#faf6ec;--card:#fff;--line:#e3d9bf;--text:#211c10;--muted:#6f6650;--accent:#8a6a0a;--accent2:#a0721a;--num:#f5ecc9;--bad:#c0392b;color-scheme:light}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif;line-height:1.5;padding-bottom:76px}
 main{max-width:720px;margin:0 auto;padding:20px 16px}
 h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 8px}
 .m{color:var(--muted);font-size:.9rem}
+.hero{position:relative;overflow:hidden;border:1px solid var(--accent);border-radius:16px;padding:18px 16px;margin:0 0 14px;background:linear-gradient(135deg,var(--card),var(--num))}
+.hero h1{letter-spacing:.12em;color:var(--accent);margin:0 0 8px}
+.hero .wm{position:absolute;right:8px;top:-6px;font-size:5.5rem;opacity:.14;pointer-events:none}
+.hero .strip{display:inline-block;padding:4px 12px;border-radius:20px;border:1px solid var(--accent);color:var(--accent2);font-size:.85rem;margin:0 0 10px}
+.hero p{margin:4px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
@@ -54,7 +59,7 @@ function render(){
  if(tab=="home"){
   var tot=S.eps.length,sel=S.eps.filter(function(e){return pct(e)==100}).length,tay=S.eps.filter(function(e){return e.d[6]}).length;
   var aktif=S.eps.filter(function(e){return pct(e)<100})[0];
-  h+='<h1>Pusat Kontrol</h1><p class="m">Konten psikologi sehari-hari · satu tempat untuk semua langkah.</p>'+
+  h+='<div class="hero"><div class="wm">🃏</div><h1>JOY CORPORATION</h1><div class="strip">Joy ada karena kamu Ade</div><p class="m">I XI MMVI · Pusat Kontrol Konten Psikologi</p><p class="m">Kami selalu siap melangkah ...</p><span class="chip on">1.11.2.02.6</span></div>'+
   '<div class="grid"><div class="stat"><b>'+tot+'</b><span class="m">episode</span></div><div class="stat"><b>'+tay+'</b><span class="m">tayang</span></div><div class="stat"><b>'+sel+'</b><span class="m">selesai</span></div></div><br>';
   h+=aktif?'<div class="card now"><span class="m">Langkah berikutnya</span><h2>'+esc(aktif.judul)+'</h2><b>'+nextStep(aktif)+'</b><div class="bar"><i style="width:'+pct(aktif)+'%"></i></div><button data-a="maju" data-v="'+aktif.id+'">Tandai selesai ✓</button></div>':'<div class="card"><h2>Semua episode selesai</h2><p class="m">Tambah episode baru di tab Episode.</p></div>';
   var nj=S.jdw.filter(function(j){return j.s!="Tayang"}).sort(function(a,b){return(a.t+a.j)<(b.t+b.j)?-1:1})[0];
