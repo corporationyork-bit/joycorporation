@@ -60,6 +60,13 @@ jobs:
           SAMPAI: ${{ inputs.sampai || 'semua' }}
           EP: ${{ inputs.ep }}
         run: python scripts/harian.py --sampai "$SAMPAI" ${EP:+--ep "$EP"}
+      - name: Nilai hasil (skor sebelum approve)
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EP: ${{ inputs.ep }}
+        run: python scripts/nilai.py ${EP:+--ep "$EP"}
       - name: Simpan video untuk diunduh
         uses: actions/upload-artifact@v4
         with:
@@ -84,5 +91,5 @@ jobs:
           git config user.name "produksi-bot"
           git config user.email "bot@users.noreply.github.com"
           ls -t 05_video/final/*.mp4 2>/dev/null | tail -n +11 | xargs -r rm -f
-          git add -f -A status.json 01_ide 02_naskah 03_voiceover 06_caption _otomatis/laporan 05_video/final
+          git add -f -A status.json 01_ide 02_naskah 03_voiceover 06_caption _otomatis/laporan 09_analitik 05_video/final
           git diff --cached --quiet || (git commit -m "produksi harian $(date -u +%F)" && git push)
