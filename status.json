@@ -1,5 +1,5 @@
 {
-  "episode_terakhir": 4,
+  "episode_terakhir": 5,
   "topik_terpakai": [
     {
       "ep": "ep-001",
@@ -22,6 +22,12 @@
     {
       "ep": "ep-004",
       "topik": "Capek tapi gak ngapa-ngapain",
+      "tanggal": "2026-12-02",
+      "status": "jadi"
+    },
+    {
+      "ep": "ep-005",
+      "topik": "Kenapa kita sering overthinking setelah ngobrol dengan orang lain?",
       "tanggal": "2026-12-02",
       "status": "jadi"
     }
