@@ -94,6 +94,7 @@ function render(){
 document.addEventListener("click",function(ev){
  var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
  if(a=="buka"){bukaFile(b.dataset.v,b.dataset.f);return}
+ if(a=="putar"){var po=document.getElementById("o-"+v);if(po){po.style.whiteSpace="normal";po.innerHTML='<video controls playsinline preload="metadata" style="width:100%;max-width:360px;border-radius:10px;background:#000" src="05_video/final/'+esc(v)+'.mp4"></video><p class="m">Kalau layar hitam, video belum tersimpan di repo. Pakai tombol Unduh.</p>'}return}
  if(a=="tab"){tab=v}
  else if(a=="add"){var t=document.getElementById("nj").value.trim();if(!t)return;S.eps.push({id:(S.eps.reduce(function(m,e){return Math.max(m,e.id)},0)+1),judul:t,d:[0,0,0,0,0,0,0,0],v:0,l:0,k:0})}
  else if(a=="tg"){var e=S.eps.filter(function(x){return x.id==v})[0];e.d[+b.dataset.i]=e.d[+b.dataset.i]?0:1}
@@ -113,7 +114,7 @@ function loadHasil(){var el=document.getElementById("hs");
 fetch("status.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
  var L=(d.topik_terpakai||[]).slice().reverse();
  if(!L.length){el.innerHTML='<p class="m">Belum ada episode dari mesin otomatis.</p>';return}
- el.innerHTML=L.map(function(t){return'<div class="card"><h2>'+esc(t.ep)+' · '+esc(t.topik)+'</h2><p class="m">'+esc(t.tanggal||"")+' · '+esc(t.status||"")+'</p><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="02_naskah">Baca naskah</button><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="06_caption">Caption</button><a class="btn" target="_blank" rel="noopener" href="'+repoUrl()+'/releases">Video</a><div class="m" id="o-'+esc(t.ep)+'" style="white-space:pre-wrap;margin-top:8px"></div></div>'}).join("")
+ el.innerHTML=L.map(function(t){return'<div class="card"><h2>'+esc(t.ep)+' · '+esc(t.topik)+'</h2><p class="m">'+esc(t.tanggal||"")+' · '+esc(t.status||"")+'</p><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="02_naskah">Baca naskah</button><button data-a="buka" data-v="'+esc(t.ep)+'" data-f="06_caption">Caption</button><button data-a="putar" data-v="'+esc(t.ep)+'">Putar video</button><a class="btn" target="_blank" rel="noopener" href="'+repoUrl()+'/releases">Unduh</a><div class="m" id="o-'+esc(t.ep)+'" style="white-space:pre-wrap;margin-top:8px"></div></div>'}).join("")
 }).catch(function(){el.innerHTML='<p class="m">Data belum bisa dibaca. Buka halaman ini lewat alamat GitHub Pages: corporationyork-bit.github.io/joycorporation/</p>'})}
 function bukaFile(ep,f){var o=document.getElementById("o-"+ep);if(!o)return;o.textContent="Memuat...";
 fetch(f+"/"+ep+".md?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){o.textContent=t}).catch(function(){o.textContent="File belum ada. Mungkin belum dibuat oleh mesin."})}
