@@ -1,0 +1,524 @@
+{
+  "ep": "ep-002",
+  "suara": "id-ID-ArdiNeural",
+  "kecepatan": "+0%",
+  "target_lufs": -16.0,
+  "durasi_detik": 41.59,
+  "kata": [
+    {
+      "kata": "Badan",
+      "mulai": 0.1,
+      "selesai": 0.412
+    },
+    {
+      "kata": "udah",
+      "mulai": 0.412,
+      "selesai": 0.588
+    },
+    {
+      "kata": "capek",
+      "mulai": 0.588,
+      "selesai": 0.825
+    },
+    {
+      "kata": "banget",
+      "mulai": 0.825,
+      "selesai": 1.337
+    },
+    {
+      "kata": "tapi",
+      "mulai": 1.587,
+      "selesai": 1.825
+    },
+    {
+      "kata": "mata",
+      "mulai": 1.825,
+      "selesai": 2.038
+    },
+    {
+      "kata": "malah",
+      "mulai": 2.038,
+      "selesai": 2.225
+    },
+    {
+      "kata": "melek",
+      "mulai": 2.225,
+      "selesai": 2.4
+    },
+    {
+      "kata": "pas",
+      "mulai": 2.4,
+      "selesai": 2.575
+    },
+    {
+      "kata": "mau",
+      "mulai": 2.575,
+      "selesai": 2.7
+    },
+    {
+      "kata": "tidur",
+      "mulai": 2.7,
+      "selesai": 3.188
+    },
+    {
+      "kata": "Giliran",
+      "mulai": 4.025,
+      "selesai": 4.438
+    },
+    {
+      "kata": "lampu",
+      "mulai": 4.438,
+      "selesai": 4.662
+    },
+    {
+      "kata": "dimatikan",
+      "mulai": 4.662,
+      "selesai": 5.35
+    },
+    {
+      "kata": "kepala",
+      "mulai": 5.638,
+      "selesai": 5.912
+    },
+    {
+      "kata": "malah",
+      "mulai": 5.912,
+      "selesai": 6.112
+    },
+    {
+      "kata": "sibuk",
+      "mulai": 6.112,
+      "selesai": 6.388
+    },
+    {
+      "kata": "mikirin",
+      "mulai": 6.388,
+      "selesai": 6.725
+    },
+    {
+      "kata": "hal-hal",
+      "mulai": 6.725,
+      "selesai": 7.013
+    },
+    {
+      "kata": "kecil",
+      "mulai": 7.013,
+      "selesai": 7.537
+    },
+    {
+      "kata": "Mulai",
+      "mulai": 8.387,
+      "selesai": 8.637
+    },
+    {
+      "kata": "dari",
+      "mulai": 8.637,
+      "selesai": 8.8
+    },
+    {
+      "kata": "obrolan",
+      "mulai": 8.8,
+      "selesai": 9.15
+    },
+    {
+      "kata": "tadi",
+      "mulai": 9.15,
+      "selesai": 9.312
+    },
+    {
+      "kata": "siang",
+      "mulai": 9.312,
+      "selesai": 9.812
+    },
+    {
+      "kata": "sampai",
+      "mulai": 10.1,
+      "selesai": 10.425
+    },
+    {
+      "kata": "rencana",
+      "mulai": 10.425,
+      "selesai": 10.762
+    },
+    {
+      "kata": "yang",
+      "mulai": 10.762,
+      "selesai": 10.9
+    },
+    {
+      "kata": "belum",
+      "mulai": 10.9,
+      "selesai": 11.088
+    },
+    {
+      "kata": "tentu",
+      "mulai": 11.088,
+      "selesai": 11.3
+    },
+    {
+      "kata": "terjadi",
+      "mulai": 11.3,
+      "selesai": 11.963
+    },
+    {
+      "kata": "Ini",
+      "mulai": 12.8,
+      "selesai": 13.062
+    },
+    {
+      "kata": "namanya",
+      "mulai": 13.062,
+      "selesai": 13.463
+    },
+    {
+      "kata": "revenge",
+      "mulai": 13.463,
+      "selesai": 13.838
+    },
+    {
+      "kata": "bedtime",
+      "mulai": 13.838,
+      "selesai": 14.3
+    },
+    {
+      "kata": "procrastination",
+      "mulai": 14.3,
+      "selesai": 15.412
+    },
+    {
+      "kata": "Saat",
+      "mulai": 16.25,
+      "selesai": 16.562
+    },
+    {
+      "kata": "siang",
+      "mulai": 16.562,
+      "selesai": 16.8
+    },
+    {
+      "kata": "hari",
+      "mulai": 16.8,
+      "selesai": 16.975
+    },
+    {
+      "kata": "kamu",
+      "mulai": 16.975,
+      "selesai": 17.225
+    },
+    {
+      "kata": "gak",
+      "mulai": 17.225,
+      "selesai": 17.375
+    },
+    {
+      "kata": "punya",
+      "mulai": 17.375,
+      "selesai": 17.575
+    },
+    {
+      "kata": "waktu",
+      "mulai": 17.575,
+      "selesai": 17.825
+    },
+    {
+      "kata": "buat",
+      "mulai": 17.825,
+      "selesai": 18.012
+    },
+    {
+      "kata": "diri",
+      "mulai": 18.012,
+      "selesai": 18.175
+    },
+    {
+      "kata": "sendiri",
+      "mulai": 18.175,
+      "selesai": 18.738
+    },
+    {
+      "kata": "otak",
+      "mulai": 19.025,
+      "selesai": 19.262
+    },
+    {
+      "kata": "baru",
+      "mulai": 19.262,
+      "selesai": 19.5
+    },
+    {
+      "kata": "mau",
+      "mulai": 19.5,
+      "selesai": 19.913
+    },
+    {
+      "kata": "melek",
+      "mulai": 19.975,
+      "selesai": 20.312
+    },
+    {
+      "kata": "pas",
+      "mulai": 20.375,
+      "selesai": 20.625
+    },
+    {
+      "kata": "malam",
+      "mulai": 20.625,
+      "selesai": 20.85
+    },
+    {
+      "kata": "tiba",
+      "mulai": 20.85,
+      "selesai": 21.325
+    },
+    {
+      "kata": "Otak",
+      "mulai": 22.163,
+      "selesai": 22.438
+    },
+    {
+      "kata": "akhirnya",
+      "mulai": 22.438,
+      "selesai": 22.812
+    },
+    {
+      "kata": "balas",
+      "mulai": 22.812,
+      "selesai": 23.075
+    },
+    {
+      "kata": "dendam",
+      "mulai": 23.075,
+      "selesai": 23.413
+    },
+    {
+      "kata": "dengan",
+      "mulai": 23.413,
+      "selesai": 23.613
+    },
+    {
+      "kata": "terus",
+      "mulai": 23.613,
+      "selesai": 23.825
+    },
+    {
+      "kata": "berpikir",
+      "mulai": 23.825,
+      "selesai": 24.35
+    },
+    {
+      "kata": "karena",
+      "mulai": 24.35,
+      "selesai": 24.6
+    },
+    {
+      "kata": "seharian",
+      "mulai": 24.6,
+      "selesai": 25.0
+    },
+    {
+      "kata": "penuh",
+      "mulai": 25.0,
+      "selesai": 25.225
+    },
+    {
+      "kata": "dipakai",
+      "mulai": 25.225,
+      "selesai": 25.637
+    },
+    {
+      "kata": "untuk",
+      "mulai": 25.637,
+      "selesai": 25.875
+    },
+    {
+      "kata": "kerja",
+      "mulai": 25.875,
+      "selesai": 26.413
+    },
+    {
+      "kata": "Coba",
+      "mulai": 27.25,
+      "selesai": 27.512
+    },
+    {
+      "kata": "tulis",
+      "mulai": 27.512,
+      "selesai": 27.788
+    },
+    {
+      "kata": "semua",
+      "mulai": 27.788,
+      "selesai": 28.0
+    },
+    {
+      "kata": "isi",
+      "mulai": 28.0,
+      "selesai": 28.188
+    },
+    {
+      "kata": "kepala",
+      "mulai": 28.188,
+      "selesai": 28.5
+    },
+    {
+      "kata": "di",
+      "mulai": 28.5,
+      "selesai": 28.587
+    },
+    {
+      "kata": "kertas",
+      "mulai": 28.587,
+      "selesai": 28.938
+    },
+    {
+      "kata": "sebelum",
+      "mulai": 28.938,
+      "selesai": 29.225
+    },
+    {
+      "kata": "tidur",
+      "mulai": 29.225,
+      "selesai": 29.738
+    },
+    {
+      "kata": "Keluarkan",
+      "mulai": 30.575,
+      "selesai": 31.05
+    },
+    {
+      "kata": "semua",
+      "mulai": 31.05,
+      "selesai": 31.325
+    },
+    {
+      "kata": "unek-unek",
+      "mulai": 31.325,
+      "selesai": 31.812
+    },
+    {
+      "kata": "biar",
+      "mulai": 31.812,
+      "selesai": 32.025
+    },
+    {
+      "kata": "otak",
+      "mulai": 32.025,
+      "selesai": 32.237
+    },
+    {
+      "kata": "sadar",
+      "mulai": 32.237,
+      "selesai": 32.65
+    },
+    {
+      "kata": "kalau",
+      "mulai": 32.65,
+      "selesai": 32.862
+    },
+    {
+      "kata": "hari",
+      "mulai": 32.862,
+      "selesai": 33.038
+    },
+    {
+      "kata": "ini",
+      "mulai": 33.038,
+      "selesai": 33.225
+    },
+    {
+      "kata": "sudah",
+      "mulai": 33.225,
+      "selesai": 33.462
+    },
+    {
+      "kata": "selesai",
+      "mulai": 33.462,
+      "selesai": 34.075
+    },
+    {
+      "kata": "Siapa",
+      "mulai": 34.913,
+      "selesai": 35.325
+    },
+    {
+      "kata": "yang",
+      "mulai": 35.325,
+      "selesai": 35.45
+    },
+    {
+      "kata": "sering",
+      "mulai": 35.45,
+      "selesai": 35.688
+    },
+    {
+      "kata": "ngalamin",
+      "mulai": 35.688,
+      "selesai": 35.987
+    },
+    {
+      "kata": "ini",
+      "mulai": 35.987,
+      "selesai": 36.188
+    },
+    {
+      "kata": "juga",
+      "mulai": 36.188,
+      "selesai": 36.7
+    },
+    {
+      "kata": "Tulis",
+      "mulai": 37.538,
+      "selesai": 37.837
+    },
+    {
+      "kata": "di",
+      "mulai": 37.837,
+      "selesai": 37.925
+    },
+    {
+      "kata": "komen",
+      "mulai": 37.925,
+      "selesai": 38.425
+    },
+    {
+      "kata": "dan",
+      "mulai": 38.712,
+      "selesai": 38.925
+    },
+    {
+      "kata": "simpan",
+      "mulai": 38.925,
+      "selesai": 39.237
+    },
+    {
+      "kata": "video",
+      "mulai": 39.237,
+      "selesai": 39.5
+    },
+    {
+      "kata": "ini",
+      "mulai": 39.5,
+      "selesai": 39.737
+    },
+    {
+      "kata": "buat",
+      "mulai": 39.737,
+      "selesai": 39.925
+    },
+    {
+      "kata": "nanti",
+      "mulai": 39.925,
+      "selesai": 40.125
+    },
+    {
+      "kata": "malam",
+      "mulai": 40.125,
+      "selesai": 40.375
+    },
+    {
+      "kata": "ya",
+      "mulai": 40.375,
+      "selesai": 40.688
+    }
+  ]
+}

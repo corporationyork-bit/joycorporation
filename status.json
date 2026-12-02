@@ -1,6 +1,17 @@
 {
-  "episode_terakhir": 1,
+  "episode_terakhir": 2,
   "topik_terpakai": [
-    {"ep": "ep-001", "topik": "Manifesting (keyakinan vs hasil nyata)", "tanggal": "2026-12-01", "status": "naskah"}
+    {
+      "ep": "ep-001",
+      "topik": "Manifesting (keyakinan vs hasil nyata)",
+      "tanggal": "2026-12-01",
+      "status": "naskah"
+    },
+    {
+      "ep": "ep-002",
+      "topik": "Kenapa susah tidur padahal capek",
+      "tanggal": "2026-12-02",
+      "status": "jadi"
+    }
   ]
 }
