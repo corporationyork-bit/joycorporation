@@ -18,6 +18,16 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Pakai skrip terbaru
+        run: |
+          if [ -f harian.py ] && grep -q llm_gemini harian.py; then
+            cp harian.py scripts/harian.py
+            echo "SKRIP BARU DIPAKAI"
+          else
+            echo "harian.py baru tidak ditemukan di luar"
+          fi
+          echo "llm_gemini di scripts/harian.py:"
+          grep -c llm_gemini scripts/harian.py || true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
