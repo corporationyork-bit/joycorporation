@@ -67,3 +67,10 @@ mudah dipahami orang awam, untuk TikTok / Reels / YouTube Shorts.
 - Selalu perbarui status di `bank-ide.md` setelah selesai satu tahap.
 - Jika ada yang tidak jelas, tanyakan satu pertanyaan singkat, jangan menebak.
 - Jawab dan tulis dalam Bahasa Indonesia.
+
+## 9. Otomatis Harian
+- `scripts/harian.py` memproduksi 1 konten per hari (dijalankan `.github/workflows/harian.yml`).
+- Status episode dan topik terpakai dicatat di `status.json`. Jangan ulang topik yang sudah ada di sana.
+- Ide diambil dari `bank-ide.md`: status `siap` dulu, lalu `baru`.
+- Naskah yang berisi `[PERLU CEK]` TIDAK dirender; tunggu ditinjau manusia.
+- Tidak ada posting otomatis. Video dan caption ditinjau lalu diunggah manual.

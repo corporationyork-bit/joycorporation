@@ -1,0 +1,21 @@
+{
+  "name": "konten-psikologi-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "siapkan": "node scripts/siapkan.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Ep out/video.mp4",
+    "cek": "node scripts/cek-frame.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "typescript": "^5.5.0"
+  }
+}
