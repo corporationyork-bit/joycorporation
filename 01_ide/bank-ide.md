@@ -7,7 +7,7 @@ Status: `baru` → `siap` → `naskah` → `jadi` → `tayang`
 | 2 | Hubungan | Kenapa kita gak enakan nolak orang | naskah |  |
 | 3 | Emosi | Capek tapi gak ngapa-ngapain | naskah |  |
 | 4 | Hubungan Sosial | Kenapa kita sering overthinking setelah ngobrol dengan orang lain? | naskah |  |
-| 5 | Emosi & Perasaan | Kenapa pujian kadang terasa sulit diterima? | baru | |
+| 5 | Emosi & Perasaan | Kenapa pujian kadang terasa sulit diterima? | naskah |  |
 | 6 | Produktivitas & Fokus | Kenapa makin ditunda, tugas malah makin bikin stres? | baru | |
 | 7 | Mengenal Diri | Tanda kamu sebenarnya cuma butuh waktu sendiri, bukan kesepian | baru | |
 | 8 | Emosi & Perasaan | Kenapa kita sering marah pada hal kecil di akhir hari? | baru | |
