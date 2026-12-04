@@ -1,0 +1,439 @@
+{
+  "ep": "ep-007",
+  "suara": "id-ID-ArdiNeural",
+  "kecepatan": "+0%",
+  "target_lufs": -16.0,
+  "durasi_detik": 38.14,
+  "kata": [
+    {
+      "kata": "Pernah",
+      "mulai": 0.113,
+      "selesai": 0.4
+    },
+    {
+      "kata": "nggak",
+      "mulai": 0.4,
+      "selesai": 0.787
+    },
+    {
+      "kata": "tugas",
+      "mulai": 1.05,
+      "selesai": 1.375
+    },
+    {
+      "kata": "belum",
+      "mulai": 1.375,
+      "selesai": 1.55
+    },
+    {
+      "kata": "dikerjakan",
+      "mulai": 1.55,
+      "selesai": 2.112
+    },
+    {
+      "kata": "tapi",
+      "mulai": 2.112,
+      "selesai": 2.35
+    },
+    {
+      "kata": "kepala",
+      "mulai": 2.35,
+      "selesai": 2.625
+    },
+    {
+      "kata": "sudah",
+      "mulai": 2.625,
+      "selesai": 2.85
+    },
+    {
+      "kata": "pusing",
+      "mulai": 2.85,
+      "selesai": 3.087
+    },
+    {
+      "kata": "duluan",
+      "mulai": 3.087,
+      "selesai": 3.587
+    },
+    {
+      "kata": "Makin",
+      "mulai": 4.438,
+      "selesai": 4.725
+    },
+    {
+      "kata": "lama",
+      "mulai": 4.725,
+      "selesai": 4.925
+    },
+    {
+      "kata": "kamu",
+      "mulai": 4.925,
+      "selesai": 5.1
+    },
+    {
+      "kata": "menunda",
+      "mulai": 5.1,
+      "selesai": 5.713
+    },
+    {
+      "kata": "rasanya",
+      "mulai": 6.013,
+      "selesai": 6.412
+    },
+    {
+      "kata": "beban",
+      "mulai": 6.412,
+      "selesai": 6.662
+    },
+    {
+      "kata": "tugas",
+      "mulai": 6.662,
+      "selesai": 6.912
+    },
+    {
+      "kata": "itu",
+      "mulai": 6.912,
+      "selesai": 7.15
+    },
+    {
+      "kata": "malah",
+      "mulai": 7.15,
+      "selesai": 7.362
+    },
+    {
+      "kata": "makin",
+      "mulai": 7.362,
+      "selesai": 7.6
+    },
+    {
+      "kata": "menumpuk",
+      "mulai": 7.6,
+      "selesai": 7.95
+    },
+    {
+      "kata": "di",
+      "mulai": 7.95,
+      "selesai": 8.037
+    },
+    {
+      "kata": "pikiran",
+      "mulai": 8.037,
+      "selesai": 8.613
+    },
+    {
+      "kata": "Padahal",
+      "mulai": 9.463,
+      "selesai": 10.088
+    },
+    {
+      "kata": "tugasnya",
+      "mulai": 10.363,
+      "selesai": 10.787
+    },
+    {
+      "kata": "sebenarnya",
+      "mulai": 10.787,
+      "selesai": 11.262
+    },
+    {
+      "kata": "nggak",
+      "mulai": 11.262,
+      "selesai": 11.425
+    },
+    {
+      "kata": "sebesar",
+      "mulai": 11.425,
+      "selesai": 11.75
+    },
+    {
+      "kata": "itu",
+      "mulai": 11.75,
+      "selesai": 12.2
+    },
+    {
+      "kata": "Secara",
+      "mulai": 13.05,
+      "selesai": 13.4
+    },
+    {
+      "kata": "psikologis",
+      "mulai": 13.4,
+      "selesai": 14.188
+    },
+    {
+      "kata": "otak",
+      "mulai": 14.45,
+      "selesai": 14.7
+    },
+    {
+      "kata": "kita",
+      "mulai": 14.7,
+      "selesai": 14.887
+    },
+    {
+      "kata": "membayangkan",
+      "mulai": 14.887,
+      "selesai": 15.363
+    },
+    {
+      "kata": "tugas",
+      "mulai": 15.363,
+      "selesai": 15.713
+    },
+    {
+      "kata": "yang",
+      "mulai": 15.713,
+      "selesai": 15.825
+    },
+    {
+      "kata": "tertunda",
+      "mulai": 15.825,
+      "selesai": 16.238
+    },
+    {
+      "kata": "sebagai",
+      "mulai": 16.238,
+      "selesai": 16.6
+    },
+    {
+      "kata": "ancaman",
+      "mulai": 16.6,
+      "selesai": 17.262
+    },
+    {
+      "kata": "Ketidakpastian",
+      "mulai": 18.1,
+      "selesai": 18.887
+    },
+    {
+      "kata": "dan",
+      "mulai": 18.887,
+      "selesai": 19.012
+    },
+    {
+      "kata": "rasa",
+      "mulai": 19.012,
+      "selesai": 19.225
+    },
+    {
+      "kata": "bersalah",
+      "mulai": 19.225,
+      "selesai": 19.762
+    },
+    {
+      "kata": "karena",
+      "mulai": 19.762,
+      "selesai": 20.0
+    },
+    {
+      "kata": "menunda",
+      "mulai": 20.0,
+      "selesai": 20.312
+    },
+    {
+      "kata": "justru",
+      "mulai": 20.312,
+      "selesai": 20.688
+    },
+    {
+      "kata": "menguras",
+      "mulai": 20.688,
+      "selesai": 21.025
+    },
+    {
+      "kata": "energi",
+      "mulai": 21.025,
+      "selesai": 21.475
+    },
+    {
+      "kata": "lebih",
+      "mulai": 21.475,
+      "selesai": 21.688
+    },
+    {
+      "kata": "banyak",
+      "mulai": 21.688,
+      "selesai": 22.05
+    },
+    {
+      "kata": "daripada",
+      "mulai": 22.05,
+      "selesai": 22.462
+    },
+    {
+      "kata": "mengerjakannya",
+      "mulai": 22.462,
+      "selesai": 23.363
+    },
+    {
+      "kata": "Coba",
+      "mulai": 24.2,
+      "selesai": 24.475
+    },
+    {
+      "kata": "pecah",
+      "mulai": 24.475,
+      "selesai": 24.75
+    },
+    {
+      "kata": "tugasmu",
+      "mulai": 24.75,
+      "selesai": 25.212
+    },
+    {
+      "kata": "jadi",
+      "mulai": 25.212,
+      "selesai": 25.413
+    },
+    {
+      "kata": "bagian",
+      "mulai": 25.413,
+      "selesai": 25.775
+    },
+    {
+      "kata": "yang",
+      "mulai": 25.775,
+      "selesai": 25.9
+    },
+    {
+      "kata": "sangat",
+      "mulai": 25.9,
+      "selesai": 26.163
+    },
+    {
+      "kata": "kecil",
+      "mulai": 26.163,
+      "selesai": 26.675
+    },
+    {
+      "kata": "Kerjakan",
+      "mulai": 27.512,
+      "selesai": 27.962
+    },
+    {
+      "kata": "saja",
+      "mulai": 27.962,
+      "selesai": 28.325
+    },
+    {
+      "kata": "selama",
+      "mulai": 28.325,
+      "selesai": 28.637
+    },
+    {
+      "kata": "dua",
+      "mulai": 28.637,
+      "selesai": 28.788
+    },
+    {
+      "kata": "menit",
+      "mulai": 28.788,
+      "selesai": 28.975
+    },
+    {
+      "kata": "pertama",
+      "mulai": 28.975,
+      "selesai": 29.4
+    },
+    {
+      "kata": "tanpa",
+      "mulai": 29.4,
+      "selesai": 29.712
+    },
+    {
+      "kata": "mikir",
+      "mulai": 29.712,
+      "selesai": 29.975
+    },
+    {
+      "kata": "panjang",
+      "mulai": 29.975,
+      "selesai": 30.575
+    },
+    {
+      "kata": "Tugas",
+      "mulai": 31.413,
+      "selesai": 31.75
+    },
+    {
+      "kata": "berat",
+      "mulai": 31.75,
+      "selesai": 31.95
+    },
+    {
+      "kata": "jadi",
+      "mulai": 31.95,
+      "selesai": 32.175
+    },
+    {
+      "kata": "ringan",
+      "mulai": 32.175,
+      "selesai": 32.538
+    },
+    {
+      "kata": "kalau",
+      "mulai": 32.538,
+      "selesai": 32.75
+    },
+    {
+      "kata": "kamu",
+      "mulai": 32.75,
+      "selesai": 32.975
+    },
+    {
+      "kata": "mulai",
+      "mulai": 32.975,
+      "selesai": 33.175
+    },
+    {
+      "kata": "sekarang",
+      "mulai": 33.175,
+      "selesai": 33.775
+    },
+    {
+      "kata": "Simpan",
+      "mulai": 34.612,
+      "selesai": 35.013
+    },
+    {
+      "kata": "video",
+      "mulai": 35.013,
+      "selesai": 35.3
+    },
+    {
+      "kata": "ini",
+      "mulai": 35.3,
+      "selesai": 35.587
+    },
+    {
+      "kata": "kalau",
+      "mulai": 35.587,
+      "selesai": 35.8
+    },
+    {
+      "kata": "kamu",
+      "mulai": 35.8,
+      "selesai": 35.987
+    },
+    {
+      "kata": "butuh",
+      "mulai": 35.987,
+      "selesai": 36.25
+    },
+    {
+      "kata": "diingatkan",
+      "mulai": 36.25,
+      "selesai": 36.663
+    },
+    {
+      "kata": "lagi",
+      "mulai": 36.663,
+      "selesai": 36.925
+    },
+    {
+      "kata": "ya",
+      "mulai": 36.925,
+      "selesai": 37.237
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "episode_terakhir": 6,
+  "episode_terakhir": 7,
   "topik_terpakai": [
     {
       "ep": "ep-001",
@@ -35,6 +35,12 @@
       "ep": "ep-006",
       "topik": "Kenapa pujian kadang terasa sulit diterima?",
       "tanggal": "2026-12-03",
+      "status": "jadi"
+    },
+    {
+      "ep": "ep-007",
+      "topik": "Kenapa makin ditunda, tugas malah makin bikin stres?",
+      "tanggal": "2026-12-04",
       "status": "jadi"
     }
   ]
