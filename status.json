@@ -1,5 +1,5 @@
 {
-  "episode_terakhir": 7,
+  "episode_terakhir": 8,
   "topik_terpakai": [
     {
       "ep": "ep-001",
@@ -41,6 +41,12 @@
       "ep": "ep-007",
       "topik": "Kenapa makin ditunda, tugas malah makin bikin stres?",
       "tanggal": "2026-12-04",
+      "status": "jadi"
+    },
+    {
+      "ep": "ep-008",
+      "topik": "Tanda kamu sebenarnya cuma butuh waktu sendiri, bukan kesepian",
+      "tanggal": "2026-12-05",
       "status": "jadi"
     }
   ]
