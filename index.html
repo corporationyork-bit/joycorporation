@@ -28,7 +28,7 @@
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 55%);
       color: var(--text);
       min-height: 100vh;
-      padding: 54px 16px 24px;
+      padding: 58px 16px 24px;
     }
 
     .live-indicator {
@@ -43,12 +43,13 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       color: #86efac;
-      background: rgba(9, 17, 30, 0.9);
+      background: rgba(9, 17, 30, 0.92);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(34, 197, 94, 0.42);
-      padding: 6px 11px;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 7px 12px;
       border-radius: 999px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      cursor: pointer;
     }
 
     .live-dot {
@@ -65,7 +66,7 @@
       100% { transform: scale(0.95); opacity: 1; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
 
-    .container { max-width: 720px; margin: 0 auto; }
+    .container { max-width: 760px; margin: 0 auto; }
 
     .card {
       position: relative;
@@ -143,36 +144,49 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
     .section-title { font-size: 0.95rem; font-weight: 700; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Baris sejajar 1 & 2 */
+    .paired-rows {
+      display: grid;
+      gap: 10px;
+    }
+
+    .aligned-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .aligned-row input,
+    .aligned-row select {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .aligned-row button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
 
     input, select {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      min-width: 170px;
       background: var(--bg-bot);
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.9rem;
+      padding: 10px 12px;
+      font-size: 0.88rem;
       outline: none;
-      pointer-events: auto;
-      touch-action: manipulation;
     }
 
-    input:focus, select:focus {
-      border-color: var(--sky);
-    }
+    input:focus, select:focus { border-color: var(--sky); }
 
     button, a.btn-dl {
-      position: relative;
-      z-index: 2;
       background: var(--green);
       color: #ffffff;
       border: none;
@@ -184,13 +198,13 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      pointer-events: auto;
-      touch-action: manipulation;
+      justify-content: center;
+      gap: 5px;
     }
 
     button.warn { background: var(--amber); }
     button.danger { background: var(--red); }
+    button.info { background: #0284c7; }
     button.ghost, a.btn-dl.ghost {
       background: var(--surface-2);
       border: 1px solid var(--line);
@@ -245,6 +259,9 @@
 
     .pill.approved { background: rgba(46, 158, 107, 0.22); color: #6ee7b7; }
     .pill.revision { background: rgba(217, 119, 6, 0.24); color: #fcd34d; }
+    .pill.valid { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .pill.expired { background: rgba(220, 38, 38, 0.24); color: #fca5a5; }
+    .pill.unknown { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
 
     .item-title { font-size: 1rem; font-weight: 700; line-height: 1.35; margin-bottom: 6px; }
     .item-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.5; margin-bottom: 10px; white-space: pre-line; }
@@ -268,6 +285,81 @@
 
     .empty { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
 
+    /* Modal PIN & API Key */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .modal-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-box-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--sky);
+    }
+
+    .key-item {
+      background: var(--bg-bot);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .key-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .key-mask {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      word-break: break-all;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -282,17 +374,17 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 60;
+      z-index: 95;
     }
 
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="live-indicator" title="Mesin otomatisasi berjalan 24/7">
+  <button class="live-indicator" type="button" onclick="openAuthModal()" title="Klik untuk ganti PIN dan kelola API Key">
     <span class="live-dot" aria-hidden="true"></span>
     <span>MESIN AKTIF 24/7</span>
-  </div>
+  </button>
 
   <div class="container">
     <section class="card">
@@ -328,17 +420,19 @@
 
     <section class="card">
       <div class="section-head">
-        <div class="section-title">Pilih Batch &amp; Request Revisi</div>
-        <button class="ghost" type="button" onclick="loadHistory()">Refresh</button>
+        <div class="section-title">Kontrol Batch &amp; Request Revisi</div>
       </div>
-      <div class="controls" style="margin-bottom: 10px;">
-        <select id="runPicker" aria-label="Pilih riwayat tanggal">
-          <option value="">Belum ada run (menunggu workflow)</option>
-        </select>
-      </div>
-      <div class="controls">
-        <input id="reqNote" type="text" placeholder="Catatan revisi / fokus request..." autocomplete="off" />
-        <button type="button" onclick="copyCmd()">Salin Argumen</button>
+      <div class="paired-rows">
+        <div class="aligned-row">
+          <select id="runPicker" aria-label="Pilih riwayat tanggal">
+            <option value="0">Belum ada run — jalankan workflow dulu</option>
+          </select>
+          <button class="ghost" type="button" onclick="loadHistory()">Refresh</button>
+        </div>
+        <div class="aligned-row">
+          <input id="reqNote" type="text" placeholder="Catatan revisi / fokus request..." autocomplete="off" />
+          <button type="button" onclick="copyCmd()">Salin Argumen</button>
+        </div>
       </div>
     </section>
 
@@ -359,18 +453,78 @@
     </section>
   </div>
 
+  <!-- Modal PIN & API Key -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="brand-tag">Mesin 24/7 • Keamanan &amp; API</div>
+          <h2 id="modalTitle" style="font-size:1.05rem;">Pengaturan PIN &amp; API Key</h2>
+        </div>
+        <button class="ghost" type="button" onclick="closeAuthModal()">Tutup</button>
+      </div>
+
+      <div id="pinGateBox" class="modal-box">
+        <div class="modal-box-title">Verifikasi PIN Akses</div>
+        <p class="slot-info" style="margin-bottom:8px;">PIN default: <code>1234</code> (bisa diganti setelah masuk).</p>
+        <div class="aligned-row">
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN..." autocomplete="off" />
+          <button type="button" onclick="verifyPin()">Buka</button>
+        </div>
+      </div>
+
+      <div id="managerBox" style="display:none;">
+        <div class="modal-box">
+          <div class="modal-box-title">Ganti PIN Keamanan</div>
+          <div class="aligned-row">
+            <input id="newPinInput" type="password" inputmode="numeric" placeholder="PIN baru (min. 4 karakter)..." autocomplete="off" />
+            <button class="info" type="button" onclick="changePin()">Simpan PIN</button>
+          </div>
+        </div>
+
+        <div class="modal-box">
+          <div class="modal-box-title">Tambah API Key</div>
+          <div class="aligned-row" style="margin-bottom:8px;">
+            <select id="providerSelect" aria-label="Pilih provider API">
+              <option value="gemini">Gemini API</option>
+              <option value="groq">Groq API</option>
+              <option value="custom">Custom / Lainnya</option>
+            </select>
+            <input id="keyLabelInput" type="text" placeholder="Label (opsional)..." autocomplete="off" />
+          </div>
+          <div class="aligned-row">
+            <input id="apiKeyInput" type="password" placeholder="Tempel API Key di sini..." autocomplete="off" />
+            <button type="button" onclick="addApiKey()">Tambah</button>
+          </div>
+        </div>
+
+        <div class="modal-box">
+          <div class="section-head" style="margin-bottom:4px;">
+            <div class="modal-box-title" style="margin-bottom:0;">Daftar API Key &amp; Cek Valid/Kadaluarsa</div>
+            <button class="ghost" type="button" onclick="checkAllKeys()">Cek Semua</button>
+          </div>
+          <div id="apiKeyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">Tersalin</div>
 
   <script>
     const REVIEW_KEY = "joy_video_reviews_v1";
     const LOG_KEY = "joy_video_logs_v1";
+    const PIN_KEY = "joy_247_pin_v1";
+    const KEYS_STORAGE = "joy_247_api_keys_v1";
+
     let store = { used_fingerprints: [], runs: [] };
     let reviews = {};
     let logs = [];
+    let apiKeys = [];
+    let unlocked = false;
 
     function nowTime() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 8);
+      return new Date().toTimeString().slice(0, 8);
     }
 
     function loadLogs() {
@@ -411,6 +565,202 @@
       box.innerHTML = logs.slice().reverse().map((l) =>
         `<div class="log-line"><span class="log-time">[${esc(l.time)}]</span> ${esc(l.text)}</div>`
       ).join("");
+    }
+
+    function getCurrentPin() {
+      try {
+        return localStorage.getItem(PIN_KEY) || "1234";
+      } catch (_) {
+        return "1234";
+      }
+    }
+
+    function setCurrentPin(pin) {
+      try {
+        localStorage.setItem(PIN_KEY, pin);
+      } catch (_) {}
+    }
+
+    function loadApiKeys() {
+      try {
+        const raw = localStorage.getItem(KEYS_STORAGE);
+        apiKeys = raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        apiKeys = [];
+      }
+      if (!Array.isArray(apiKeys)) apiKeys = [];
+    }
+
+    function saveApiKeys() {
+      try {
+        localStorage.setItem(KEYS_STORAGE, JSON.stringify(apiKeys));
+      } catch (_) {}
+    }
+
+    function openAuthModal() {
+      loadApiKeys();
+      document.getElementById("authModal").classList.add("open");
+      document.getElementById("pinGateBox").style.display = unlocked ? "none" : "block";
+      document.getElementById("managerBox").style.display = unlocked ? "block" : "none";
+      if (!unlocked) {
+        document.getElementById("pinInput").value = "";
+        setTimeout(() => document.getElementById("pinInput").focus(), 50);
+      } else {
+        renderApiKeys();
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === getCurrentPin()) {
+        unlocked = true;
+        document.getElementById("pinGateBox").style.display = "none";
+        document.getElementById("managerBox").style.display = "block";
+        renderApiKeys();
+        addLog("PIN terverifikasi — panel API Key terbuka.");
+        notify("PIN benar");
+      } else {
+        notify("PIN salah");
+      }
+    }
+
+    function changePin() {
+      const nextPin = document.getElementById("newPinInput").value.trim();
+      if (nextPin.length < 4) {
+        notify("PIN minimal 4 karakter");
+        return;
+      }
+      setCurrentPin(nextPin);
+      document.getElementById("newPinInput").value = "";
+      addLog("PIN keamanan berhasil diperbarui.");
+      notify("PIN baru disimpan");
+    }
+
+    function maskKey(k) {
+      const s = String(k || "");
+      if (s.length <= 8) return "••••••••";
+      return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+    }
+
+    function addApiKey() {
+      const provider = document.getElementById("providerSelect").value;
+      const label = document.getElementById("keyLabelInput").value.trim() || provider.toUpperCase();
+      const secret = document.getElementById("apiKeyInput").value.trim();
+      if (!secret) {
+        notify("API Key masih kosong");
+        return;
+      }
+      apiKeys.push({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+        provider,
+        label,
+        secret,
+        status: "unknown",
+        statusText: "Belum dicek",
+      });
+      saveApiKeys();
+      document.getElementById("apiKeyInput").value = "";
+      document.getElementById("keyLabelInput").value = "";
+      renderApiKeys();
+      addLog(`API Key ditambahkan (${label}).`);
+      notify("API Key ditambahkan");
+    }
+
+    function deleteApiKey(id) {
+      apiKeys = apiKeys.filter((item) => item.id !== id);
+      saveApiKeys();
+      renderApiKeys();
+      addLog("API Key dihapus.");
+      notify("API Key dihapus");
+    }
+
+    async function checkSingleKey(id) {
+      const item = apiKeys.find((k) => k.id === id);
+      if (!item) return;
+      item.status = "unknown";
+      item.statusText = "Mengecek...";
+      renderApiKeys();
+
+      const key = item.secret.trim();
+      if (!key || key.length < 10) {
+        item.status = "expired";
+        item.statusText = "Tidak Valid / Pendek";
+        saveApiKeys();
+        renderApiKeys();
+        return;
+      }
+
+      try {
+        if (item.provider === "gemini") {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (r.ok) {
+            item.status = "valid";
+            item.statusText = "Valid (Aktif)";
+          } else if (r.status === 400 || r.status === 401 || r.status === 403) {
+            item.status = "expired";
+            item.statusText = `Kadaluarsa / Tidak Valid (${r.status})`;
+          } else {
+            item.status = "unknown";
+            item.statusText = `Status HTTP ${r.status}`;
+          }
+        } else if (item.provider === "groq") {
+          const r = await fetch("https://api.groq.com/openai/v1/models", {
+            headers: { Authorization: `Bearer ${key}` },
+          });
+          if (r.ok) {
+            item.status = "valid";
+            item.statusText = "Valid (Aktif)";
+          } else if (r.status === 401 || r.status === 403) {
+            item.status = "expired";
+            item.statusText = `Kadaluarsa / Tidak Valid (${r.status})`;
+          } else {
+            item.status = "unknown";
+            item.statusText = `Status HTTP ${r.status}`;
+          }
+        } else {
+          item.status = /^[A-Za-z0-9._-]{12,}$/.test(key) ? "valid" : "expired";
+          item.statusText = item.status === "valid" ? "Format Valid" : "Format Tidak Valid";
+        }
+      } catch (_) {
+        item.status = "unknown";
+        item.statusText = "Gagal cek jaringan / CORS";
+      }
+
+      saveApiKeys();
+      renderApiKeys();
+      addLog(`Cek key [${item.label}]: ${item.statusText}`);
+    }
+
+    async function checkAllKeys() {
+      for (const k of apiKeys) {
+        await checkSingleKey(k.id);
+      }
+      notify("Pengecekan key selesai");
+    }
+
+    function renderApiKeys() {
+      const box = document.getElementById("apiKeyList");
+      if (!apiKeys.length) {
+        box.innerHTML = `<p class="empty" style="margin-top:6px;">Belum ada API Key tersimpan.</p>`;
+        return;
+      }
+      box.innerHTML = apiKeys.map((k) => `
+        <div class="key-item">
+          <div class="key-top">
+            <strong>${esc(k.label)} <span class="slot-info">(${esc(k.provider)})</span></strong>
+            <span class="pill ${esc(k.status || "unknown")}">${esc(k.statusText || "Belum dicek")}</span>
+          </div>
+          <div class="key-mask">${esc(maskKey(k.secret))}</div>
+          <div class="aligned-row" style="justify-content:flex-end;">
+            <button class="info" type="button" onclick='checkSingleKey(${JSON.stringify(k.id)})'>Cek Key</button>
+            <button class="danger" type="button" onclick='deleteApiKey(${JSON.stringify(k.id)})'>Hapus</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function loadReviews() {
@@ -603,6 +953,7 @@
 
     loadLogs();
     renderLogs();
+    loadApiKeys();
     loadHistory();
   </script>
 </body>
