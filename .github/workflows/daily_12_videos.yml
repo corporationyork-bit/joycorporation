@@ -5,14 +5,14 @@ on:
     - cron: "0 23 * * *" # Setiap hari jam 06:00 WIB (23:00 UTC)
   workflow_dispatch:
     inputs:
-      topic:
-        description: "Tema utama harian"
-        required: false
-        default: "Overthinking"
       count:
         description: "Jumlah video (default 12)"
         required: false
         default: "12"
+      request_prompt:
+        description: "Catatan request opsional"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -29,29 +29,37 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install FFmpeg and Pillow/edge-tts
+      - name: Install dependencies
         run: |
           sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install --no-cache-dir pillow edge-tts
+          pip install --no-cache-dir pillow edge-tts requests
 
-      - name: Generate daily videos
+      - name: Generate daily psychology videos
         env:
-          TOPIC: ${{ github.event.inputs.topic || 'Overthinking' }}
           COUNT: ${{ github.event.inputs.count || '12' }}
+          REQUEST_PROMPT: ${{ github.event.inputs.request_prompt || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          REPO_SLUG: ${{ github.repository }}
+          RELEASE_TAG: daily-${{ github.run_number }}
         run: |
-          python3 generate_12_videos.py --topic "$TOPIC" --count "$COUNT"
+          python3 generate_12_videos.py --count "$COUNT" --request-prompt "$REQUEST_PROMPT"
 
-      - name: Save history to prevent duplicates tomorrow
+      - name: Publish MP4 to GitHub Release so app can stream & download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: daily-${{ github.run_number }}
+        run: |
+          if ls output_videos/*.mp4 1> /dev/null 2>&1; then
+            gh release create "$TAG_NAME" output_videos/*.mp4 \
+              --title "Daily Psychology Batch #${{ github.run_number }}" \
+              --notes "Batch otomatis 12 video psikologi harian." || true
+          fi
+
+      - name: Save history
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add history.json || true
-          git commit -m "chore: update video history [skip ci]" || true
+          git commit -m "chore: update video history & media links [skip ci]" || true
           git push || true
-
-      - name: Upload 12 MP4 videos as Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: daily-12-videos-${{ github.run_number }}
-          path: output_videos/*.mp4
-          retention-days: 7
