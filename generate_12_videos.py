@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+import requests
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 720, 1280
@@ -17,7 +18,6 @@ FPS = 30
 BASE_DIR = Path(__file__).resolve().parent
 OUT_DIR = BASE_DIR / "output_videos"
 HISTORY_FILE = BASE_DIR / "history.json"
-META_FILE = BASE_DIR / "metadata_harian.json"
 
 THEMES = [
     {"name": "navy_amber",    "bg_top": (22, 42, 74),   "bg_bot": (11, 20, 38),   "acc": (230, 126, 34),  "body": (230, 126, 34)},
@@ -30,32 +30,173 @@ THEMES = [
     {"name": "cyan_midnight", "bg_top": (14, 48, 72),   "bg_bot": (6, 20, 34),    "acc": (56, 189, 248),  "body": (14, 165, 233)},
 ]
 
-# Format tiap item: (judul, hook, inti pembahasan, langkah praktis, mood, visual)
+# (judul_pemikat, hook_kamu, inti_psikologi, langkah_kamu, deskripsi_relate, mood, visual)
 PSYCH_BANK = [
-    ("Kenapa Malam Hari Pikiran Malah Ramai?", "Saat kepala ingin rehat, pikiran sering memutar ulang banyak hal.", "Ruminasi membuat otak mengulang kejadian tanpa menghasilkan solusi.", "Beri jeda napas dan tulis satu hal yang perlu dicek besok.", "sad", "swirl"),
-    ("Tanda Kamu Sedang People Pleasing", "Bilang iya padahal hati menolak sering bikin energi cepat habis.", "Takut mengecewakan orang lain membuat batas diri ikut tergeser.", "Latih kalimat jeda sopan sebelum memberi komitmen baru.", "flat", "split"),
-    ("Mengenal Imposter Syndrome Saat Berkarya", "Merasa hasil kerja belum cukup meski orang lain menilai baik.", "Standar terlalu tinggi membuat pencapaian kecil luput disadari.", "Catat tiga bukti proses yang sudah benar-benar kamu jalani.", "think", "spot"),
-    ("Beda Berpikir Solutif dan Khawatir", "Khawatir berputar di cemas, berpikir fokus pada langkah nyata.", "Mencampur keduanya bikin kepala penuh tanpa arah gerak.", "Pisahkan fakta saat ini dari dugaan masa depan.", "flat", "solo"),
-    ("Lelah Mental Bukan Sekadar Kurang Tidur", "Capek batin terasa berat meski jam tidur sudah cukup.", "Beban emosi yang ditahan lama menguras daya fokus harian.", "Kurangi tuntutan sempurna untuk hal-hal yang belum mendesak.", "sad", "spot"),
-    ("Cara Menjaga Batas Sehat Tanpa Rasa Bersalah", "Batasan yang jelas menjaga hubungan tetap sehat dalam jangka panjang.", "Menjaga diri sendiri bukan berarti bersikap dingin atau egois.", "Sampaikan kebutuhanmu dengan tenang, singkat, dan jujur.", "happy", "split"),
-    ("Kenapa Otak Lebih Fokus pada Hal Negatif?", "Satu kritik sering terasa lebih tajam daripada banyak pujian.", "Otak secara alami lebih waspada terhadap potensi ancaman.", "Sadari pola tersebut lalu nilai situasi secara proporsional.", "think", "swirl"),
-    ("Jebakan Menunda Karena Takut Gagal", "Menunda sering bukan malas, melainkan takut hasil tak sesuai.", "Tekanan ekspektasi membuat langkah pertama terasa berat.", "Mulai dari versi paling sederhana selama dua menit saja.", "sad", "solo"),
-    ("Dampak Perbandingan Sosial di Layar", "Melihat cuplikan hidup orang lain mudah memicu rasa tertinggal.", "Kita membandingkan realitas penuh kita dengan potongan terbaik orang lain.", "Arahkan ukuran progres ke perkembangan dirimu sendiri.", "flat", "split"),
-    ("Saat Pikiran Terlalu Banyak Membuka Tab", "Terlalu banyak target sekaligus bikin fokus terpecah ke mana-mana.", "Memori kerja cepat jenuh saat memproses terlalu banyak opsi.", "Pilih satu prioritas utama untuk diselesaikan lebih dulu.", "think", "spot"),
-    ("Belajar Menerima Emosi Tanpa Melawannya", "Menekan emosi sering membuatnya muncul kembali lebih kuat.", "Mengenali rasa cemas atau kesal membantu menurunkan tensinya.", "Beri nama pada perasaanmu tanpa buru-buru menghakiminya.", "happy", "swirl"),
-    ("Pulih Pelan-Pelan Setelah Hari yang Berat", "Tidak setiap hari harus produktif maksimal untuk tetap berharga.", "Waktu pemulihan memberi ruang bagi pikiran untuk kembali jernih.", "Izinkan diri beristirahat secukupnya sebelum mulai lagi.", "happy", "solo"),
+    (
+        "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?",
+        "Pas badanmu udah capek banget, pikiranmu justru muter ke mana-mana.",
+        "Otakmu lagi masuk mode ruminasi—mengulang skenario tanpa nemu jalan keluar.",
+        "Tarik napas pelan, lalu tulis satu hal kecil yang baru kamu cek besok pagi.",
+        "Jujur aja, pasti sering banget kamu ngerasa mata udah ngantuk tapi kepala rasanya penuh sama hal-hal yang belum tentu kejadian. Kamu nggak sendirian ngerasain ini—otakmu cuma lagi berusaha 'melindungi' kamu dengan cara yang melelahkan. Coba baca pelan-pelan dan simpan kalau ini ngena banget sama harimu. #psikologi #overthinking #kesehatanmental",
+        "sad",
+        "swirl",
+    ),
+    (
+        "Kenapa Kamu Sering Bilang 'Iya' Padahal Hati Menolak?",
+        "Takut bikin orang kecewa sering bikin kamu mengorbankan tenagamu sendiri.",
+        "Pola people pleasing bikin batas dirimu pelan-pelan bergeser demi menjaga damai.",
+        "Beri jeda beberapa detik sebelum mengiyakan permintaan orang lain hari ini.",
+        "Pernah nggak sih setelah bilang 'iya', di dalam hati kamu ngerasa berat dan nyesel sendiri? Itu tanda kamu terlalu sering menaruh rasa nyaman orang lain di atas dirimu sendiri. Pelan-pelan ya, menjaga dirimu sendiri bukan berarti kamu jahat. #peoplepleasing #psikologi #selfcare",
+        "flat",
+        "split",
+    ),
+    (
+        "Udah Kerja Keras, Tapi Kok Ngerasa Belum Cukup Terus?",
+        "Orang lain lihat usahamu bagus, tapi kamu ngerasa cuma kebetulan beruntung.",
+        "Imposter syndrome bikin pencapaianmu terasa kecil di depan standar pribadimu.",
+        "Catat tiga hal nyata yang sudah berhasil kamu selesaikan minggu ini.",
+        "Kalau kamu sering ngerasa takut 'ketahuan' nggak sehebat yang orang kira, padahal kamu sudah berjuang keras—kamu lagi ngerasain beban yang sangat manusiawi. Tarik napas dulu, lihat lagi prosesmu sejauh ini. #impostersyndrome #psikologi #pengembangandiri",
+        "think",
+        "spot",
+    ),
+    (
+        "Bedanya Mikir Cari Solusi Sama Khawatir Berlebihan",
+        "Satu bikin kamu melangkah, satunya lagi cuma bikin kamu capek sendiri.",
+        "Khawatir berputar di dugaan buruk, sedangkan berpikir fokus pada fakta.",
+        "Pisahkan mana yang beneran terjadi sekarang dan mana yang cuma bayangan.",
+        "Sering kali kita ngira lagi mikirin masa depan, padahal lagi menyiksa diri lewat skenario terburuk yang belum tentu terjadi. Coba cek bedanya di video ini—semoga bikin kepalamu terasa lebih lega. #psikologi #mindset #kesehatanmental",
+        "flat",
+        "solo",
+    ),
+    (
+        "Tidur Udah Cukup, Tapi Kok Badan & Pikiran Masih Berat?",
+        "Ada lelah yang nggak bisa sembuh cuma dengan rebahan beberapa jam.",
+        "Kelelahan emosional menumpuk saat perasaanmu terlalu lama ditahan sendiri.",
+        "Kurangi dulu tuntutan harus sempurna untuk hal yang belum mendesak.",
+        "Kalau kamu bangun tidur tapi rasanya kayak belum istirahat sama sekali, bisa jadi yang capek bukan cuma fisikmu—tapi hatimu yang nahan banyak hal. Izinkan dirimu melambat sebentar hari ini. #burnout #psikologi #kesehatanmental",
+        "sad",
+        "spot",
+    ),
+    (
+        "Cara Bikin Batas Sehat Tanpa Bikin Kamu Ngerasa Bersalah",
+        "Nolak dengan tenang itu hakmu, bukan tanda kamu nggak peduli.",
+        "Batas yang jelas justru melindungi energi dan kualitas hubunganmu.",
+        "Ucapkan batasanmu dengan singkat, lembut, dan tanpa perlu over-explain.",
+        "Rasanya nggak enak banget ya kalau mau bilang 'nggak bisa' tapi takut dicap nggak enakan. Padahal, batas yang sehat bikin kamu bisa hadir dengan lebih tulus. Simpan buat pengingatmu kapan pun butuh. #boundaries #psikologi #relasisehat",
+        "happy",
+        "split",
+    ),
+    (
+        "Kenapa Satu Kalimat Pedas Lebih Nempel Daripada Sepuluh Pujian?",
+        "Padahal yang baik jauh lebih banyak, tapi yang bikin sakit justru yang diingat.",
+        "Negativity bias membuat otakmu lebih peka pada ancaman dan penolakan.",
+        "Sadari reaksi emosimu dulu sebelum menyimpulkan nilai dirimu.",
+        "Satu komentar negatif bisa ngerusak moodmu seharian, sementara pujian sering lewat begitu aja. Itu bukan karena kamu sensitif berlebihan, tapi cara kerja otak yang perlu kamu pahami pelan-pelan. #psikologi #emosi #selfawareness",
+        "think",
+        "swirl",
+    ),
+    (
+        "Suka Nunda-Nunda? Jangan Buru-Buru Bilang Diri Pemalas",
+        "Kadang kamu bukan malas, cuma lagi kewalahan sama ekspektasimu sendiri.",
+        "Takut hasil tidak sempurna sering memicu penundaan sejak langkah awal.",
+        "Kerjakan versi paling kecilnya selama dua menit tanpa menuntut hasil akhir.",
+        "Liat tugas numpuk lalu malah buka HP berjam-jam? Sering kali itu muncul karena kita ngerasa bebannya terlalu besar untuk dimulai. Mulai dari yang super kecil aja dulu, pelan-pelan. #produktif #psikologi #procrastination",
+        "sad",
+        "solo",
+    ),
+    (
+        "Habis Scroll Layar, Kok Tiba-Tiba Ngerasa Ketinggalan Jauh?",
+        "Hidup orang lain kelihatan mulus, sementara kamu ngerasa jalan di tempat.",
+        "Perbandingan sosial membandingkan realitas utuhmu dengan cuplikan terbaik orang.",
+        "Kembalikan fokus ke langkah kecil yang sedang kamu bangun sendiri.",
+        "Nggak jarang setelah scroll beberapa menit, perasaan yang tadinya biasa aja berubah jadi minder atau gelisah. Ingat, kamu cuma melihat highlight orang lain, bukan proses hariannya. #psikologi #mindfulness #kesehatanmental",
+        "flat",
+        "split",
+    ),
+    (
+        "Kepala Rasanya Penuh Kayak Kebanyakan Buka Tab?",
+        "Semua mau diberesin barengan, akhirnya nggak ada yang benar-benar tuntas.",
+        "Terlalu banyak pilihan dan target bikin memori kerja cepat kelelahan.",
+        "Tutup dulu yang lain dan pilih satu fokus utama untuk sekarang.",
+        "Kalau akhir-akhir ini kamu gampang lupa, gampang buyar, dan ngerasa dikejar banyak hal—mungkin kepalamu cuma kepenuhan 'tab' yang belum ditutup. Pilih satu aja dulu hari ini. #fokus #psikologi #kesehatanmental",
+        "think",
+        "spot",
+    ),
+    (
+        "Semakin Dilawan, Emosi Itu Kok Malah Makin Kuat?",
+        "Memaksa diri buat 'harus kuat dan nggak boleh sedih' sering bikin makin sesak.",
+        "Menekan emosi tanpa mengakuinya membuat ketegangan batin bertahan lebih lama.",
+        "Akui dulu rasa yang sedang muncul tanpa buru-buru menghakimi diri sendiri.",
+        "Kamu nggak harus selalu kelihatan kuat atau baik-baik aja di setiap waktu. Mengakui kalau kamu lagi capek, cemas, atau sedih justru bikin beban di dadamu pelan-pelan turun. #emosi #psikologi #healing",
+        "happy",
+        "swirl",
+    ),
+    (
+        "Hari Ini Nggak Produktif? Kamu Tetap Berharga kok",
+        "Nilaimu sebagai manusia nggak ditentukan oleh seberapa banyak centang tugas.",
+        "Pemulihan adalah bagian penting agar pikiran tetap waras dan bertahan.",
+        "Beri dirimu izin istirahat secukupnya tanpa rasa bersalah yang berlebihan.",
+        "Kalau hari ini kamu cuma mampu bertahan dan menyelesaikan hal-hal kecil, itu sudah cukup. Nggak apa-apa melambat hari ini supaya besok kamu punya tenaga lagi. #selfcompassion #psikologi #kesehatanmental",
+        "happy",
+        "solo",
+    ),
 ]
 
-# Topik berdekatan dengan psikologi (otomatis dipakai bila bank psikologi utama mentok / habis variasi)
 NEAR_PSYCH_BANK = [
-    ("Kebiasaan Kecil yang Membentuk Hari", "Perubahan besar sering lahir dari kebiasaan kecil yang konsisten.", "Otak menyukai pola berulang yang ringan untuk menekan beban keputusan.", "Mulai satu kebiasaan mikro selama dua menit setelah bangun atau tidur.", "happy", "solo"),
-    ("Seni Menarik Napas Saat Tertekan", "Jeda napas singkat membantu menenangkan respons tubuh yang terburu-buru.", "Tubuh dan pikiran saling memengaruhi; napas lambat mengirim sinyal aman.", "Tarik napas pelan empat detik lalu hembuskan perlahan sebelum membalas.", "think", "spot"),
-    ("Mengatur Fokus di Tengah Distraksi", "Notifikasi dan tugas bertumpuk membuat perhatian mudah pecah.", "Beralih tugas terus-menerus menurunkan ketelitian dan memperpanjang waktu kerja.", "Tutup distraksi selama 25 menit lalu kerjakan satu tugas saja.", "flat", "split"),
-    ("Komunikasi Jelas Tanpa Bertele-Tele", "Pesan yang jelas mengurangi salah paham sejak awal percakapan.", "Asumsi yang tidak diutarakan sering memicu ketegangan yang tak perlu.", "Nyatakan maksud dan batas waktu secara langsung namun tetap santun.", "happy", "solo"),
-    ("Belajar Mengelola Ekspektasi Diri", "Target yang terlalu kaku mudah memicu kecewa saat realitas berubah.", "Menyesuaikan ekspektasi bukan menyerah, melainkan menjaga daya tahan.", "Evaluasi target mingguan dan sisakan ruang untuk hal tak terduga.", "think", "swirl"),
-    ("Merapikan Ruang Kerja untuk Menenangkan Pikiran", "Meja atau layar yang penuh sering ikut membebani fokus visual.", "Lingkungan yang rapi membantu otak memproses informasi lebih tenang.", "Bersihkan satu area kecil di dekatmu selama lima menit hari ini.", "happy", "spot"),
-    ("Menjaga Ritme Tidur di Tengah Jadwal Padat", "Tidur larut malam berulang membuat emosi lebih reaktif keesokan hari.", "Kualitas istirahat memengaruhi kesabaran serta kejernihan mengambil keputusan.", "Tetapkan jam berhenti menatap layar setidaknya 30 menit sebelum tidur.", "think", "split"),
-    ("Mendengarkan Aktif Saat Orang Lain Berbicara", "Memotong pembicaraan sering membuat lawan bicara merasa tidak didengar.", "Perhatian penuh membangun kepercayaan tanpa perlu banyak nasihat.", "Ulangi inti kalimat lawan bicara sebelum memberi tanggapan.", "happy", "solo"),
+    (
+        "Kebiasaan 2 Menit Ini Bisa Mengubah Ritme Harimu",
+        "Nggak perlu langsung ubah hidup drastis—mulai dari langkah yang paling ringan.",
+        "Pola kecil yang berulang membantu otak membangun rasa aman dan keteraturan.",
+        "Pilih satu kebiasaan dua menit yang paling gampang kamu lakukan hari ini.",
+        "Perubahan yang bertahan lama jarang datang dari semangat meledak-ledak satu hari aja. Justru dari hal kecil yang kamu ulang pelan-pelan sampai jadi bagian dari harimu. #kebiasaansehat #psikologi #pengembangandiri",
+        "happy",
+        "solo",
+    ),
+    (
+        "Pas Hati Lagi Deg-Degan, Coba Cara Napas Ini Dulu",
+        "Sebelum membalas pesan atau ambil keputusan, beri jeda buat tubuhmu.",
+        "Napas yang lebih lambat membantu sinyal tenang bekerja pada sistem saraf.",
+        "Tarik napas pelan beberapa detik lalu hembuskan perlahan sebelum merespons.",
+        "Sering kan kita bereaksi terlalu cepat saat lagi kesal atau cemas, lalu setelahnya baru ngerasa kepalang? Kasih jeda napas sebentar aja bisa bikin responsmu jauh lebih tenang. #mindfulness #psikologi #kelolastres",
+        "think",
+        "spot",
+    ),
+    (
+        "Susah Fokus Kerja? Cek Distraksi Kecil di Sekitarmu",
+        "Satu notifikasi aja bisa bikin alur pikirmu buyar jauh lebih lama dari dugaannya.",
+        "Pindah-pindah perhatian menguras energi mental lebih cepat daripada fokus satu arah.",
+        "Sisihkan waktu singkat khusus untuk satu tugas tanpa gangguan notifikasi.",
+        "Pernah ngerasa udah duduk lama di depan kerjaan tapi hasilnya dikit banget? Bisa jadi perhatianmu terus terpecah ke sana-sini. Coba satu fokus dulu ya. #fokus #produktivitas #psikologi",
+        "flat",
+        "split",
+    ),
+    (
+        "Kenapa Obrolan Sering Salah Paham? Ini Alasannya",
+        "Kadang kita berharap orang lain ngerti maksud kita tanpa sempat mengatakannya.",
+        "Asumsi yang disimpan sendiri mudah memicu jarak dan salah tafsir.",
+        "Sampaikan maksudmu secara jelas dan ramah sejak awal pembicaraan.",
+        "Capek banget ya kalau harus nebak-nebak maksud orang, atau sebaliknya—orang salah paham karena kita nahan maksud sendiri. Komunikasi yang jelas bikin hati lebih tenang. #komunikasi #psikologi #relasi",
+        "happy",
+        "solo",
+    ),
+    (
+        "Ekspektasi Terlalu Tinggi Bikin Kamu Cepat Kecewa?",
+        "Bukan salahmu berharap baik, tapi realitas memang sering punya ritme sendiri.",
+        "Menyesuaikan ekspektasi menjaga daya tahan mental saat rencana bergeser.",
+        "Beri ruang longgar pada rencanamu supaya nggak mudah tumbang saat meleset.",
+        "Kalau kamu sering ngerasa patah semangat tiap kali sesuatu nggak sesuai bayangan, coba cek lagi ekspektasimu. Menyesuaikan diri bukan menyerah, tapi menjaga dirimu tetap waras. #mindset #psikologi #pengembangandiri",
+        "think",
+        "swirl",
+    ),
+    (
+        "Meja atau Layar Berantakan Bikin Pikiran Ikut Penuh?",
+        "Lingkungan sekitar sering memantulkan kondisi kepala yang lagi ramai.",
+        "Suasana yang lebih tertata membantu pikiran memproses hal dengan lebih ringan.",
+        "Rapikan satu sudut kecil di dekatmu selama beberapa menit hari ini.",
+        "Aneh tapi nyata, kadang beresin satu area kecil aja bisa bikin kepala ikut terasa lebih enteng. Nggak perlu beresin semuanya sekaligus, mulai dari satu sudut dulu. #mindfulness #psikologi #keseharian",
+        "happy",
+        "spot",
+    ),
 ]
 
 
@@ -82,7 +223,7 @@ def load_font(size: int, bold: bool = False):
     return ImageFont.load_default()
 
 
-FONT_CAP = load_font(42, bold=True)
+FONT_CAP = load_font(40, bold=True)
 FONT_SUB = load_font(30, bold=True)
 FONT_TAG = load_font(20, bold=True)
 
@@ -107,11 +248,76 @@ def save_history(hist: dict):
     HISTORY_FILE.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def save_daily_metadata(date_str: str, items: list[dict]):
-    META_FILE.write_text(
-        json.dumps({"date": date_str, "total_videos": len(items), "videos": items}, ensure_ascii=False, indent=2),
-        encoding="utf-8",
+def enhance_with_api(slot_index: int, fallback_title: str, fallback_desc: str, fallback_scenes: list, request_prompt: str = ""):
+    """
+    Opsional memakai Gemini atau Groq API jika key tersedia di environment.
+    Jika tidak ada key atau error, langsung mengembalikan versi lokal yang sudah disiapkan.
+    """
+    gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    groq_key = (os.getenv("GROQ_API_KEY") or "").strip()
+
+    prompt = (
+        f"Buat 1 set konten video pendek psikologi slot #{slot_index + 1} dalam bahasa Indonesia yang natural dan relate. "
+        f"Fokus tambahan: {request_prompt or 'tidak ada'}. "
+        "Kembalikan HANYA JSON valid dengan kunci: "
+        '{"title": "...", "description": "...", "scenes": [{"cap": "...", "narration": "..."}, {"cap": "...", "narration": "..."}, {"cap": "...", "narration": "..."}]}. '
+        "Judul harus memikat rasa ingin tahu tanpa clickbait murahan. Deskripsi harus memakai sudut pandang 'kamu' seolah pembaca benar-benar merasakannya."
     )
+
+    try:
+        if gemini_key:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
+            resp = requests.post(
+                url,
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=15,
+            )
+            if resp.ok:
+                raw_txt = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                clean = raw_txt.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+                parsed = json.loads(clean)
+                t = str(parsed.get("title") or "").strip()
+                d = str(parsed.get("description") or "").strip()
+                sc = parsed.get("scenes") or []
+                if t and d and len(sc) >= 3:
+                    merged = []
+                    for i, (_, _, mood, vis) in enumerate(fallback_scenes):
+                        item = sc[i] if i < len(sc) else {}
+                        cap = str(item.get("cap") or fallback_scenes[i][0]).strip()
+                        nar = str(item.get("narration") or fallback_scenes[i][1]).strip()
+                        merged.append((cap, nar, mood, vis))
+                    return t, d, merged
+
+        if groq_key:
+            resp = requests.post(
+                "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)",
+                headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                json={
+                    "model": "llama-3.3-70b-versatile",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.7,
+                },
+                timeout=15,
+            )
+            if resp.ok:
+                raw_txt = resp.json()["choices"][0]["message"]["content"]
+                clean = raw_txt.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+                parsed = json.loads(clean)
+                t = str(parsed.get("title") or "").strip()
+                d = str(parsed.get("description") or "").strip()
+                sc = parsed.get("scenes") or []
+                if t and d and len(sc) >= 3:
+                    merged = []
+                    for i, (_, _, mood, vis) in enumerate(fallback_scenes):
+                        item = sc[i] if i < len(sc) else {}
+                        cap = str(item.get("cap") or fallback_scenes[i][0]).strip()
+                        nar = str(item.get("narration") or fallback_scenes[i][1]).strip()
+                        merged.append((cap, nar, mood, vis))
+                    return t, d, merged
+    except Exception:
+        pass
+
+    return fallback_title, fallback_desc, fallback_scenes
 
 
 async def synth_tts_edge(text: str, out_mp3: Path, rate_str: str = "+0%", voice: str = "id-ID-GadisNeural") -> bool:
@@ -261,7 +467,7 @@ def render_frame(theme, scene: SceneSpec, total_scenes: int, local_t: float, pro
         txt = " ".join(line_words)
         bbox = draw.textbbox((0, 0), txt, font=FONT_CAP)
         tx = (W - (bbox[2] - bbox[0])) // 2
-        ty = 115 + li * 60
+        ty = 115 + li * 58
         draw.text((tx + 2, ty + 2), txt, font=FONT_CAP, fill=(0, 0, 0, 150))
         draw.text((tx, ty), txt, font=FONT_CAP, fill=(255, 255, 255, 255))
 
@@ -291,33 +497,17 @@ def render_frame(theme, scene: SceneSpec, total_scenes: int, local_t: float, pro
 
 
 def select_topic_entry(slot_index: int, date_str: str, used_base_titles: list[str]):
-    """
-    Memilih topik psikologi utama terlebih dahulu; jika seluruh topik utama sudah dipakai
-    di riwayat baru-baru ini (mentok), otomatis beralih ke riset topik berdekatan psikologi.
-    """
     recent_set = set(used_base_titles[-len(PSYCH_BANK) * 2 :])
     day_shift = sum(int(ch) for ch in date_str if ch.isdigit())
 
-    # Cari topik psikologi utama yang belum dipakai pada siklus berjalan
     unused_primary = [item for item in PSYCH_BANK if item[0] not in recent_set]
     if len(unused_primary) > slot_index:
         return unused_primary[slot_index], "psikologi_utama"
 
-    # Jika bank psikologi utama mentok / penuh, otomatis ambil dari bank berdekatan psikologi
-    near_pool = []
+    near_pool = list(NEAR_PSYCH_BANK)
     for item in NEAR_PSYCH_BANK:
-        near_pool.append(item)
-    # Tambahkan variasi turunan otomatis dari NEAR_PSYCH_BANK agar stok berdekatan tetap luas
-    for idx, item in enumerate(NEAR_PSYCH_BANK):
-        base_t, hook, core, step, mood, vis = item
-        near_pool.append((
-            f"{base_t} (Sudut Pandang Praktis)",
-            f"Dari sisi keseharian, {hook[0].lower() + hook[1:]}",
-            core,
-            step,
-            mood,
-            vis,
-        ))
+        t, h, c, s, d, m, v = item
+        near_pool.append((f"{t} — Versi Keseharian", h, c, s, d, m, v))
 
     chosen = near_pool[(slot_index + day_shift) % len(near_pool)]
     return chosen, "riset_berdekatan_psikologi"
@@ -325,22 +515,20 @@ def select_topic_entry(slot_index: int, date_str: str, used_base_titles: list[st
 
 def build_unique_video_spec(slot_index: int, date_str: str, used_fps: set[str], used_base_titles: list[str], request_prompt: str = ""):
     entry, topic_source = select_topic_entry(slot_index, date_str, used_base_titles)
-    base_title, hook, core, step, mood, vis = entry
-    req_tag = f" • Fokus: {request_prompt.strip()}" if request_prompt.strip() else ""
-    hashtag_extra = " #kebiasaansehat #mindfulness #pengembangandiri" if topic_source != "psikologi_utama" else ""
+    base_title, hook, core, step, desc_relate, mood, vis = entry
+    req_note = f"\n\nCatatan khusus: {request_prompt.strip()}" if request_prompt.strip() else ""
 
     for attempt in range(60):
-        edition = f" ({date_str} #{slot_index + 1})" if attempt == 0 else f" ({date_str} #{slot_index + 1}-{attempt + 1})"
-        title = f"{base_title}{edition}"
-        description = (
-            f"Catatan psikologi harian #{slot_index + 1}{req_tag}. "
-            f"{hook} {core} Langkah praktis: {step} #psikologi #kesehatanmental #edukasi{hashtag_extra}"
-        )
+        suffix = "" if attempt == 0 else f" ({attempt + 1})"
+        title = f"{base_title}{suffix}"
+        description = f"{desc_relate}{req_note}"
         scenes = [
-            (f"#{slot_index + 1:02d} • {base_title}", hook, "flat", vis),
-            ("Mengapa Ini Terjadi?", core, mood, "swirl" if slot_index % 2 == 0 else vis),
-            ("Langkah Kecil Hari Ini", step, "happy", "spot" if vis != "spot" else "solo"),
+            (base_title, hook, "flat", vis),
+            ("Kenapa Ini Terasa Begitu Nyata?", core, mood, "swirl" if slot_index % 2 == 0 else vis),
+            ("Coba Pelan-Pelan Hari Ini", step, "happy", "spot" if vis != "spot" else "solo"),
         ]
+        title, description, scenes = enhance_with_api(slot_index, title, description, scenes, request_prompt)
+
         fp = hashlib.sha256(
             json.dumps({"title": title, "description": description, "scenes": scenes}, ensure_ascii=False).encode("utf-8")
         ).hexdigest()[:16]
@@ -361,7 +549,8 @@ async def render_single_video(slot_index: int, date_str: str, used_fps: set[str]
     rate_delta = -6 + ((slot_index * 3) % 13)
     rate_str = f"{rate_delta:+d}%"
 
-    out_mp4 = OUT_DIR / f"{date_str}_v{slot_index + 1:02d}_{fp}.mp4"
+    filename = f"{date_str}_v{slot_index + 1:02d}_{fp}.mp4"
+    out_mp4 = OUT_DIR / filename
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
@@ -416,9 +605,18 @@ async def render_single_video(slot_index: int, date_str: str, used_fps: set[str]
             stderr=subprocess.DEVNULL,
         )
 
+    repo_slug = (os.getenv("REPO_SLUG") or "").strip()
+    release_tag = (os.getenv("RELEASE_TAG") or "").strip()
+    video_url = (
+        f"https://github.com/{repo_slug}/releases/download/{release_tag}/{filename}"
+        if repo_slug and release_tag
+        else f"./output_videos/{filename}"
+    )
+
     return {
         "slot": slot_index + 1,
-        "file": out_mp4.name,
+        "file": filename,
+        "video_url": video_url,
         "title": title,
         "description": description,
         "topic_source": topic_source,
@@ -460,7 +658,6 @@ async def run_daily_batch(count: int = 12, request_prompt: str = ""):
         items.append(meta)
         print(f"[{slot + 1}/{count}] OK ({meta['topic_source']}) -> {meta['file']} | {meta['title']}")
 
-    save_daily_metadata(date_str, items)
     hist["used_fingerprints"] = list(used_fps)
     hist["used_base_titles"] = used_base_titles
     hist.setdefault("runs", []).append({
@@ -475,7 +672,7 @@ async def run_daily_batch(count: int = 12, request_prompt: str = ""):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generator 12 video psikologi harian unik dengan ekspansi otomatis topik berdekatan.")
+    parser = argparse.ArgumentParser(description="Generator 12 video psikologi harian unik.")
     parser.add_argument("--count", type=int, default=12, help="Target jumlah video per hari (default: 12)")
     parser.add_argument("--request-prompt", default="", help="Catatan request opsional bila diperlukan")
     args = parser.parse_args()
