@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: "Jumlah video (default 12)"
+        description: "Jumlah video (1-12, default 12)"
         required: false
         default: "12"
       request_prompt:
@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  releases: write
 
 jobs:
   produce-videos:
@@ -34,7 +35,7 @@ jobs:
           sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
           pip install --no-cache-dir pillow edge-tts requests
 
-      - name: Generate daily psychology videos
+      - name: Generate daily psychology videos into asset/
         env:
           COUNT: ${{ github.event.inputs.count || '12' }}
           REQUEST_PROMPT: ${{ github.event.inputs.request_prompt || '' }}
@@ -45,15 +46,15 @@ jobs:
         run: |
           python3 generate_12_videos.py --count "$COUNT" --request-prompt "$REQUEST_PROMPT"
 
-      - name: Publish MP4 to GitHub Release so app can stream & download
+      - name: Publish asset MP4 to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: daily-${{ github.run_number }}
         run: |
-          if ls output_videos/*.mp4 1> /dev/null 2>&1; then
-            gh release create "$TAG_NAME" output_videos/*.mp4 \
-              --title "Daily Psychology Batch #${{ github.run_number }}" \
-              --notes "Batch otomatis 12 video psikologi harian." || true
+          if ls asset/*.mp4 1> /dev/null 2>&1; then
+            gh release create "$TAG_NAME" asset/*.mp4 \
+              --title "JOY Asset Batch #${{ github.run_number }}" \
+              --notes "Hasil video masuk ke asset untuk diperiksa, di-approve, atau direvisi." || true
           fi
 
       - name: Save history
@@ -61,5 +62,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add history.json || true
-          git commit -m "chore: update video history & media links [skip ci]" || true
+          git commit -m "chore: update video history & asset metadata [skip ci]" || true
           git push || true
+
+      - name: Upload asset MP4 as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: joy-asset-videos-${{ github.run_number }}
+          path: asset/*.mp4
+          retention-days: 7
