@@ -1,4 +1,30 @@
 {
-  "used_fingerprints": [],
-  "runs": []
+  "used_fingerprints": [
+    "a1b2c3d4e5f60718"
+  ],
+  "used_base_titles": [
+    "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?"
+  ],
+  "runs": [
+    {
+      "date": "2026-12-09",
+      "category": "psikologi",
+      "count": 1,
+      "request_prompt": "",
+      "videos": [
+        {
+          "slot": 1,
+          "asset_path": "asset/2026-12-09_v01_a1b2c3d4e5f60718.mp4",
+          "file": "2026-12-09_v01_a1b2c3d4e5f60718.mp4",
+          "video_url": "./asset/2026-12-09_v01_a1b2c3d4e5f60718.mp4",
+          "title": "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?",
+          "description": "Jujur aja, pasti sering banget kamu ngerasa mata udah ngantuk tapi kepala rasanya penuh sama hal-hal yang belum tentu kejadian. #psikologi #overthinking",
+          "topic_source": "psikologi_utama",
+          "theme": "navy_amber",
+          "fingerprint": "a1b2c3d4e5f60718",
+          "review_status": "pending_review"
+        }
+      ]
+    }
+  ]
 }
