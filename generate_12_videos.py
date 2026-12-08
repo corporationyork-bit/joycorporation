@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -16,8 +17,12 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 720, 1280
 FPS = 30
 BASE_DIR = Path(__file__).resolve().parent
-OUT_DIR = BASE_DIR / "output_videos"
+ASSET_DIR = BASE_DIR / "asset"
 HISTORY_FILE = BASE_DIR / "history.json"
+
+SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\.mp4$")
+SAFE_SLUG_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+SAFE_TAG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 THEMES = [
     {"name": "navy_amber",    "bg_top": (22, 42, 74),   "bg_bot": (11, 20, 38),   "acc": (230, 126, 34),  "body": (230, 126, 34)},
@@ -30,14 +35,13 @@ THEMES = [
     {"name": "cyan_midnight", "bg_top": (14, 48, 72),   "bg_bot": (6, 20, 34),    "acc": (56, 189, 248),  "body": (14, 165, 233)},
 ]
 
-# (judul_pemikat, hook_kamu, inti_psikologi, langkah_kamu, deskripsi_relate, mood, visual)
 PSYCH_BANK = [
     (
         "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?",
         "Pas badanmu udah capek banget, pikiranmu justru muter ke mana-mana.",
         "Otakmu lagi masuk mode ruminasi—mengulang skenario tanpa nemu jalan keluar.",
         "Tarik napas pelan, lalu tulis satu hal kecil yang baru kamu cek besok pagi.",
-        "Jujur aja, pasti sering banget kamu ngerasa mata udah ngantuk tapi kepala rasanya penuh sama hal-hal yang belum tentu kejadian. Kamu nggak sendirian ngerasain ini—otakmu cuma lagi berusaha 'melindungi' kamu dengan cara yang melelahkan. Coba baca pelan-pelan dan simpan kalau ini ngena banget sama harimu. #psikologi #overthinking #kesehatanmental",
+        "Jujur aja, pasti sering banget kamu ngerasa mata udah ngantuk tapi kepala rasanya penuh sama hal-hal yang belum tentu kejadian. Kamu nggak sendirian ngerasain ini—otakmu cuma lagi berusaha melindungi kamu dengan cara yang melelahkan. #psikologi #overthinking #kesehatanmental",
         "sad",
         "swirl",
     ),
@@ -46,7 +50,7 @@ PSYCH_BANK = [
         "Takut bikin orang kecewa sering bikin kamu mengorbankan tenagamu sendiri.",
         "Pola people pleasing bikin batas dirimu pelan-pelan bergeser demi menjaga damai.",
         "Beri jeda beberapa detik sebelum mengiyakan permintaan orang lain hari ini.",
-        "Pernah nggak sih setelah bilang 'iya', di dalam hati kamu ngerasa berat dan nyesel sendiri? Itu tanda kamu terlalu sering menaruh rasa nyaman orang lain di atas dirimu sendiri. Pelan-pelan ya, menjaga dirimu sendiri bukan berarti kamu jahat. #peoplepleasing #psikologi #selfcare",
+        "Pernah nggak sih setelah bilang iya, di dalam hati kamu ngerasa berat dan nyesel sendiri? Itu tanda kamu terlalu sering menaruh rasa nyaman orang lain di atas dirimu sendiri. Pelan-pelan ya, menjaga dirimu sendiri bukan berarti kamu jahat. #peoplepleasing #psikologi #selfcare",
         "flat",
         "split",
     ),
@@ -55,7 +59,7 @@ PSYCH_BANK = [
         "Orang lain lihat usahamu bagus, tapi kamu ngerasa cuma kebetulan beruntung.",
         "Imposter syndrome bikin pencapaianmu terasa kecil di depan standar pribadimu.",
         "Catat tiga hal nyata yang sudah berhasil kamu selesaikan minggu ini.",
-        "Kalau kamu sering ngerasa takut 'ketahuan' nggak sehebat yang orang kira, padahal kamu sudah berjuang keras—kamu lagi ngerasain beban yang sangat manusiawi. Tarik napas dulu, lihat lagi prosesmu sejauh ini. #impostersyndrome #psikologi #pengembangandiri",
+        "Kalau kamu sering ngerasa takut ketahuan nggak sehebat yang orang kira, padahal kamu sudah berjuang keras—kamu lagi ngerasain beban yang sangat manusiawi. Tarik napas dulu, lihat lagi prosesmu sejauh ini. #impostersyndrome #psikologi #pengembangandiri",
         "think",
         "spot",
     ),
@@ -82,7 +86,7 @@ PSYCH_BANK = [
         "Nolak dengan tenang itu hakmu, bukan tanda kamu nggak peduli.",
         "Batas yang jelas justru melindungi energi dan kualitas hubunganmu.",
         "Ucapkan batasanmu dengan singkat, lembut, dan tanpa perlu over-explain.",
-        "Rasanya nggak enak banget ya kalau mau bilang 'nggak bisa' tapi takut dicap nggak enakan. Padahal, batas yang sehat bikin kamu bisa hadir dengan lebih tulus. Simpan buat pengingatmu kapan pun butuh. #boundaries #psikologi #relasisehat",
+        "Rasanya nggak enak banget ya kalau mau bilang nggak bisa tapi takut dicap nggak enakan. Padahal, batas yang sehat bikin kamu bisa hadir dengan lebih tulus. #boundaries #psikologi #relasisehat",
         "happy",
         "split",
     ),
@@ -91,7 +95,7 @@ PSYCH_BANK = [
         "Padahal yang baik jauh lebih banyak, tapi yang bikin sakit justru yang diingat.",
         "Negativity bias membuat otakmu lebih peka pada ancaman dan penolakan.",
         "Sadari reaksi emosimu dulu sebelum menyimpulkan nilai dirimu.",
-        "Satu komentar negatif bisa ngerusak moodmu seharian, sementara pujian sering lewat begitu aja. Itu bukan karena kamu sensitif berlebihan, tapi cara kerja otak yang perlu kamu pahami pelan-pelan. #psikologi #emosi #selfawareness",
+        "Satu komentar negatif bisa ngerusak moodmu seharian, sementara pujian sering lewat begitu aja. Itu bukan karena kamu sensitif berlebihan, tapi cara kerja otak yang perlu dipahami pelan-pelan. #psikologi #emosi #selfawareness",
         "think",
         "swirl",
     ),
@@ -118,13 +122,13 @@ PSYCH_BANK = [
         "Semua mau diberesin barengan, akhirnya nggak ada yang benar-benar tuntas.",
         "Terlalu banyak pilihan dan target bikin memori kerja cepat kelelahan.",
         "Tutup dulu yang lain dan pilih satu fokus utama untuk sekarang.",
-        "Kalau akhir-akhir ini kamu gampang lupa, gampang buyar, dan ngerasa dikejar banyak hal—mungkin kepalamu cuma kepenuhan 'tab' yang belum ditutup. Pilih satu aja dulu hari ini. #fokus #psikologi #kesehatanmental",
+        "Kalau akhir-akhir ini kamu gampang lupa, gampang buyar, dan ngerasa dikejar banyak hal—mungkin kepalamu cuma kepenuhan tab yang belum ditutup. Pilih satu aja dulu hari ini. #fokus #psikologi #kesehatanmental",
         "think",
         "spot",
     ),
     (
         "Semakin Dilawan, Emosi Itu Kok Malah Makin Kuat?",
-        "Memaksa diri buat 'harus kuat dan nggak boleh sedih' sering bikin makin sesak.",
+        "Memaksa diri buat harus kuat dan nggak boleh sedih sering bikin makin sesak.",
         "Menekan emosi tanpa mengakuinya membuat ketegangan batin bertahan lebih lama.",
         "Akui dulu rasa yang sedang muncul tanpa buru-buru menghakimi diri sendiri.",
         "Kamu nggak harus selalu kelihatan kuat atau baik-baik aja di setiap waktu. Mengakui kalau kamu lagi capek, cemas, atau sedih justru bikin beban di dadamu pelan-pelan turun. #emosi #psikologi #healing",
@@ -211,6 +215,32 @@ class SceneSpec:
     duration: float
 
 
+def sanitize_text(val: str, max_len: int = 400) -> str:
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(val or "")).strip()
+    return cleaned[:max_len]
+
+
+def safe_asset_path(filename: str) -> Path:
+    name = os.path.basename(str(filename or ""))
+    if not SAFE_FILENAME_RE.match(name):
+        raise ValueError(f"Nama file tidak aman: {filename}")
+    resolved = (ASSET_DIR / name).resolve()
+    if ASSET_DIR.resolve() not in resolved.parents:
+        raise ValueError("Path traversal terdeteksi pada asset/")
+    return resolved
+
+
+def build_video_url(filename: str) -> str:
+    safe_name = os.path.basename(str(filename or ""))
+    if not SAFE_FILENAME_RE.match(safe_name):
+        return ""
+    repo_slug = (os.getenv("REPO_SLUG") or "").strip()
+    release_tag = (os.getenv("RELEASE_TAG") or "").strip()
+    if SAFE_SLUG_RE.match(repo_slug) and SAFE_TAG_RE.match(release_tag):
+        return f"https://github.com/{repo_slug}/releases/download/{release_tag}/{safe_name}"
+    return f"./asset/{safe_name}"
+
+
 def load_font(size: int, bold: bool = False):
     candidates = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -243,32 +273,33 @@ def load_history() -> dict:
 
 
 def save_history(hist: dict):
-    hist["used_fingerprints"] = hist.get("used_fingerprints", [])[-4000:]
-    hist["used_base_titles"] = hist.get("used_base_titles", [])[-500:]
-    HISTORY_FILE.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
+    hist["used_fingerprints"] = list(dict.fromkeys(hist.get("used_fingerprints", [])))[-4000:]
+    hist["used_base_titles"] = list(hist.get("used_base_titles", []))[-500:]
+    hist["runs"] = hist.get("runs", [])[-60:]
+
+    tmp_path = HISTORY_FILE.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp_path, HISTORY_FILE)
 
 
 def enhance_with_api(slot_index: int, fallback_title: str, fallback_desc: str, fallback_scenes: list, request_prompt: str = ""):
-    """
-    Opsional memakai Gemini atau Groq API jika key tersedia di environment.
-    Jika tidak ada key atau error, langsung mengembalikan versi lokal yang sudah disiapkan.
-    """
     gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
     groq_key = (os.getenv("GROQ_API_KEY") or "").strip()
+    safe_req = sanitize_text(request_prompt, max_len=140)
 
     prompt = (
-        f"Buat 1 set konten video pendek psikologi slot #{slot_index + 1} dalam bahasa Indonesia yang natural dan relate. "
-        f"Fokus tambahan: {request_prompt or 'tidak ada'}. "
-        "Kembalikan HANYA JSON valid dengan kunci: "
+        f"Buat 1 konten video pendek psikologi slot #{slot_index + 1} dalam bahasa Indonesia yang natural dan relate. "
+        f"Fokus tambahan: {safe_req or 'tidak ada'}. "
+        "Kembalikan HANYA JSON valid: "
         '{"title": "...", "description": "...", "scenes": [{"cap": "...", "narration": "..."}, {"cap": "...", "narration": "..."}, {"cap": "...", "narration": "..."}]}. '
-        "Judul harus memikat rasa ingin tahu tanpa clickbait murahan. Deskripsi harus memakai sudut pandang 'kamu' seolah pembaca benar-benar merasakannya."
+        "Judul harus menarik rasa ingin tahu tanpa clickbait murahan; deskripsi memakai sudut pandang 'kamu' seolah pembaca merasakannya."
     )
 
     try:
         if gemini_key:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
             resp = requests.post(
-                url,
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                headers={"x-goog-api-key": gemini_key, "Content-Type": "application/json"},
                 json={"contents": [{"parts": [{"text": prompt}]}]},
                 timeout=15,
             )
@@ -276,15 +307,15 @@ def enhance_with_api(slot_index: int, fallback_title: str, fallback_desc: str, f
                 raw_txt = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
                 clean = raw_txt.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
                 parsed = json.loads(clean)
-                t = str(parsed.get("title") or "").strip()
-                d = str(parsed.get("description") or "").strip()
+                t = sanitize_text(parsed.get("title", ""), 120)
+                d = sanitize_text(parsed.get("description", ""), 420)
                 sc = parsed.get("scenes") or []
-                if t and d and len(sc) >= 3:
+                if t and d and isinstance(sc, list) and len(sc) >= 3:
                     merged = []
                     for i, (_, _, mood, vis) in enumerate(fallback_scenes):
-                        item = sc[i] if i < len(sc) else {}
-                        cap = str(item.get("cap") or fallback_scenes[i][0]).strip()
-                        nar = str(item.get("narration") or fallback_scenes[i][1]).strip()
+                        item = sc[i] if isinstance(sc[i], dict) else {}
+                        cap = sanitize_text(item.get("cap") or fallback_scenes[i][0], 70)
+                        nar = sanitize_text(item.get("narration") or fallback_scenes[i][1], 180)
                         merged.append((cap, nar, mood, vis))
                     return t, d, merged
 
@@ -303,15 +334,15 @@ def enhance_with_api(slot_index: int, fallback_title: str, fallback_desc: str, f
                 raw_txt = resp.json()["choices"][0]["message"]["content"]
                 clean = raw_txt.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
                 parsed = json.loads(clean)
-                t = str(parsed.get("title") or "").strip()
-                d = str(parsed.get("description") or "").strip()
+                t = sanitize_text(parsed.get("title", ""), 120)
+                d = sanitize_text(parsed.get("description", ""), 420)
                 sc = parsed.get("scenes") or []
-                if t and d and len(sc) >= 3:
+                if t and d and isinstance(sc, list) and len(sc) >= 3:
                     merged = []
                     for i, (_, _, mood, vis) in enumerate(fallback_scenes):
-                        item = sc[i] if i < len(sc) else {}
-                        cap = str(item.get("cap") or fallback_scenes[i][0]).strip()
-                        nar = str(item.get("narration") or fallback_scenes[i][1]).strip()
+                        item = sc[i] if isinstance(sc[i], dict) else {}
+                        cap = sanitize_text(item.get("cap") or fallback_scenes[i][0], 70)
+                        nar = sanitize_text(item.get("narration") or fallback_scenes[i][1], 180)
                         merged.append((cap, nar, mood, vis))
                     return t, d, merged
     except Exception:
@@ -516,18 +547,19 @@ def select_topic_entry(slot_index: int, date_str: str, used_base_titles: list[st
 def build_unique_video_spec(slot_index: int, date_str: str, used_fps: set[str], used_base_titles: list[str], request_prompt: str = ""):
     entry, topic_source = select_topic_entry(slot_index, date_str, used_base_titles)
     base_title, hook, core, step, desc_relate, mood, vis = entry
-    req_note = f"\n\nCatatan khusus: {request_prompt.strip()}" if request_prompt.strip() else ""
+    safe_req = sanitize_text(request_prompt, max_len=140)
+    req_note = f"\n\nCatatan khusus: {safe_req}" if safe_req else ""
 
     for attempt in range(60):
         suffix = "" if attempt == 0 else f" ({attempt + 1})"
-        title = f"{base_title}{suffix}"
-        description = f"{desc_relate}{req_note}"
+        title = sanitize_text(f"{base_title}{suffix}", 120)
+        description = sanitize_text(f"{desc_relate}{req_note}", 450)
         scenes = [
-            (base_title, hook, "flat", vis),
-            ("Kenapa Ini Terasa Begitu Nyata?", core, mood, "swirl" if slot_index % 2 == 0 else vis),
-            ("Coba Pelan-Pelan Hari Ini", step, "happy", "spot" if vis != "spot" else "solo"),
+            (sanitize_text(base_title, 70), sanitize_text(hook, 180), "flat", vis),
+            ("Kenapa Ini Terasa Begitu Nyata?", sanitize_text(core, 180), mood, "swirl" if slot_index % 2 == 0 else vis),
+            ("Coba Pelan-Pelan Hari Ini", sanitize_text(step, 180), "happy", "spot" if vis != "spot" else "solo"),
         ]
-        title, description, scenes = enhance_with_api(slot_index, title, description, scenes, request_prompt)
+        title, description, scenes = enhance_with_api(slot_index, title, description, scenes, safe_req)
 
         fp = hashlib.sha256(
             json.dumps({"title": title, "description": description, "scenes": scenes}, ensure_ascii=False).encode("utf-8")
@@ -550,7 +582,7 @@ async def render_single_video(slot_index: int, date_str: str, used_fps: set[str]
     rate_str = f"{rate_delta:+d}%"
 
     filename = f"{date_str}_v{slot_index + 1:02d}_{fp}.mp4"
-    out_mp4 = OUT_DIR / filename
+    out_mp4 = safe_asset_path(filename)
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
@@ -605,23 +637,17 @@ async def render_single_video(slot_index: int, date_str: str, used_fps: set[str]
             stderr=subprocess.DEVNULL,
         )
 
-    repo_slug = (os.getenv("REPO_SLUG") or "").strip()
-    release_tag = (os.getenv("RELEASE_TAG") or "").strip()
-    video_url = (
-        f"https://github.com/{repo_slug}/releases/download/{release_tag}/{filename}"
-        if repo_slug and release_tag
-        else f"./output_videos/{filename}"
-    )
-
     return {
         "slot": slot_index + 1,
+        "asset_path": f"asset/{filename}",
         "file": filename,
-        "video_url": video_url,
+        "video_url": build_video_url(filename),
         "title": title,
         "description": description,
         "topic_source": topic_source,
         "theme": theme["name"],
         "fingerprint": fp,
+        "review_status": "pending_review",
     }
 
 
@@ -630,7 +656,7 @@ async def generate_with_retry(slot_index: int, date_str: str, used_fps: set[str]
     for attempt in range(1, max_retries + 1):
         try:
             meta = await render_single_video(slot_index, date_str, used_fps, used_base_titles, request_prompt)
-            out_path = OUT_DIR / meta["file"]
+            out_path = safe_asset_path(meta["file"])
             if out_path.exists() and out_path.stat().st_size > 10_000:
                 return meta
         except Exception as exc:
@@ -640,14 +666,15 @@ async def generate_with_retry(slot_index: int, date_str: str, used_fps: set[str]
 
 
 async def run_daily_batch(count: int = 12, request_prompt: str = ""):
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    safe_count = max(1, min(12, int(count)))
+    ASSET_DIR.mkdir(parents=True, exist_ok=True)
     date_str = datetime.now().strftime("%Y-%m-%d")
     hist = load_history()
     used_fps = set(hist.get("used_fingerprints", []))
     used_base_titles = list(hist.get("used_base_titles", []))
 
     items = []
-    for slot in range(count):
+    for slot in range(safe_count):
         meta = await generate_with_retry(
             slot_index=slot,
             date_str=date_str,
@@ -656,7 +683,7 @@ async def run_daily_batch(count: int = 12, request_prompt: str = ""):
             request_prompt=request_prompt,
         )
         items.append(meta)
-        print(f"[{slot + 1}/{count}] OK ({meta['topic_source']}) -> {meta['file']} | {meta['title']}")
+        print(f"[{slot + 1}/{safe_count}] OK ({meta['topic_source']}) -> {meta['asset_path']} | {meta['title']}")
 
     hist["used_fingerprints"] = list(used_fps)
     hist["used_base_titles"] = used_base_titles
@@ -664,7 +691,7 @@ async def run_daily_batch(count: int = 12, request_prompt: str = ""):
         "date": date_str,
         "category": "psikologi",
         "count": len(items),
-        "request_prompt": request_prompt,
+        "request_prompt": sanitize_text(request_prompt, 140),
         "videos": items,
     })
     save_history(hist)
@@ -672,8 +699,8 @@ async def run_daily_batch(count: int = 12, request_prompt: str = ""):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generator 12 video psikologi harian unik.")
-    parser.add_argument("--count", type=int, default=12, help="Target jumlah video per hari (default: 12)")
+    parser = argparse.ArgumentParser(description="Generator 12 video psikologi harian unik ke folder asset/ dengan validasi keamanan.")
+    parser.add_argument("--count", type=int, default=12, help="Target jumlah video per hari (1-12, default: 12)")
     parser.add_argument("--request-prompt", default="", help="Catatan request opsional bila diperlukan")
     args = parser.parse_args()
     asyncio.run(run_daily_batch(count=args.count, request_prompt=args.request_prompt))
