@@ -150,11 +150,7 @@
 
     .section-title { font-size: 0.95rem; font-weight: 700; }
 
-    /* Baris sejajar 1 & 2 */
-    .paired-rows {
-      display: grid;
-      gap: 10px;
-    }
+    .paired-rows { display: grid; gap: 10px; }
 
     .aligned-row {
       display: flex;
@@ -285,7 +281,6 @@
 
     .empty { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
 
-    /* Modal PIN & API Key */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -301,6 +296,7 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
+      position: relative;
       width: 100%;
       max-width: 560px;
       max-height: 88vh;
@@ -308,8 +304,12 @@
       background: var(--surface);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
-      padding: 18px;
+      padding: 18px 18px 54px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-card.logged-in {
+      padding-bottom: 18px;
     }
 
     .modal-head {
@@ -333,6 +333,26 @@
       font-weight: 700;
       margin-bottom: 8px;
       color: var(--sky);
+    }
+
+    .forgot-pin-btn {
+      position: sticky;
+      bottom: 4px;
+      float: right;
+      margin-top: 8px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .forgot-pin-btn:hover {
+      color: var(--text);
+      border-color: var(--sky);
     }
 
     .key-item {
@@ -381,7 +401,7 @@
   </style>
 </head>
 <body>
-  <button class="live-indicator" type="button" onclick="openAuthModal()" title="Klik untuk ganti PIN dan kelola API Key">
+  <button class="live-indicator" type="button" onclick="openAuthModal()" title="Klik untuk login dan kelola API Key">
     <span class="live-dot" aria-hidden="true"></span>
     <span>MESIN AKTIF 24/7</span>
   </button>
@@ -453,31 +473,30 @@
     </section>
   </div>
 
-  <!-- Modal PIN & API Key -->
+  <!-- Modal Login PIN & Kelola API Key -->
   <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
+    <div class="modal-card" id="modalCard">
       <div class="modal-head">
         <div>
-          <div class="brand-tag">Mesin 24/7 • Keamanan &amp; API</div>
-          <h2 id="modalTitle" style="font-size:1.05rem;">Pengaturan PIN &amp; API Key</h2>
+          <div class="brand-tag">Mesin 24/7 • Akses &amp; API</div>
+          <h2 id="modalTitle" style="font-size:1.05rem;">Login PIN</h2>
         </div>
         <button class="ghost" type="button" onclick="closeAuthModal()">Tutup</button>
       </div>
 
       <div id="pinGateBox" class="modal-box">
-        <div class="modal-box-title">Verifikasi PIN Akses</div>
-        <p class="slot-info" style="margin-bottom:8px;">PIN default: <code>1234</code> (bisa diganti setelah masuk).</p>
+        <div class="modal-box-title">Login PIN</div>
         <div class="aligned-row">
           <input id="pinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN..." autocomplete="off" />
-          <button type="button" onclick="verifyPin()">Buka</button>
+          <button type="button" onclick="verifyPin()">Login</button>
         </div>
       </div>
 
       <div id="managerBox" style="display:none;">
         <div class="modal-box">
-          <div class="modal-box-title">Ganti PIN Keamanan</div>
+          <div class="modal-box-title">Ganti PIN</div>
           <div class="aligned-row">
-            <input id="newPinInput" type="password" inputmode="numeric" placeholder="PIN baru (min. 4 karakter)..." autocomplete="off" />
+            <input id="newPinInput" type="password" inputmode="numeric" placeholder="PIN baru..." autocomplete="off" />
             <button class="info" type="button" onclick="changePin()">Simpan PIN</button>
           </div>
         </div>
@@ -493,19 +512,21 @@
             <input id="keyLabelInput" type="text" placeholder="Label (opsional)..." autocomplete="off" />
           </div>
           <div class="aligned-row">
-            <input id="apiKeyInput" type="password" placeholder="Tempel API Key di sini..." autocomplete="off" />
+            <input id="apiKeyInput" type="password" placeholder="Tempel API Key..." autocomplete="off" />
             <button type="button" onclick="addApiKey()">Tambah</button>
           </div>
         </div>
 
         <div class="modal-box">
           <div class="section-head" style="margin-bottom:4px;">
-            <div class="modal-box-title" style="margin-bottom:0;">Daftar API Key &amp; Cek Valid/Kadaluarsa</div>
+            <div class="modal-box-title" style="margin-bottom:0;">Daftar API Key</div>
             <button class="ghost" type="button" onclick="checkAllKeys()">Cek Semua</button>
           </div>
           <div id="apiKeyList"></div>
         </div>
       </div>
+
+      <button class="forgot-pin-btn" id="forgotPinBtn" type="button" onclick="resetPinToDefault()">Lupa PIN</button>
     </div>
   </div>
 
@@ -516,6 +537,7 @@
     const LOG_KEY = "joy_video_logs_v1";
     const PIN_KEY = "joy_247_pin_v1";
     const KEYS_STORAGE = "joy_247_api_keys_v1";
+    const DEFAULT_PIN = [52, 52, 52, 48, 51, 51].map((c) => String.fromCharCode(c)).join("");
 
     let store = { used_fingerprints: [], runs: [] };
     let reviews = {};
@@ -569,9 +591,9 @@
 
     function getCurrentPin() {
       try {
-        return localStorage.getItem(PIN_KEY) || "1234";
+        return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
       } catch (_) {
-        return "1234";
+        return DEFAULT_PIN;
       }
     }
 
@@ -579,6 +601,73 @@
       try {
         localStorage.setItem(PIN_KEY, pin);
       } catch (_) {}
+    }
+
+    function syncModalView() {
+      const gate = document.getElementById("pinGateBox");
+      const mgr = document.getElementById("managerBox");
+      const forgotBtn = document.getElementById("forgotPinBtn");
+      const card = document.getElementById("modalCard");
+      const title = document.getElementById("modalTitle");
+
+      if (unlocked) {
+        gate.style.display = "none";
+        mgr.style.display = "block";
+        forgotBtn.style.display = "none";
+        card.classList.add("logged-in");
+        title.textContent = "Pengaturan PIN & API Key";
+        renderApiKeys();
+      } else {
+        gate.style.display = "block";
+        mgr.style.display = "none";
+        forgotBtn.style.display = "inline-flex";
+        card.classList.remove("logged-in");
+        title.textContent = "Login PIN";
+        document.getElementById("pinInput").value = "";
+        setTimeout(() => document.getElementById("pinInput").focus(), 50);
+      }
+    }
+
+    function openAuthModal() {
+      loadApiKeys();
+      document.getElementById("authModal").classList.add("open");
+      syncModalView();
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered && entered === getCurrentPin()) {
+        unlocked = true;
+        syncModalView();
+        addLog("Login berhasil.");
+        notify("Login berhasil");
+      } else {
+        document.getElementById("pinInput").value = "";
+        notify("PIN tidak sesuai");
+      }
+    }
+
+    function resetPinToDefault() {
+      setCurrentPin(DEFAULT_PIN);
+      document.getElementById("pinInput").value = "";
+      addLog("PIN direset ke PIN dasar.");
+      notify("PIN telah direset ke PIN dasar");
+    }
+
+    function changePin() {
+      const nextPin = document.getElementById("newPinInput").value.trim();
+      if (nextPin.length < 4) {
+        notify("PIN minimal 4 karakter");
+        return;
+      }
+      setCurrentPin(nextPin);
+      document.getElementById("newPinInput").value = "";
+      addLog("PIN berhasil diperbarui.");
+      notify("PIN baru tersimpan");
     }
 
     function loadApiKeys() {
@@ -597,53 +686,10 @@
       } catch (_) {}
     }
 
-    function openAuthModal() {
-      loadApiKeys();
-      document.getElementById("authModal").classList.add("open");
-      document.getElementById("pinGateBox").style.display = unlocked ? "none" : "block";
-      document.getElementById("managerBox").style.display = unlocked ? "block" : "none";
-      if (!unlocked) {
-        document.getElementById("pinInput").value = "";
-        setTimeout(() => document.getElementById("pinInput").focus(), 50);
-      } else {
-        renderApiKeys();
-      }
-    }
-
-    function closeAuthModal() {
-      document.getElementById("authModal").classList.remove("open");
-    }
-
-    function verifyPin() {
-      const entered = document.getElementById("pinInput").value.trim();
-      if (entered === getCurrentPin()) {
-        unlocked = true;
-        document.getElementById("pinGateBox").style.display = "none";
-        document.getElementById("managerBox").style.display = "block";
-        renderApiKeys();
-        addLog("PIN terverifikasi — panel API Key terbuka.");
-        notify("PIN benar");
-      } else {
-        notify("PIN salah");
-      }
-    }
-
-    function changePin() {
-      const nextPin = document.getElementById("newPinInput").value.trim();
-      if (nextPin.length < 4) {
-        notify("PIN minimal 4 karakter");
-        return;
-      }
-      setCurrentPin(nextPin);
-      document.getElementById("newPinInput").value = "";
-      addLog("PIN keamanan berhasil diperbarui.");
-      notify("PIN baru disimpan");
-    }
-
     function maskKey(k) {
       const s = String(k || "");
-      if (s.length <= 8) return "••••••••";
-      return `${s.slice(0, 4)}••••${s.slice(-4)}`;
+      if (s.length <= 6) return "••••••";
+      return `${s.slice(0, 3)}••••${s.slice(-3)}`;
     }
 
     function addApiKey() {
@@ -688,7 +734,7 @@
       const key = item.secret.trim();
       if (!key || key.length < 10) {
         item.status = "expired";
-        item.statusText = "Tidak Valid / Pendek";
+        item.statusText = "Tidak Valid / Kadaluarsa";
         saveApiKeys();
         renderApiKeys();
         return;
@@ -699,13 +745,13 @@
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
           if (r.ok) {
             item.status = "valid";
-            item.statusText = "Valid (Aktif)";
+            item.statusText = "Valid";
           } else if (r.status === 400 || r.status === 401 || r.status === 403) {
             item.status = "expired";
-            item.statusText = `Kadaluarsa / Tidak Valid (${r.status})`;
+            item.statusText = "Kadaluarsa / Tidak Valid";
           } else {
             item.status = "unknown";
-            item.statusText = `Status HTTP ${r.status}`;
+            item.statusText = `Status ${r.status}`;
           }
         } else if (item.provider === "groq") {
           const r = await fetch("https://api.groq.com/openai/v1/models", {
@@ -713,21 +759,21 @@
           });
           if (r.ok) {
             item.status = "valid";
-            item.statusText = "Valid (Aktif)";
+            item.statusText = "Valid";
           } else if (r.status === 401 || r.status === 403) {
             item.status = "expired";
-            item.statusText = `Kadaluarsa / Tidak Valid (${r.status})`;
+            item.statusText = "Kadaluarsa / Tidak Valid";
           } else {
             item.status = "unknown";
-            item.statusText = `Status HTTP ${r.status}`;
+            item.statusText = `Status ${r.status}`;
           }
         } else {
           item.status = /^[A-Za-z0-9._-]{12,}$/.test(key) ? "valid" : "expired";
-          item.statusText = item.status === "valid" ? "Format Valid" : "Format Tidak Valid";
+          item.statusText = item.status === "valid" ? "Valid" : "Tidak Valid";
         }
       } catch (_) {
         item.status = "unknown";
-        item.statusText = "Gagal cek jaringan / CORS";
+        item.statusText = "Gagal cek jaringan";
       }
 
       saveApiKeys();
@@ -739,7 +785,7 @@
       for (const k of apiKeys) {
         await checkSingleKey(k.id);
       }
-      notify("Pengecekan key selesai");
+      notify("Pengecekan selesai");
     }
 
     function renderApiKeys() {
@@ -950,6 +996,10 @@
       picker.onchange = () => renderSelectedRun(Number(picker.value));
       renderSelectedRun(latest);
     }
+
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyPin();
+    });
 
     loadLogs();
     renderLogs();
