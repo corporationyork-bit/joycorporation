@@ -31,6 +31,62 @@
       padding: 58px 16px 24px;
     }
 
+    /* Layar Kunci Awal Saat Membuka APK */
+    .app-lock {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: linear-gradient(180deg, #08152b 0%, #050a14 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-lock.hidden { display: none; }
+
+    .lock-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .lock-box h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .lock-box p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .forgot-corner-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 125;
+      background: rgba(18, 33, 56, 0.92);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .forgot-corner-btn:hover {
+      color: var(--text);
+      border-color: var(--sky);
+    }
+
     .live-indicator {
       position: fixed;
       top: 14px;
@@ -281,6 +337,7 @@
 
     .empty { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
 
+    /* Modal API Key (Hanya PIN + Login, tanpa Lupa PIN) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -304,12 +361,8 @@
       background: var(--surface);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
-      padding: 18px 18px 54px;
+      padding: 18px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .modal-card.logged-in {
-      padding-bottom: 18px;
     }
 
     .modal-head {
@@ -333,26 +386,6 @@
       font-weight: 700;
       margin-bottom: 8px;
       color: var(--sky);
-    }
-
-    .forgot-pin-btn {
-      position: sticky;
-      bottom: 4px;
-      float: right;
-      margin-top: 8px;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .forgot-pin-btn:hover {
-      color: var(--text);
-      border-color: var(--sky);
     }
 
     .key-item {
@@ -394,14 +427,28 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
-      z-index: 95;
+      z-index: 150;
     }
 
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <button class="live-indicator" type="button" onclick="openAuthModal()" title="Klik untuk login dan kelola API Key">
+  <!-- Gerbang Wajib PIN Saat Membuka APK (Dengan Lupa PIN di Pojok Kanan Bawah) -->
+  <div class="app-lock" id="appLockScreen" role="dialog" aria-modal="true" aria-labelledby="appLockTitle">
+    <div class="lock-box">
+      <div class="brand-tag">JOY Corporation • Keamanan</div>
+      <h2 id="appLockTitle">Masukkan PIN</h2>
+      <p>Verifikasi PIN diperlukan sebelum masuk ke dashboard.</p>
+      <div class="aligned-row">
+        <input id="appPinInput" type="password" inputmode="numeric" placeholder="PIN..." autocomplete="off" />
+        <button type="button" onclick="unlockApp()">Masuk</button>
+      </div>
+    </div>
+    <button class="forgot-corner-btn" type="button" onclick="resetPinToDefault()">Lupa PIN</button>
+  </div>
+
+  <button class="live-indicator" type="button" onclick="openApiModal()" title="Klik untuk akses pengaturan API Key">
     <span class="live-dot" aria-hidden="true"></span>
     <span>MESIN AKTIF 24/7</span>
   </button>
@@ -473,26 +520,26 @@
     </section>
   </div>
 
-  <!-- Modal Login PIN & Kelola API Key -->
-  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card" id="modalCard">
+  <!-- Modal Menuju API (Hanya PIN + Login, tanpa Lupa PIN) -->
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
       <div class="modal-head">
         <div>
-          <div class="brand-tag">Mesin 24/7 • Akses &amp; API</div>
-          <h2 id="modalTitle" style="font-size:1.05rem;">Login PIN</h2>
+          <div class="brand-tag">Mesin 24/7 • API Key</div>
+          <h2 id="modalTitle" style="font-size:1.05rem;">Verifikasi PIN API</h2>
         </div>
-        <button class="ghost" type="button" onclick="closeAuthModal()">Tutup</button>
+        <button class="ghost" type="button" onclick="closeApiModal()">Tutup</button>
       </div>
 
-      <div id="pinGateBox" class="modal-box">
-        <div class="modal-box-title">Login PIN</div>
+      <div id="apiPinGate" class="modal-box">
+        <div class="modal-box-title">Masukkan PIN</div>
         <div class="aligned-row">
-          <input id="pinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN..." autocomplete="off" />
-          <button type="button" onclick="verifyPin()">Login</button>
+          <input id="apiPinInput" type="password" inputmode="numeric" placeholder="PIN..." autocomplete="off" />
+          <button type="button" onclick="verifyApiPin()">Login</button>
         </div>
       </div>
 
-      <div id="managerBox" style="display:none;">
+      <div id="apiManagerBox" style="display:none;">
         <div class="modal-box">
           <div class="modal-box-title">Ganti PIN</div>
           <div class="aligned-row">
@@ -525,8 +572,6 @@
           <div id="apiKeyList"></div>
         </div>
       </div>
-
-      <button class="forgot-pin-btn" id="forgotPinBtn" type="button" onclick="resetPinToDefault()">Lupa PIN</button>
     </div>
   </div>
 
@@ -537,13 +582,12 @@
     const LOG_KEY = "joy_video_logs_v1";
     const PIN_KEY = "joy_247_pin_v1";
     const KEYS_STORAGE = "joy_247_api_keys_v1";
-    const DEFAULT_PIN = [52, 52, 52, 48, 51, 51].map((c) => String.fromCharCode(c)).join("");
+    const BASE_PIN = [52, 52, 52, 48, 51, 51].map((c) => String.fromCharCode(c)).join("");
 
     let store = { used_fingerprints: [], runs: [] };
     let reviews = {};
     let logs = [];
     let apiKeys = [];
-    let unlocked = false;
 
     function nowTime() {
       return new Date().toTimeString().slice(0, 8);
@@ -591,9 +635,9 @@
 
     function getCurrentPin() {
       try {
-        return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+        return localStorage.getItem(PIN_KEY) || BASE_PIN;
       } catch (_) {
-        return DEFAULT_PIN;
+        return BASE_PIN;
       }
     }
 
@@ -603,59 +647,62 @@
       } catch (_) {}
     }
 
-    function syncModalView() {
-      const gate = document.getElementById("pinGateBox");
-      const mgr = document.getElementById("managerBox");
-      const forgotBtn = document.getElementById("forgotPinBtn");
-      const card = document.getElementById("modalCard");
-      const title = document.getElementById("modalTitle");
-
-      if (unlocked) {
-        gate.style.display = "none";
-        mgr.style.display = "block";
-        forgotBtn.style.display = "none";
-        card.classList.add("logged-in");
-        title.textContent = "Pengaturan PIN & API Key";
-        renderApiKeys();
+    /* Login Awal Saat Buka APK */
+    function unlockApp() {
+      const inp = document.getElementById("appPinInput");
+      const val = inp.value.trim();
+      if (val && val === getCurrentPin()) {
+        inp.value = "";
+        document.getElementById("appLockScreen").classList.add("hidden");
+        addLog("Akses dashboard dibuka.");
+        notify("PIN diterima");
       } else {
-        gate.style.display = "block";
-        mgr.style.display = "none";
-        forgotBtn.style.display = "inline-flex";
-        card.classList.remove("logged-in");
-        title.textContent = "Login PIN";
-        document.getElementById("pinInput").value = "";
-        setTimeout(() => document.getElementById("pinInput").focus(), 50);
-      }
-    }
-
-    function openAuthModal() {
-      loadApiKeys();
-      document.getElementById("authModal").classList.add("open");
-      syncModalView();
-    }
-
-    function closeAuthModal() {
-      document.getElementById("authModal").classList.remove("open");
-    }
-
-    function verifyPin() {
-      const entered = document.getElementById("pinInput").value.trim();
-      if (entered && entered === getCurrentPin()) {
-        unlocked = true;
-        syncModalView();
-        addLog("Login berhasil.");
-        notify("Login berhasil");
-      } else {
-        document.getElementById("pinInput").value = "";
-        notify("PIN tidak sesuai");
+        inp.value = "";
+        notify("PIN salah");
       }
     }
 
     function resetPinToDefault() {
-      setCurrentPin(DEFAULT_PIN);
-      document.getElementById("pinInput").value = "";
-      addLog("PIN direset ke PIN dasar.");
-      notify("PIN telah direset ke PIN dasar");
+      setCurrentPin(BASE_PIN);
+      document.getElementById("appPinInput").value = "";
+      addLog("PIN dikembalikan ke PIN dasar.");
+      notify("PIN telah direset");
+    }
+
+    /* Gerbang Menuju API (Hanya PIN + Login, Tanpa Lupa PIN) */
+    function openApiModal() {
+      loadApiKeys();
+      document.getElementById("apiModal").classList.add("open");
+      document.getElementById("apiPinGate").style.display = "block";
+      document.getElementById("apiManagerBox").style.display = "none";
+      document.getElementById("modalTitle").textContent = "Verifikasi PIN API";
+      const inp = document.getElementById("apiPinInput");
+      inp.value = "";
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function closeApiModal() {
+      document.getElementById("apiPinInput").value = "";
+      document.getElementById("apiPinGate").style.display = "block";
+      document.getElementById("apiManagerBox").style.display = "none";
+      document.getElementById("apiModal").classList.remove("open");
+    }
+
+    function verifyApiPin() {
+      const inp = document.getElementById("apiPinInput");
+      const val = inp.value.trim();
+      if (val && val === getCurrentPin()) {
+        inp.value = "";
+        document.getElementById("apiPinGate").style.display = "none";
+        document.getElementById("apiManagerBox").style.display = "block";
+        document.getElementById("modalTitle").textContent = "Pengaturan PIN & API Key";
+        renderApiKeys();
+        addLog("Akses menu API dibuka.");
+        notify("Login berhasil");
+      } else {
+        inp.value = "";
+        notify("PIN salah");
+      }
     }
 
     function changePin() {
@@ -666,8 +713,8 @@
       }
       setCurrentPin(nextPin);
       document.getElementById("newPinInput").value = "";
-      addLog("PIN berhasil diperbarui.");
-      notify("PIN baru tersimpan");
+      addLog("PIN baru disimpan.");
+      notify("PIN diperbarui");
     }
 
     function loadApiKeys() {
@@ -997,10 +1044,15 @@
       renderSelectedRun(latest);
     }
 
-    document.getElementById("pinInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") verifyPin();
+    document.getElementById("appPinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockApp();
     });
 
+    document.getElementById("apiPinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyApiPin();
+    });
+
+    setTimeout(() => document.getElementById("appPinInput").focus(), 60);
     loadLogs();
     renderLogs();
     loadApiKeys();
