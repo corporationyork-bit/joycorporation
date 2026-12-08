@@ -354,7 +354,6 @@
 
     .empty { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
 
-    /* Modal API Key (Hanya PIN + Login, tanpa Lupa PIN) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -388,6 +387,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .modal-box {
@@ -537,7 +537,7 @@
     </section>
   </div>
 
-  <!-- Modal Menuju API (Hanya PIN + Login, tanpa Lupa PIN) -->
+  <!-- Modal Menuju API (PIN + Login; setelah login ada tombol Kunci & Keluar) -->
   <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <div class="modal-head">
@@ -545,7 +545,10 @@
           <div class="brand-tag">Mesin 24/7 • API Key</div>
           <h2 id="modalTitle" style="font-size:1.05rem;">Verifikasi PIN API</h2>
         </div>
-        <button class="ghost" type="button" onclick="closeApiModal()">Tutup</button>
+        <div class="controls" style="gap:6px;">
+          <button class="danger" id="lockExitBtn" type="button" style="display:none;" onclick="lockAndExitApp()">Kunci &amp; Keluar</button>
+          <button class="ghost" type="button" onclick="closeApiModal()">Tutup</button>
+        </div>
       </div>
 
       <div id="apiPinGate" class="modal-box">
@@ -599,6 +602,9 @@
     const LOG_KEY = "joy_video_logs_v1";
     const PIN_KEY = "joy_247_pin_v1";
     const KEYS_STORAGE = "joy_247_api_keys_v1";
+    const SESSION_AUTH_KEY = "joy_247_session_authed_v1";
+    const LAST_ACTIVE_KEY = "joy_247_last_active_v1";
+    const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 menit
     const BASE_PIN = [52, 52, 52, 48, 51, 51].map((c) => String.fromCharCode(c)).join("");
 
     let store = { used_fingerprints: [], runs: [] };
@@ -608,6 +614,54 @@
 
     function nowTime() {
       return new Date().toTimeString().slice(0, 8);
+    }
+
+    function recordActivity() {
+      try {
+        if (sessionStorage.getItem(SESSION_AUTH_KEY) === "1") {
+          sessionStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+        }
+      } catch (_) {}
+    }
+
+    function isSessionValid() {
+      try {
+        if (sessionStorage.getItem(SESSION_AUTH_KEY) !== "1") return false;
+        const last = Number(sessionStorage.getItem(LAST_ACTIVE_KEY) || "0");
+        if (!last) return false;
+        return (Date.now() - last) < IDLE_TIMEOUT_MS;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function lockApp(reasonMsg = "") {
+      try {
+        sessionStorage.removeItem(SESSION_AUTH_KEY);
+        sessionStorage.removeItem(LAST_ACTIVE_KEY);
+      } catch (_) {}
+      document.getElementById("lockExitBtn").style.display = "none";
+      document.getElementById("apiModal").classList.remove("open");
+      document.getElementById("appLockScreen").classList.remove("hidden");
+      const inp = document.getElementById("appPinInput");
+      inp.value = "";
+      if (reasonMsg) {
+        addLog(reasonMsg);
+        notify(reasonMsg);
+      }
+      setTimeout(() => inp.focus(), 60);
+    }
+
+    function lockAndExitApp() {
+      lockApp("Aplikasi dikunci dan keluar.");
+    }
+
+    function checkIdleTimeout() {
+      const lockScreen = document.getElementById("appLockScreen");
+      if (!lockScreen.classList.contains("hidden")) return;
+      if (!isSessionValid()) {
+        lockApp("Sesi berakhir setelah 10 menit tidak digunakan.");
+      }
     }
 
     function updateMachineStatusBadge() {
@@ -682,6 +736,10 @@
       const val = inp.value.trim();
       if (val && val === getCurrentPin()) {
         inp.value = "";
+        try {
+          sessionStorage.setItem(SESSION_AUTH_KEY, "1");
+          sessionStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+        } catch (_) {}
         document.getElementById("appLockScreen").classList.add("hidden");
         addLog("Akses dashboard dibuka.");
         notify("PIN diterima");
@@ -698,12 +756,14 @@
       notify("PIN telah direset");
     }
 
-    /* Gerbang Menuju API (Hanya PIN + Login, Tanpa Lupa PIN) */
+    /* Gerbang Menuju API (PIN + Login; setelah login tampil tombol Kunci & Keluar) */
     function openApiModal() {
+      recordActivity();
       loadApiKeys();
       document.getElementById("apiModal").classList.add("open");
       document.getElementById("apiPinGate").style.display = "block";
       document.getElementById("apiManagerBox").style.display = "none";
+      document.getElementById("lockExitBtn").style.display = "none";
       document.getElementById("modalTitle").textContent = "Verifikasi PIN API";
       const inp = document.getElementById("apiPinInput");
       inp.value = "";
@@ -711,9 +771,11 @@
     }
 
     function closeApiModal() {
+      recordActivity();
       document.getElementById("apiPinInput").value = "";
       document.getElementById("apiPinGate").style.display = "block";
       document.getElementById("apiManagerBox").style.display = "none";
+      document.getElementById("lockExitBtn").style.display = "none";
       document.getElementById("apiModal").classList.remove("open");
     }
 
@@ -721,9 +783,11 @@
       const inp = document.getElementById("apiPinInput");
       const val = inp.value.trim();
       if (val && val === getCurrentPin()) {
+        recordActivity();
         inp.value = "";
         document.getElementById("apiPinGate").style.display = "none";
         document.getElementById("apiManagerBox").style.display = "block";
+        document.getElementById("lockExitBtn").style.display = "inline-flex";
         document.getElementById("modalTitle").textContent = "Pengaturan PIN & API Key";
         renderApiKeys();
         addLog("Akses menu API dibuka.");
@@ -735,6 +799,7 @@
     }
 
     function changePin() {
+      recordActivity();
       const nextPin = document.getElementById("newPinInput").value.trim();
       if (nextPin.length < 4) {
         notify("PIN minimal 4 karakter");
@@ -769,6 +834,7 @@
     }
 
     function addApiKey() {
+      recordActivity();
       const provider = document.getElementById("providerSelect").value;
       const label = document.getElementById("keyLabelInput").value.trim() || provider.toUpperCase();
       const secret = document.getElementById("apiKeyInput").value.trim();
@@ -793,6 +859,7 @@
     }
 
     function deleteApiKey(id) {
+      recordActivity();
       apiKeys = apiKeys.filter((item) => item.id !== id);
       saveApiKeys();
       renderApiKeys();
@@ -801,6 +868,7 @@
     }
 
     async function checkSingleKey(id) {
+      recordActivity();
       const item = apiKeys.find((k) => k.id === id);
       if (!item) return;
       item.status = "unknown";
@@ -858,6 +926,7 @@
     }
 
     async function checkAllKeys() {
+      recordActivity();
       for (const k of apiKeys) {
         await checkSingleKey(k.id);
       }
@@ -901,6 +970,7 @@
     }
 
     function setReview(fp, status, note = "") {
+      recordActivity();
       if (!fp) return;
       reviews[fp] = { status, note, updatedAt: new Date().toISOString() };
       saveReviews();
@@ -929,6 +999,7 @@
     }
 
     function copyVal(text, label = "Tersalin") {
+      recordActivity();
       if (!navigator.clipboard) {
         notify("Clipboard tidak tersedia");
         return;
@@ -939,6 +1010,7 @@
     }
 
     function copyCmd() {
+      recordActivity();
       const note = document.getElementById("reqNote").value.trim().slice(0, 140);
       const cmd = note
         ? `--count 12 --request-prompt "${note.replace(/"/g, '\\"')}"`
@@ -1034,6 +1106,7 @@
     }
 
     async function loadHistory() {
+      recordActivity();
       loadReviews();
       try {
         const res = await fetch(`./history.json?t=${Date.now()}`);
@@ -1073,6 +1146,10 @@
       renderSelectedRun(latest);
     }
 
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach((ev) => {
+      window.addEventListener(ev, recordActivity, { passive: true });
+    });
+
     document.getElementById("appPinInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") unlockApp();
     });
@@ -1083,11 +1160,18 @@
 
     updateMachineStatusBadge();
     setInterval(updateMachineStatusBadge, 30000);
-    setTimeout(() => document.getElementById("appPinInput").focus(), 60);
+    setInterval(checkIdleTimeout, 15000);
     loadLogs();
     renderLogs();
     loadApiKeys();
     loadHistory();
+
+    if (isSessionValid()) {
+      recordActivity();
+      document.getElementById("appLockScreen").classList.add("hidden");
+    } else {
+      setTimeout(() => document.getElementById("appPinInput").focus(), 60);
+    }
   </script>
 </body>
 </html>
