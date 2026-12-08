@@ -991,6 +991,14 @@
       }
     }
 
+    function handleVideoError(videoEl) {
+      if (!videoEl || videoEl.dataset.handledError === "1") return;
+      videoEl.dataset.handledError = "1";
+      videoEl.style.display = "none";
+      const nextNote = videoEl.parentElement ? videoEl.parentElement.querySelector(".video-missing-note") : null;
+      if (nextNote) nextNote.style.display = "block";
+    }
+
     function notify(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1089,7 +1097,10 @@
             </div>
             <div class="item-title">${esc(v.title || "Tanpa Judul")}</div>
             <p class="item-desc">${esc(v.description || "")}</p>
-            ${safeUrl ? `<video class="player" controls preload="metadata" playsinline src="${safeUrl}"></video>` : `<p class="empty">URL video tidak valid.</p>`}
+            ${safeUrl ? `
+              <video class="player" controls preload="metadata" playsinline src="${safeUrl}" onerror="handleVideoError(this)"></video>
+              <p class="empty video-missing-note" style="display:none; margin-bottom:10px;">File video belum tersedia di <code>asset/</code> atau masih diproses oleh workflow.</p>
+            ` : `<p class="empty">URL video tidak valid.</p>`}
             <div class="item-bottom">
               <span class="slot-info">Tema: ${esc(v.theme || "-")} • FP: ${fp}</span>
               <div class="controls" style="gap: 6px;">
