@@ -17,6 +17,7 @@ FPS = 30
 BASE_DIR = Path(__file__).resolve().parent
 OUT_DIR = BASE_DIR / "output_videos"
 HISTORY_FILE = BASE_DIR / "history.json"
+META_FILE = BASE_DIR / "metadata_harian.json"
 
 THEMES = [
     {"name": "navy_amber",    "bg_top": (22, 42, 74),   "bg_bot": (11, 20, 38),   "acc": (230, 126, 34),  "body": (230, 126, 34)},
@@ -29,19 +30,32 @@ THEMES = [
     {"name": "cyan_midnight", "bg_top": (14, 48, 72),   "bg_bot": (6, 20, 34),    "acc": (56, 189, 248),  "body": (14, 165, 233)},
 ]
 
-ANGLES = [
-    ("Malam Hari yang Ramai", "Saat tubuh lelah ingin tidur, pikiran justru memutar ulang banyak hal sekaligus.", "sad", "swirl"),
-    ("Ruminasi Berulang", "Mengulang skenario yang sama di kepala sering terasa seperti berpikir, padahal hanya menguras energi.", "think", "swirl"),
-    ("Bias Ancaman Otak", "Otak manusia lebih peka pada risiko dan kritik dibanding pujian atau hal baik yang sudah terjadi.", "sad", "solo"),
-    ("Beda Berpikir & Khawatir", "Berpikir mencari solusi punya arah jelas, sedangkan khawatir hanya berputar tanpa titik akhir.", "flat", "split"),
-    ("Jeda Napas Singkat", "Sebelum bereaksi pada pikiran cemas, beri jeda beberapa detik agar respons tidak didorong panik.", "think", "spot"),
-    ("Lingkaran Kendali", "Pisahkan hal yang bisa kamu ubah hari ini dari hal yang berada di luar kendalimu.", "happy", "solo"),
-    ("Pindahkan ke Catatan", "Menulis isi pikiran di kertas membantu meringankan beban memori kerja yang menumpuk.", "happy", "solo"),
-    ("Bukan Tanda Lemah", "Merasa kewalahan dengan pikiran sendiri adalah bagian wajar dari cara kerja otak manusia.", "flat", "spot"),
-    ("Kurangi Pemicu Malam", "Menjauh sejenak dari layar atau kabar berat menjelang tidur membantu sistem saraf melambat.", "think", "split"),
-    ("Satu Langkah Kecil", "Tidak semua masalah harus selesai malam ini; cukup pilih satu langkah kecil yang masuk akal.", "happy", "solo"),
-    ("Amati Tanpa Menghakimi", "Melihat pikiran sekadar lewat seperti awan membantu kita tidak ikut terseret arus emosinya.", "happy", "spot"),
-    ("Hak untuk Beristirahat", "Memberi ruang pulih pada diri sendiri adalah pondasi penting agar esok hari lebih jernih.", "happy", "solo"),
+# Format tiap item: (judul, hook, inti pembahasan, langkah praktis, mood, visual)
+PSYCH_BANK = [
+    ("Kenapa Malam Hari Pikiran Malah Ramai?", "Saat kepala ingin rehat, pikiran sering memutar ulang banyak hal.", "Ruminasi membuat otak mengulang kejadian tanpa menghasilkan solusi.", "Beri jeda napas dan tulis satu hal yang perlu dicek besok.", "sad", "swirl"),
+    ("Tanda Kamu Sedang People Pleasing", "Bilang iya padahal hati menolak sering bikin energi cepat habis.", "Takut mengecewakan orang lain membuat batas diri ikut tergeser.", "Latih kalimat jeda sopan sebelum memberi komitmen baru.", "flat", "split"),
+    ("Mengenal Imposter Syndrome Saat Berkarya", "Merasa hasil kerja belum cukup meski orang lain menilai baik.", "Standar terlalu tinggi membuat pencapaian kecil luput disadari.", "Catat tiga bukti proses yang sudah benar-benar kamu jalani.", "think", "spot"),
+    ("Beda Berpikir Solutif dan Khawatir", "Khawatir berputar di cemas, berpikir fokus pada langkah nyata.", "Mencampur keduanya bikin kepala penuh tanpa arah gerak.", "Pisahkan fakta saat ini dari dugaan masa depan.", "flat", "solo"),
+    ("Lelah Mental Bukan Sekadar Kurang Tidur", "Capek batin terasa berat meski jam tidur sudah cukup.", "Beban emosi yang ditahan lama menguras daya fokus harian.", "Kurangi tuntutan sempurna untuk hal-hal yang belum mendesak.", "sad", "spot"),
+    ("Cara Menjaga Batas Sehat Tanpa Rasa Bersalah", "Batasan yang jelas menjaga hubungan tetap sehat dalam jangka panjang.", "Menjaga diri sendiri bukan berarti bersikap dingin atau egois.", "Sampaikan kebutuhanmu dengan tenang, singkat, dan jujur.", "happy", "split"),
+    ("Kenapa Otak Lebih Fokus pada Hal Negatif?", "Satu kritik sering terasa lebih tajam daripada banyak pujian.", "Otak secara alami lebih waspada terhadap potensi ancaman.", "Sadari pola tersebut lalu nilai situasi secara proporsional.", "think", "swirl"),
+    ("Jebakan Menunda Karena Takut Gagal", "Menunda sering bukan malas, melainkan takut hasil tak sesuai.", "Tekanan ekspektasi membuat langkah pertama terasa berat.", "Mulai dari versi paling sederhana selama dua menit saja.", "sad", "solo"),
+    ("Dampak Perbandingan Sosial di Layar", "Melihat cuplikan hidup orang lain mudah memicu rasa tertinggal.", "Kita membandingkan realitas penuh kita dengan potongan terbaik orang lain.", "Arahkan ukuran progres ke perkembangan dirimu sendiri.", "flat", "split"),
+    ("Saat Pikiran Terlalu Banyak Membuka Tab", "Terlalu banyak target sekaligus bikin fokus terpecah ke mana-mana.", "Memori kerja cepat jenuh saat memproses terlalu banyak opsi.", "Pilih satu prioritas utama untuk diselesaikan lebih dulu.", "think", "spot"),
+    ("Belajar Menerima Emosi Tanpa Melawannya", "Menekan emosi sering membuatnya muncul kembali lebih kuat.", "Mengenali rasa cemas atau kesal membantu menurunkan tensinya.", "Beri nama pada perasaanmu tanpa buru-buru menghakiminya.", "happy", "swirl"),
+    ("Pulih Pelan-Pelan Setelah Hari yang Berat", "Tidak setiap hari harus produktif maksimal untuk tetap berharga.", "Waktu pemulihan memberi ruang bagi pikiran untuk kembali jernih.", "Izinkan diri beristirahat secukupnya sebelum mulai lagi.", "happy", "solo"),
+]
+
+# Topik berdekatan dengan psikologi (otomatis dipakai bila bank psikologi utama mentok / habis variasi)
+NEAR_PSYCH_BANK = [
+    ("Kebiasaan Kecil yang Membentuk Hari", "Perubahan besar sering lahir dari kebiasaan kecil yang konsisten.", "Otak menyukai pola berulang yang ringan untuk menekan beban keputusan.", "Mulai satu kebiasaan mikro selama dua menit setelah bangun atau tidur.", "happy", "solo"),
+    ("Seni Menarik Napas Saat Tertekan", "Jeda napas singkat membantu menenangkan respons tubuh yang terburu-buru.", "Tubuh dan pikiran saling memengaruhi; napas lambat mengirim sinyal aman.", "Tarik napas pelan empat detik lalu hembuskan perlahan sebelum membalas.", "think", "spot"),
+    ("Mengatur Fokus di Tengah Distraksi", "Notifikasi dan tugas bertumpuk membuat perhatian mudah pecah.", "Beralih tugas terus-menerus menurunkan ketelitian dan memperpanjang waktu kerja.", "Tutup distraksi selama 25 menit lalu kerjakan satu tugas saja.", "flat", "split"),
+    ("Komunikasi Jelas Tanpa Bertele-Tele", "Pesan yang jelas mengurangi salah paham sejak awal percakapan.", "Asumsi yang tidak diutarakan sering memicu ketegangan yang tak perlu.", "Nyatakan maksud dan batas waktu secara langsung namun tetap santun.", "happy", "solo"),
+    ("Belajar Mengelola Ekspektasi Diri", "Target yang terlalu kaku mudah memicu kecewa saat realitas berubah.", "Menyesuaikan ekspektasi bukan menyerah, melainkan menjaga daya tahan.", "Evaluasi target mingguan dan sisakan ruang untuk hal tak terduga.", "think", "swirl"),
+    ("Merapikan Ruang Kerja untuk Menenangkan Pikiran", "Meja atau layar yang penuh sering ikut membebani fokus visual.", "Lingkungan yang rapi membantu otak memproses informasi lebih tenang.", "Bersihkan satu area kecil di dekatmu selama lima menit hari ini.", "happy", "spot"),
+    ("Menjaga Ritme Tidur di Tengah Jadwal Padat", "Tidur larut malam berulang membuat emosi lebih reaktif keesokan hari.", "Kualitas istirahat memengaruhi kesabaran serta kejernihan mengambil keputusan.", "Tetapkan jam berhenti menatap layar setidaknya 30 menit sebelum tidur.", "think", "split"),
+    ("Mendengarkan Aktif Saat Orang Lain Berbicara", "Memotong pembicaraan sering membuat lawan bicara merasa tidak didengar.", "Perhatian penuh membangun kepercayaan tanpa perlu banyak nasihat.", "Ulangi inti kalimat lawan bicara sebelum memberi tanggapan.", "happy", "solo"),
 ]
 
 
@@ -68,7 +82,7 @@ def load_font(size: int, bold: bool = False):
     return ImageFont.load_default()
 
 
-FONT_CAP = load_font(44, bold=True)
+FONT_CAP = load_font(42, bold=True)
 FONT_SUB = load_font(30, bold=True)
 FONT_TAG = load_font(20, bold=True)
 
@@ -79,16 +93,25 @@ def load_history() -> dict:
             data = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 data.setdefault("used_fingerprints", [])
+                data.setdefault("used_base_titles", [])
                 data.setdefault("runs", [])
                 return data
         except Exception:
             pass
-    return {"used_fingerprints": [], "runs": []}
+    return {"used_fingerprints": [], "used_base_titles": [], "runs": []}
 
 
 def save_history(hist: dict):
-    hist["used_fingerprints"] = hist.get("used_fingerprints", [])[-2000:]
+    hist["used_fingerprints"] = hist.get("used_fingerprints", [])[-4000:]
+    hist["used_base_titles"] = hist.get("used_base_titles", [])[-500:]
     HISTORY_FILE.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def save_daily_metadata(date_str: str, items: list[dict]):
+    META_FILE.write_text(
+        json.dumps({"date": date_str, "total_videos": len(items), "videos": items}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
 
 async def synth_tts_edge(text: str, out_mp3: Path, rate_str: str = "+0%", voice: str = "id-ID-GadisNeural") -> bool:
@@ -261,72 +284,97 @@ def render_frame(theme, scene: SceneSpec, total_scenes: int, local_t: float, pro
             wb = draw.textbbox((0, 0), wd + " ", font=FONT_SUB)
             cur_x += (wb[2] - wb[0])
 
-    tag = "JOY • PRODUKSI OTOMATIS HARIAN"
+    tag = "JOY • PSIKOLOGI HARIAN"
     tb = draw.textbbox((0, 0), tag, font=FONT_TAG)
     draw.text(((W - (tb[2] - tb[0])) // 2, 1248), tag, font=FONT_TAG, fill=(*theme["acc"], 255))
     return img
 
 
-def build_unique_scenes(topic: str, slot_index: int, date_str: str, used_fps: set[str]):
-    angle_title, core_point, mood, vis = ANGLES[slot_index % len(ANGLES)]
-    style_mode = slot_index % 3
+def select_topic_entry(slot_index: int, date_str: str, used_base_titles: list[str]):
+    """
+    Memilih topik psikologi utama terlebih dahulu; jika seluruh topik utama sudah dipakai
+    di riwayat baru-baru ini (mentok), otomatis beralih ke riset topik berdekatan psikologi.
+    """
+    recent_set = set(used_base_titles[-len(PSYCH_BANK) * 2 :])
+    day_shift = sum(int(ch) for ch in date_str if ch.isdigit())
 
-    for attempt in range(50):
-        suffix = "" if attempt == 0 else f" (Edisi {slot_index + 1}-{attempt + 1})"
-        if style_mode == 0:
-            scenes = [
-                (f"Sesi #{slot_index + 1:02d}: {angle_title}", f"Masih membahas {topic}. Hari ini kita soroti bagian: {angle_title.lower()}.{suffix}", "flat", vis),
-                ("Mengapa Ini Muncul?", f"{core_point}{suffix}", mood, vis),
-                ("Dampak ke Hari Kamu", "Bila dibiarkan menumpuk, fokus harian cepat terkuras sebelum hal penting selesai.", "sad", "split" if vis != "split" else "solo"),
-                ("Langkah Sederhana", "Ambil satu tindakan kecil yang bisa dilakukan dalam dua menit ke depan.", "happy", "spot"),
-                ("Penutup", f"Simpan catatan {topic} ini jika terasa dekat dengan pengalamanmu.{suffix}", "happy", "solo"),
-            ]
-        elif style_mode == 1:
-            scenes = [
-                (f"{topic} • #{slot_index + 1:02d}", f"Sudut pandang ke-{slot_index + 1} tentang {topic}: {angle_title.lower()}.{suffix}", "think", "spot"),
-                ("Sudut Pandang Psikologi", f"{core_point}{suffix}", mood, "swirl"),
-                ("Saat Pikiran Mengambil Alih", "Sadari kapan pikiran mulai menebak masa depan tanpa dasar yang jelas.", "flat", "solo"),
-                ("Cara Mengurai", "Pisahkan fakta yang terlihat dari asumsi yang muncul karena cemas.", "happy", "split"),
-                ("Catatan Penutup", f"Proses memahami {topic} berjalan bertahap, tidak perlu buru-buru.{suffix}", "happy", "spot"),
-            ]
-        else:
-            scenes = [
-                (f"Fokus #{slot_index + 1:02d}", f"Catatan ke-{slot_index + 1} seputar {topic}: {angle_title.lower()}.{suffix}", "flat", "solo"),
-                ("Inti Masalah", f"{core_point}{suffix}", mood, "split"),
-                ("Tanda Perlu Jeda", "Ketika tubuh tegang dan kepala terasa penuh, berhenti sejenak jauh lebih membantu.", "sad", "swirl"),
-                ("Aksi Nyata", "Fokus pada satu hal kecil yang bisa kamu selesaikan hari ini.", "happy", "spot"),
-                ("Penutup Singkat", f"Tetap jaga ritme dan kesehatan mentalmu saat menghadapi {topic}.{suffix}", "happy", "solo"),
-            ]
+    # Cari topik psikologi utama yang belum dipakai pada siklus berjalan
+    unused_primary = [item for item in PSYCH_BANK if item[0] not in recent_set]
+    if len(unused_primary) > slot_index:
+        return unused_primary[slot_index], "psikologi_utama"
 
-        fp = hashlib.sha256(json.dumps({"topic": topic, "scenes": scenes}, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+    # Jika bank psikologi utama mentok / penuh, otomatis ambil dari bank berdekatan psikologi
+    near_pool = []
+    for item in NEAR_PSYCH_BANK:
+        near_pool.append(item)
+    # Tambahkan variasi turunan otomatis dari NEAR_PSYCH_BANK agar stok berdekatan tetap luas
+    for idx, item in enumerate(NEAR_PSYCH_BANK):
+        base_t, hook, core, step, mood, vis = item
+        near_pool.append((
+            f"{base_t} (Sudut Pandang Praktis)",
+            f"Dari sisi keseharian, {hook[0].lower() + hook[1:]}",
+            core,
+            step,
+            mood,
+            vis,
+        ))
+
+    chosen = near_pool[(slot_index + day_shift) % len(near_pool)]
+    return chosen, "riset_berdekatan_psikologi"
+
+
+def build_unique_video_spec(slot_index: int, date_str: str, used_fps: set[str], used_base_titles: list[str], request_prompt: str = ""):
+    entry, topic_source = select_topic_entry(slot_index, date_str, used_base_titles)
+    base_title, hook, core, step, mood, vis = entry
+    req_tag = f" • Fokus: {request_prompt.strip()}" if request_prompt.strip() else ""
+    hashtag_extra = " #kebiasaansehat #mindfulness #pengembangandiri" if topic_source != "psikologi_utama" else ""
+
+    for attempt in range(60):
+        edition = f" ({date_str} #{slot_index + 1})" if attempt == 0 else f" ({date_str} #{slot_index + 1}-{attempt + 1})"
+        title = f"{base_title}{edition}"
+        description = (
+            f"Catatan psikologi harian #{slot_index + 1}{req_tag}. "
+            f"{hook} {core} Langkah praktis: {step} #psikologi #kesehatanmental #edukasi{hashtag_extra}"
+        )
+        scenes = [
+            (f"#{slot_index + 1:02d} • {base_title}", hook, "flat", vis),
+            ("Mengapa Ini Terjadi?", core, mood, "swirl" if slot_index % 2 == 0 else vis),
+            ("Langkah Kecil Hari Ini", step, "happy", "spot" if vis != "spot" else "solo"),
+        ]
+        fp = hashlib.sha256(
+            json.dumps({"title": title, "description": description, "scenes": scenes}, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()[:16]
+
         if fp not in used_fps:
             used_fps.add(fp)
-            return scenes, fp
+            used_base_titles.append(base_title)
+            return title, description, scenes, fp, topic_source
 
-    raise RuntimeError("Gagal membuat naskah unik tanpa duplikat.")
+    raise RuntimeError("Gagal menyusun judul dan deskripsi unik.")
 
 
-async def render_single_video(topic: str, slot_index: int, date_str: str, used_fps: set[str]) -> tuple[Path, str]:
+async def render_single_video(slot_index: int, date_str: str, used_fps: set[str], used_base_titles: list[str], request_prompt: str = "") -> dict:
     theme = THEMES[(slot_index + int(date_str.replace("-", "")) % len(THEMES)) % len(THEMES)]
-    raw_scenes, fp = build_unique_scenes(topic, slot_index, date_str, used_fps)
+    title, description, raw_scenes, fp, topic_source = build_unique_video_spec(
+        slot_index, date_str, used_fps, used_base_titles, request_prompt
+    )
     rate_delta = -6 + ((slot_index * 3) % 13)
     rate_str = f"{rate_delta:+d}%"
 
-    safe_topic = "".join(c if c.isalnum() else "-" for c in topic.lower()).strip("-") or "topik"
-    out_mp4 = OUT_DIR / f"{date_str}_v{slot_index + 1:02d}_{safe_topic}_{fp}.mp4"
+    out_mp4 = OUT_DIR / f"{date_str}_v{slot_index + 1:02d}_{fp}.mp4"
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         scene_specs: list[SceneSpec] = []
 
-        for i, (cap, nar, mood, vis) in enumerate(raw_scenes):
+        for i, (cap, nar, m, v) in enumerate(raw_scenes):
             audio_file = tmp_dir / f"scene_{i:02d}.mp3"
             ok = await synth_tts_edge(nar, audio_file, rate_str=rate_str)
             if not ok:
                 audio_file = tmp_dir / f"scene_{i:02d}.wav"
                 synth_tts_fallback(nar, audio_file)
             dur = probe_duration(audio_file) + 0.35
-            scene_specs.append(SceneSpec(i, cap, nar, mood, vis, audio_file, dur))
+            scene_specs.append(SceneSpec(i, cap, nar, m, v, audio_file, dur))
 
         clips = []
         global_t = 0.0
@@ -368,51 +416,70 @@ async def render_single_video(topic: str, slot_index: int, date_str: str, used_f
             stderr=subprocess.DEVNULL,
         )
 
-    return out_mp4, fp
+    return {
+        "slot": slot_index + 1,
+        "file": out_mp4.name,
+        "title": title,
+        "description": description,
+        "topic_source": topic_source,
+        "theme": theme["name"],
+        "fingerprint": fp,
+    }
 
 
-async def generate_with_retry(topic: str, slot_index: int, date_str: str, used_fps: set[str], max_retries: int = 3) -> Path:
+async def generate_with_retry(slot_index: int, date_str: str, used_fps: set[str], used_base_titles: list[str], request_prompt: str = "", max_retries: int = 3) -> dict:
     last_err = None
     for attempt in range(1, max_retries + 1):
         try:
-            mp4, _ = await render_single_video(topic, slot_index, date_str, used_fps)
-            if mp4.exists() and mp4.stat().st_size > 10_000:
-                return mp4
+            meta = await render_single_video(slot_index, date_str, used_fps, used_base_titles, request_prompt)
+            out_path = OUT_DIR / meta["file"]
+            if out_path.exists() and out_path.stat().st_size > 10_000:
+                return meta
         except Exception as exc:
             last_err = exc
             await asyncio.sleep(1.0)
     raise RuntimeError(f"Slot #{slot_index + 1} gagal setelah {max_retries} percobaan: {last_err}")
 
 
-async def run_daily_batch(topic: str, count: int = 12):
+async def run_daily_batch(count: int = 12, request_prompt: str = ""):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     date_str = datetime.now().strftime("%Y-%m-%d")
     hist = load_history()
     used_fps = set(hist.get("used_fingerprints", []))
+    used_base_titles = list(hist.get("used_base_titles", []))
 
-    produced = []
+    items = []
     for slot in range(count):
-        mp4 = await generate_with_retry(topic=topic, slot_index=slot, date_str=date_str, used_fps=used_fps)
-        produced.append(mp4.name)
-        print(f"[{slot + 1}/{count}] OK -> {mp4.name}")
+        meta = await generate_with_retry(
+            slot_index=slot,
+            date_str=date_str,
+            used_fps=used_fps,
+            used_base_titles=used_base_titles,
+            request_prompt=request_prompt,
+        )
+        items.append(meta)
+        print(f"[{slot + 1}/{count}] OK ({meta['topic_source']}) -> {meta['file']} | {meta['title']}")
 
+    save_daily_metadata(date_str, items)
     hist["used_fingerprints"] = list(used_fps)
+    hist["used_base_titles"] = used_base_titles
     hist.setdefault("runs", []).append({
         "date": date_str,
-        "topic": topic,
-        "count": len(produced),
-        "files": produced,
+        "category": "psikologi",
+        "count": len(items),
+        "request_prompt": request_prompt,
+        "videos": items,
     })
     save_history(hist)
-    return produced
+    return items
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generator otomatis 12 video MP4 unik per hari untuk satu tema.")
-    parser.add_argument("--topic", default="Overthinking", help="Tema utama video")
-    parser.add_argument("--count", type=int, default=12, help="Jumlah video per batch (default: 12)")
+    parser = argparse.ArgumentParser(description="Generator 12 video psikologi harian unik dengan ekspansi otomatis topik berdekatan.")
+    parser.add_argument("--count", type=int, default=12, help="Target jumlah video per hari (default: 12)")
+    parser.add_argument("--request-prompt", default="", help="Catatan request opsional bila diperlukan")
     args = parser.parse_args()
-    asyncio.run(run_daily_batch(topic=args.topic, count=args.count))
+    asyncio.run(run_daily_batch(count=args.count, request_prompt=args.request_prompt))
 
 
 if __name__ == "__main__":
