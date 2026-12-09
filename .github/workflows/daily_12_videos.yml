@@ -1,22 +1,33 @@
-name: Daily 12 Unique Videos
+name: Daily 12 Psychology Videos
 
 on:
   schedule:
-    - cron: "0 23 * * *" # Setiap hari jam 06:00 WIB (23:00 UTC)
+    # Tiap jam dari 23:00 UTC (06:00 WIB) sampai 10:00 UTC (17:00 WIB)
+    - cron: "0 23 * * *"
+    - cron: "0 0 * * *"
+    - cron: "0 1 * * *"
+    - cron: "0 2 * * *"
+    - cron: "0 3 * * *"
+    - cron: "0 4 * * *"
+    - cron: "0 5 * * *"
+    - cron: "0 6 * * *"
+    - cron: "0 7 * * *"
+    - cron: "0 8 * * *"
+    - cron: "0 9 * * *"
+    - cron: "0 10 * * *"
   workflow_dispatch:
     inputs:
       count:
-        description: "Jumlah video (1-12, default 12)"
+        description: "Jumlah video dalam batch"
         required: false
         default: "12"
       request_prompt:
-        description: "Catatan request opsional"
+        description: "Catatan revisi / fokus topik request"
         required: false
         default: ""
 
 permissions:
   contents: write
-  releases: write
 
 jobs:
   produce-videos:
@@ -24,50 +35,76 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
-      - name: Setup Python & FFmpeg
+      - name: Check active operational window (06:00 - 17:00 WIB)
+        id: window_check
+        run: |
+          WIB_HOUR=$(TZ="Asia/Jakarta" date +"%H")
+          WIB_MIN=$(TZ="Asia/Jakarta" date +"%M")
+          NOW_MINS=$((10#$WIB_HOUR * 60 + 10#$WIB_MIN))
+          echo "Waktu WIB saat ini: ${WIB_HOUR}:${WIB_MIN}"
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            if [ "$NOW_MINS" -lt 360 ] || [ "$NOW_MINS" -gt 1020 ]; then
+              echo "Di luar jam aktif 06:00-17:00 WIB. Melewati eksekusi batch otomatis."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Python
+        if: steps.window_check.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
+      - name: Install system & Python dependencies
+        if: steps.window_check.outputs.should_run == 'true'
         run: |
-          sudo apt-get update -y && sudo apt-get install -y ffmpeg fonts-dejavu-core
-          pip install --no-cache-dir pillow edge-tts requests
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt || true
+          fi
+          pip install pillow edge-tts requests || true
 
-      - name: Generate daily psychology videos into asset/
-        env:
-          COUNT: ${{ github.event.inputs.count || '12' }}
-          REQUEST_PROMPT: ${{ github.event.inputs.request_prompt || '' }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          REPO_SLUG: ${{ github.repository }}
-          RELEASE_TAG: daily-${{ github.run_number }}
+      - name: Ensure asset and history files exist
+        if: steps.window_check.outputs.should_run == 'true'
         run: |
-          python3 generate_12_videos.py --count "$COUNT" --request-prompt "$REQUEST_PROMPT"
-
-      - name: Publish asset MP4 to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG_NAME: daily-${{ github.run_number }}
-        run: |
-          if ls asset/*.mp4 1> /dev/null 2>&1; then
-            gh release create "$TAG_NAME" asset/*.mp4 \
-              --title "JOY Asset Batch #${{ github.run_number }}" \
-              --notes "Hasil video masuk ke asset untuk diperiksa, di-approve, atau direvisi." || true
+          mkdir -p asset
+          if [ ! -f history.json ]; then
+            printf '{\n  "used_fingerprints": [],\n  "runs": []\n}\n' > history.json
           fi
 
-      - name: Save history
+      - name: Generate 12 psychology videos
+        if: steps.window_check.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BATCH_COUNT: ${{ inputs.count || '12' }}
+          REQUEST_PROMPT: ${{ inputs.request_prompt || '' }}
+        run: |
+          COUNT_VAL="${BATCH_COUNT:-12}"
+          PROMPT_VAL="${REQUEST_PROMPT:-}"
+          if [ -n "$PROMPT_VAL" ]; then
+            python generate_12_videos.py --count "$COUNT_VAL" --request-prompt "$PROMPT_VAL"
+          else
+            python generate_12_videos.py --count "$COUNT_VAL"
+          fi
+
+      - name: Commit and push assets & history.json
+        if: steps.window_check.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add history.json || true
-          git commit -m "chore: update video history & asset metadata [skip ci]" || true
-          git push || true
-
-      - name: Upload asset MP4 as Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: joy-asset-videos-${{ github.run_number }}
-          path: asset/*.mp4
-          retention-days: 7
+          git add asset history.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update generated videos and history.json [skip ci]"
+          fi
+          git pull --rebase origin main
+          git push origin main
