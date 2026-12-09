@@ -32,12 +32,13 @@ permissions:
 jobs:
   produce-videos:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Check active operational window (06:00 - 17:00 WIB)
         id: window_check
@@ -55,22 +56,22 @@ jobs:
           fi
           echo "should_run=true" >> "$GITHUB_OUTPUT"
 
-      - name: Setup Python
+      - name: Setup Python with pip cache
         if: steps.window_check.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install system & Python dependencies
         if: steps.window_check.outputs.should_run == 'true'
         run: |
-          sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then
-            pip install -r requirements.txt || true
+            pip install --prefer-binary -r requirements.txt || true
           fi
-          pip install pillow edge-tts requests || true
+          pip install --prefer-binary pillow edge-tts requests || true
 
       - name: Ensure asset and history files exist
         if: steps.window_check.outputs.should_run == 'true'
@@ -80,16 +81,20 @@ jobs:
             printf '{\n  "used_fingerprints": [],\n  "runs": []\n}\n' > history.json
           fi
 
-      - name: Generate 12 psychology videos
+      - name: Generate psychology videos
         if: steps.window_check.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          BATCH_COUNT: ${{ inputs.count || '12' }}
+          BATCH_COUNT: ${{ inputs.count || '2' }}
           REQUEST_PROMPT: ${{ inputs.request_prompt || '' }}
         run: |
-          COUNT_VAL="${BATCH_COUNT:-12}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            COUNT_VAL="${BATCH_COUNT:-12}"
+          else
+            COUNT_VAL="2"
+          fi
           PROMPT_VAL="${REQUEST_PROMPT:-}"
           if [ -n "$PROMPT_VAL" ]; then
             python generate_12_videos.py --count "$COUNT_VAL" --request-prompt "$PROMPT_VAL"
