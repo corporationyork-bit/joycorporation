@@ -2,25 +2,14 @@ name: Daily 12 Psychology Videos
 
 on:
   schedule:
-    # Tiap jam dari 23:00 UTC (06:00 WIB) sampai 10:00 UTC (17:00 WIB)
-    - cron: "0 23 * * *"
-    - cron: "0 0 * * *"
-    - cron: "0 1 * * *"
-    - cron: "0 2 * * *"
-    - cron: "0 3 * * *"
-    - cron: "0 4 * * *"
-    - cron: "0 5 * * *"
-    - cron: "0 6 * * *"
-    - cron: "0 7 * * *"
-    - cron: "0 8 * * *"
-    - cron: "0 9 * * *"
-    - cron: "0 10 * * *"
+    # 12x sehari, 06:00 sampai 17:00 WIB
+    - cron: "0 23,0-10 * * *"
   workflow_dispatch:
     inputs:
       count:
         description: "Jumlah video dalam batch"
         required: false
-        default: "12"
+        default: "1"
       request_prompt:
         description: "Catatan revisi / fokus topik request"
         required: false
@@ -29,10 +18,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-videos
+  cancel-in-progress: false
+
 jobs:
   produce-videos:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,38 +33,36 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Check active operational window (06:00 - 17:00 WIB)
+      - name: Check active operational window
         id: window_check
         run: |
-          WIB_HOUR=$(TZ="Asia/Jakarta" date +"%H")
-          WIB_MIN=$(TZ="Asia/Jakarta" date +"%M")
-          NOW_MINS=$((10#$WIB_HOUR * 60 + 10#$WIB_MIN))
-          echo "Waktu WIB saat ini: ${WIB_HOUR}:${WIB_MIN}"
+          WIB_HOUR=$((10#$(TZ="Asia/Jakarta" date +"%H")))
+          echo "Jam WIB saat ini: $WIB_HOUR"
           if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
-            if [ "$NOW_MINS" -lt 360 ] || [ "$NOW_MINS" -gt 1020 ]; then
-              echo "Di luar jam aktif 06:00-17:00 WIB. Melewati eksekusi batch otomatis."
+            if [ "$WIB_HOUR" -lt 6 ] || [ "$WIB_HOUR" -gt 17 ]; then
+              echo "Di luar jam aktif, dilewati."
               echo "should_run=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           fi
           echo "should_run=true" >> "$GITHUB_OUTPUT"
 
-      - name: Setup Python with pip cache
+      - name: Setup Python
         if: steps.window_check.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
       - name: Install system & Python dependencies
         if: steps.window_check.outputs.should_run == 'true'
         run: |
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then
-            pip install --prefer-binary -r requirements.txt || true
+            pip install --prefer-binary -r requirements.txt
           fi
-          pip install --prefer-binary pillow edge-tts requests || true
+          pip install --prefer-binary pillow edge-tts requests
 
       - name: Ensure asset and history files exist
         if: steps.window_check.outputs.should_run == 'true'
@@ -87,19 +78,13 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          BATCH_COUNT: ${{ inputs.count || '2' }}
+          BATCH_COUNT: ${{ inputs.count || '1' }}
           REQUEST_PROMPT: ${{ inputs.request_prompt || '' }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            COUNT_VAL="${BATCH_COUNT:-12}"
+          if [ -n "$REQUEST_PROMPT" ]; then
+            python generate_12_videos.py --count "$BATCH_COUNT" --request-prompt "$REQUEST_PROMPT"
           else
-            COUNT_VAL="2"
-          fi
-          PROMPT_VAL="${REQUEST_PROMPT:-}"
-          if [ -n "$PROMPT_VAL" ]; then
-            python generate_12_videos.py --count "$COUNT_VAL" --request-prompt "$PROMPT_VAL"
-          else
-            python generate_12_videos.py --count "$COUNT_VAL"
+            python generate_12_videos.py --count "$BATCH_COUNT"
           fi
 
       - name: Commit and push assets & history.json
@@ -107,9 +92,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add asset history.json || true
+          git add asset history.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update generated videos and history.json [skip ci]"
+            git pull --rebase --autostash origin main
+            git push origin main
           fi
-          git pull --rebase origin main
-          git push origin main
