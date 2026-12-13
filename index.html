@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JOY KARYA MANDIRI — Asset & Review</title>
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 <style>
 *{box-sizing:border-box;margin:0}body{font:15px/1.5 system-ui,sans-serif;background:#eaf1fc;color:#0f172a;padding:14px 12px 40px;max-width:640px;margin:auto}
 [hidden]{display:none!important}h1{font-size:1.2rem}h2{font-size:1rem}.sub{color:#475569;font-size:.85rem}
@@ -58,7 +64,6 @@ const opt=a=>a.map(x=>'<option>'+x+'</option>').join('');
 $('#fmt').innerHTML=opt(F);
 $('#nav').innerHTML=['URL','Asset','Peraturan','Request','Chat','Maintenance'].map((n,i)=>`<button data-a="tab" data-i="${i+1}" class="${i?'':'on'}">${i+1}<br>${n}</button>`).join('');
 
-// Fungsi untuk mengubah placeholder text secara otomatis
 window.updatePlaceholder = () => {
   const val = $('#fmt').value;
   const req = $('#req');
@@ -68,7 +73,7 @@ window.updatePlaceholder = () => {
     req.placeholder = "Jelaskan detail produk/tema psikologi yang kamu inginkan di sini...";
   }
 };
-updatePlaceholder(); // Panggil saat pertama kali load
+updatePlaceholder();
 
 const type=k=>/^(AIza|AQ\.)/.test(k)?'Gemini':k.startsWith('gsk_')?'Groq':k.startsWith('sk-or-')?'OpenRouter':k.startsWith('hf_')?'HuggingFace':'';
 
@@ -207,7 +212,6 @@ async function work(x,prompt){x.s='kerja';x.pct=5;log('Dikerjakan: '+x.title);
  const run=async()=>{try{
   if(isVid(x)){const n=+(x.title.match(/(\d+) adegan/)?.[1]||7);
    
-   // Modifikasi: Otomatis tema psikologi
    let finalPrompt = `Tema WAJIB: Psikologi (empati, validasi emosi, kesehatan mental).\nFormat: ${x.title}\n`;
    if (x.req && x.req.trim().length > 0) {
      finalPrompt += `Topik spesifik yang diminta: ${x.req}\n`;
@@ -217,7 +221,11 @@ async function work(x,prompt){x.s='kerja';x.pct=5;log('Dikerjakan: '+x.title);
    const out=await ai([{r:'me',t:finalPrompt}]);
    const sc=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));step(x,15);
    x.out=sc.map((a,i)=>`Adegan ${i+1}: ${a.teks}\n${a.narasi}`).join('\n\n');
-   for(let i=0;pics.length&&i<sc.length;i++)sc[i].img=await createImageBitmap(pics[i%pics.length],{resizeWidth:720,resizeQuality:'medium'});
+   
+   // PERBAIKAN ERROR: Menggunakan filePics alih-alih pics
+   const filePics=[...$('#photos').files];
+   for(let i=0;filePics.length&&i<sc.length;i++)sc[i].img=await createImageBitmap(filePics[i%filePics.length],{resizeWidth:720,resizeQuality:'medium'});
+   
    await makeVideo(x,sc)}
   else x.out=await ai([{r:'me',t:prompt}]);
   x.s='cek';x.pct=null;log('Siap dicek (100%): '+x.title+(x.silent?' (ada adegan tanpa suara)':''))}
@@ -259,16 +267,13 @@ const act={
   const q=$('#req').value.trim();
   const f=$('#fmt').value;
   
-  // Validasi: Jika Request Produk, wajib isi kolom teks
-  if (f === 'Request produk ' && !q) {
+  if (f === 'Request produk psikologi' && !q) {
     return alert('Untuk Request Produk, kamu wajib menjelaskan detail produk/tema di kolom teks.');
   }
 
   const titleText = f.startsWith('Video') ? (q ? `${f}: ${q.slice(0, 30)}...` : f) : `${f}: ${q.slice(0, 40)}`;
   const x={id:'t'+Date.now(),title:titleText,req:q,date:new Date().toLocaleString('id-ID'),s:'kerja'};S.tasks.unshift(x);$('#req').value='';
   
-  // Jika Video, sistem sudah otomatis menangani promptnya di dalam fungsi work()
-  // Jika Request Produk, gunakan prompt bebas
   await work(x, q);
  },
  async chat(){const f=$('#file').files[0];let t=$('#msg').value.trim(),img;if(!t&&!f)return;
