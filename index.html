@@ -37,7 +37,7 @@ video{width:100%}
 <div id="lock">
   <div class="card">
     <h2 id="lockT">Masukkan PIN</h2>
-    <input id="pin" type="password" inputmode="numeric">
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN">
     <button data-a="unlock">Masuk</button>
     <button class="o" data-a="forgot">Lupa PIN</button>
   </div>
@@ -91,7 +91,7 @@ video{width:100%}
   </select>
   <textarea id="req" rows="4" placeholder="Jelaskan permintaanmu..."></textarea>
   <button data-a="send">Kerjakan</button>
-  <p class="sub">Video dibuat otomatis (teks bergerak + suara). Biarkan halaman terbuka sampai 100%. Request produk menghasilkan teks.</p>
+  <p class="sub">Video dibuat otomatis (teks bergerak + suara + musik). Biarkan halaman terbuka sampai 100%.</p>
 </section>
 
 <section class="card" data-p="5" hidden>
@@ -131,469 +131,603 @@ video{width:100%}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),K='jkm_v1';
-let S={pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:['https://joy-karya-mandiri.vercel.app/','https://corporationyork-bit.github.io/joy-karya-mandiri/']};
-try{Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Penyimpanan HP penuh')}};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const log=t=>{S.log=[new Date().toLocaleTimeString('id-ID')+' '+t,...S.log].slice(0,100);save();draw()};
-const RULES='Kamu agency JOY KARYA MANDIRI. Jawab dalam bahasa Indonesia. Proaktif, jujur, sesuai fakta, tidak menebak (tanyakan bila kurang jelas), tidak baper, beri solusi konkret dan efisien. Katakan terus terang hal yang tidak bisa kamu lakukan.';
-const F=['Video pendek 7 adegan','Video series/episode 10 adegan','Video panjang 14 adegan','Request produk'];
-const opt=a=>a.map(x=>'<option>'+x+'</option>').join('');
-$('#fmt').innerHTML=opt(F);
-\( ('#fmt').onchange=e=> \)('#style').hidden=!e.target.value.startsWith('Video');
-\( ('#nav').innerHTML=['URL','Asset','Peraturan','Request','Chat','Maintenance'].map((n,i)=>`<button data-a="tab" data-i=" \){i+1}" class="\( {i?'':'on'}"> \){i+1}<br>${n}</button>`).join('');
-const type=k=>/^(AIza|AQ\.)/.test(k)?'Gemini':k.startsWith('gsk_')?'Groq':k.startsWith('sk-or-')?'OpenRouter':'';
-
-async function ai(msgs,img){
-  if(!S.on)throw Error('Mesin sedang dimatikan');
-  if(!S.keys.length)throw Error('Masukkan API key di menu 3');
-  let err;
-  for(const k of S.keys){
-    const t=type(k);
-    try{
-      let url,head={'Content-Type':'application/json'},body;
-      if(t=='Gemini'){
-        url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
-        head['x-goog-api-key']=k;
-        body={systemInstruction:{parts:[{text:RULES}]},contents:msgs.map((m,i)=>({role:m.r=='ai'?'model':'user',parts:[{text:m.t},...(img&&i==msgs.length-1?[{inlineData:img}]:[])]}))};
-      }else{
-        if(img)throw Error('Gambar hanya bisa dibaca Gemini');
-        url=t=='Groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
-        head.Authorization='Bearer '+k;
-        body={model:t=='Groq'?'openai/gpt-oss-120b':'openrouter/auto',messages:[{role:'system',content:RULES},...msgs.map(m=>({role:m.r=='ai'?'assistant':'user',content:m.t}))]};
-      }
-      const res=await fetch(url,{method:'POST',headers:head,body:JSON.stringify(body)}),j=await res.json();
-      if(!res.ok)throw Error(t+': '+(j.error?.message||res.status));
-      const out=t=='Gemini'?j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join(''):j.choices?.[0]?.message?.content;
-      if(!out)throw Error(t+': jawaban kosong');
-      return out;
-    }catch(e){err=e}
+(function(){
+try {
+  const $ = s => document.querySelector(s);
+  const K = 'jkm_v1';
+  let S = {pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:['https://joy-karya-mandiri.vercel.app/','https://corporationyork-bit.github.io/joy-karya-mandiri/']};
+  try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch(e){}
+  
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch(e){ alert('Penyimpanan HP penuh'); } };
+  const esc = s => String(s??'').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const log = t => { S.log = [new Date().toLocaleTimeString('id-ID') + ' ' + t, ...S.log].slice(0,100); save(); draw(); };
+  
+  const RULES = 'Kamu agency JOY KARYA MANDIRI. Jawab dalam bahasa Indonesia. Proaktif, jujur, sesuai fakta, tidak menebak (tanyakan bila kurang jelas), tidak baper, beri solusi konkret dan efisien. Katakan terus terang hal yang tidak bisa kamu lakukan.';
+  const F = ['Video pendek 7 adegan','Video series/episode 10 adegan','Video panjang 14 adegan','Request produk'];
+  
+  const type = k => /^(AIza|AQ\.)/.test(k) ? 'Gemini' : k.startsWith('gsk_') ? 'Groq' : k.startsWith('sk-or-') ? 'OpenRouter' : '';
+  
+  // Init UI
+  const fmtEl = $('#fmt');
+  if(fmtEl){
+    fmtEl.innerHTML = F.map(x => '<option>'+x+'</option>').join('');
+    fmtEl.onchange = e => { const st = $('#style'); if(st) st.hidden = !e.target.value.startsWith('Video'); };
   }
-  throw err;
-}
+  const nav = $('#nav');
+  if(nav){
+    nav.innerHTML = ['URL','Asset','Peraturan','Request','Chat','Maintenance'].map((n,i) => 
+      `<button data-a="tab" data-i="${i+1}" class="${i?'':'on'}">${i+1}<br>${n}</button>`
+    ).join('');
+  }
 
-const V={},isVid=x=>x.title.startsWith('Video');
-let AC,queue=Promise.resolve();
+  async function ai(msgs, img){
+    if(!S.on) throw Error('Mesin sedang dimatikan');
+    if(!S.keys.length) throw Error('Masukkan API key di menu 3');
+    let err;
+    for(const k of S.keys){
+      const t = type(k);
+      try{
+        let url, head = {'Content-Type':'application/json'}, body;
+        if(t == 'Gemini'){
+          url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+          head['x-goog-api-key'] = k;
+          body = {
+            systemInstruction: {parts:[{text:RULES}]},
+            contents: msgs.map((m,i) => ({
+              role: m.r=='ai' ? 'model' : 'user',
+              parts: [{text:m.t}, ...(img && i==msgs.length-1 ? [{inlineData:img}] : [])]
+            }))
+          };
+        } else {
+          if(img) throw Error('Gambar hanya bisa dibaca Gemini');
+          url = t=='Groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+          head.Authorization = 'Bearer ' + k;
+          body = {
+            model: t=='Groq' ? 'llama-3.3-70b-versatile' : 'openrouter/auto',
+            messages: [{role:'system',content:RULES}, ...msgs.map(m => ({role: m.r=='ai'?'assistant':'user', content:m.t}))]
+          };
+        }
+        const res = await fetch(url, {method:'POST', headers:head, body:JSON.stringify(body)});
+        const j = await res.json();
+        if(!res.ok) throw Error(t + ': ' + (j.error?.message || res.status));
+        const out = t=='Gemini' 
+          ? (j.candidates?.[0]?.content?.parts?.map(p => p.text||'').join('') || '')
+          : (j.choices?.[0]?.message?.content || '');
+        if(!out) throw Error(t + ': jawaban kosong');
+        return out;
+      }catch(e){ err = e; }
+    }
+    throw err;
+  }
 
-const idb=()=>new Promise((ok,no)=>{
-  const r=indexedDB.open('jkm',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore('v');
-  r.onsuccess=()=>ok(r.result);
-  r.onerror=()=>no(r.error);
-});
-const putV=async(id,b)=>{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(b,id);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
-const getV=async id=>{const d=await idb();return new Promise(ok=>{const r=d.transaction('v').objectStore('v').get(id);r.onsuccess=()=>ok(r.result)})};
-const step=(x,n)=>{x.pct=Math.round(n);drawProg()};
+  const V = {};
+  const isVid = x => x.title.startsWith('Video');
+  let AC, queue = Promise.resolve();
 
-async function tts(text){
-  const k=S.keys.find(k=>type(k)=='Gemini');
-  if(!k)return null;
-  for(const [m,v] of [['gemini-3.8-flash-lite-tts',{voice:'Kore'}],['gemini-3.1-flash-tts-preview',{prebuiltVoiceConfig:{voiceName:'Kore'}}]]){
-    try{
-      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','x-goog-api-key':k},
-        body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:v}}})
+  const idb = () => new Promise((ok, no) => {
+    const r = indexedDB.open('jkm', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('v');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+  const putV = async (id, b) => {
+    const d = await idb();
+    await new Promise((ok, no) => {
+      const t = d.transaction('v', 'readwrite');
+      t.objectStore('v').put(b, id);
+      t.oncomplete = ok;
+      t.onerror = () => no(t.error);
+    });
+  };
+  const getV = async id => {
+    const d = await idb();
+    return new Promise(ok => {
+      const r = d.transaction('v').objectStore('v').get(id);
+      r.onsuccess = () => ok(r.result);
+    });
+  };
+  const step = (x, n) => { x.pct = Math.round(n); drawProg(); };
+
+  async function tts(text){
+    const k = S.keys.find(k => type(k)=='Gemini');
+    if(!k || !AC) return null;
+    // Fallback sederhana karena model TTS sering berubah
+    try {
+      // Coba model yang lebih umum
+      const models = [
+        {m: 'gemini-2.0-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
+        {m: 'gemini-1.5-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}}
+      ];
+      for(const {m, v} of models){
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json', 'x-goog-api-key': k},
+            body: JSON.stringify({
+              contents: [{role:'user', parts:[{text}]}],
+              generationConfig: {responseModalities: ['AUDIO'], speechConfig: v}
+            })
+          });
+          const j = await r.json();
+          const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+          if(!d) continue;
+          const u = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
+          if(/wav|mp3|mpeg|ogg/.test(d.mimeType)) return await AC.decodeAudioData(u.buffer);
+          const pcm = new Int16Array(u.buffer, 0, u.length >> 1);
+          const b = AC.createBuffer(1, pcm.length, +(d.mimeType.match(/rate=(\d+)/)?.[1] || 24000));
+          b.getChannelData(0).set(Float32Array.from(pcm, n => n/32768));
+          return b;
+        } catch(e){}
+      }
+    } catch(e){}
+    return null;
+  }
+
+  // Musik pengiring
+  function music(dest){
+    try {
+      if(!AC) return {stop:()=>{}, duck:()=>{}};
+      const master = AC.createGain();
+      master.gain.value = 0.16;
+      master.connect(dest);
+
+      const pad = AC.createGain(); pad.gain.value = 0.4; pad.connect(master);
+      const bass = AC.createGain(); bass.gain.value = 0.48; bass.connect(master);
+      const arp = AC.createGain(); arp.gain.value = 0.22; arp.connect(master);
+
+      const chords = [
+        [261.63, 329.63, 392.00],
+        [220.00, 261.63, 329.63],
+        [174.61, 220.00, 261.63],
+        [196.00, 246.94, 293.66]
+      ];
+      let stepN = 0, currentChord = 0;
+
+      function playNote(freq, duration, volume, type, destNode, attack=0.08){
+        const osc = AC.createOscillator();
+        const g = AC.createGain();
+        const t = AC.currentTime;
+        osc.type = type;
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(volume, t + attack);
+        g.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(g); g.connect(destNode);
+        osc.start(t); osc.stop(t + duration + 0.05);
+      }
+
+      function beat(){
+        const c = chords[currentChord % 4];
+        if(stepN % 8 === 0){
+          c.forEach(f => playNote(f, 3.4, 0.18, 'sine', pad, 0.25));
+          playNote(c[0]/2, 3.6, 0.3, 'triangle', bass, 0.12);
+        }
+        playNote(c[stepN % 3] * 2, 0.35, 0.14, 'triangle', arp, 0.04);
+        if(stepN % 16 === 7) playNote(c[1]*2, 0.48, 0.12, 'sine', arp, 0.05);
+        stepN++;
+        if(stepN % 16 === 0) currentChord++;
+      }
+
+      beat();
+      const iv = setInterval(beat, 400);
+
+      return {
+        stop: () => { clearInterval(iv); try{master.disconnect()}catch(e){} },
+        duck: (amount=0.35, duration=0.5) => {
+          try {
+            const t = AC.currentTime;
+            master.gain.cancelScheduledValues(t);
+            master.gain.setValueAtTime(master.gain.value, t);
+            master.gain.linearRampToValueAtTime(0.16 * amount, t + 0.1);
+            master.gain.linearRampToValueAtTime(0.16, t + duration);
+          } catch(e){}
+        }
+      };
+    } catch(e){
+      return {stop:()=>{}, duck:()=>{}};
+    }
+  }
+
+  function paint(g, sc, i, n, t){
+    const h = (i*47 + 200) % 360;
+    const gr = g.createLinearGradient(0,0,360,640);
+    gr.addColorStop(0, `hsl(${h},70%,42%)`);
+    gr.addColorStop(1, `hsl(${h+50},70%,16%)`);
+    g.fillStyle = gr;
+    g.fillRect(0,0,360,640);
+
+    for(let j=0; j<6; j++){
+      const x = 180 + Math.sin(t*0.5 + j*2)*170;
+      const y = (j*127 + t*28) % 760 - 60;
+      const r = 60 + j*14;
+      const o = g.createRadialGradient(x,y,0,x,y,r);
+      o.addColorStop(0, `hsla(${h+j*35},90%,70%,.45)`);
+      o.addColorStop(1, `hsla(${h+j*35},90%,70%,0)`);
+      g.fillStyle = o;
+      g.fillRect(x-r, y-r, r*2, r*2);
+    }
+
+    const wrap = (str, x, y, size) => {
+      g.font = `bold ${size}px sans-serif`;
+      let l = '';
+      for(const w of String(str).split(/\s+/)){
+        if(g.measureText(l + w).width > 310 && l){ g.fillText(l, x, y); y += size*1.35; l = ''; }
+        l += w + ' ';
+      }
+      g.fillText(l, x, y);
+    };
+
+    const left = Math.pow(1 - Math.min(1, t/0.7), 3);
+    const dir = i % 2 ? -1 : 1;
+    const layer = (dx, alpha) => {
+      g.globalAlpha = alpha;
+      g.textAlign = 'center';
+      g.fillStyle = '#fff';
+      g.shadowColor = 'rgba(0,0,0,.55)';
+      g.shadowBlur = 14;
+      g.shadowOffsetY = 6;
+      wrap(sc.teks, 180+dx, 110, 28);
+      g.font = `${90*(1+Math.min(t,8)*0.025)}px sans-serif`;
+      g.fillText(sc.ikon || '✨', 180-dx, 310 + Math.sin(t*2)*12);
+      g.fillStyle = '#fff';
+      wrap(sc.narasi, 180+dx*0.6, 440, 18);
+    };
+
+    g.fillStyle = 'rgba(0,0,0,.28)';
+    g.fillRect(12,405,336,180);
+    if(left > 0.01) for(let k=5; k>0; k--) layer(dir*(left*360 + k*left*55), 0.12);
+    layer(dir*left*360, 1);
+    g.shadowColor = 'transparent';
+    g.shadowBlur = g.shadowOffsetY = 0;
+    g.font = '14px sans-serif';
+    g.fillText(`${i+1}/${n} · JOY KARYA MANDIRI`, 180, 618);
+  }
+
+  async function makeVideo(x, scenes){
+    if(!window.MediaRecorder) throw Error('Browser ini tidak bisa merekam video');
+    const audio = [];
+    for(let i=0; i<scenes.length; i++){
+      audio.push(await tts(scenes[i].narasi));
+      step(x, 15 + 45*(i+1)/scenes.length);
+    }
+
+    const c = document.createElement('canvas');
+    c.width = 360; c.height = 640;
+    const g = c.getContext('2d');
+    c.style.cssText = 'width:180px;margin:auto;display:block;border-radius:10px';
+    const live = $('#live');
+    if(live) live.replaceChildren(c);
+    paint(g, scenes[0], 0, scenes.length, 0);
+
+    if(AC) await AC.resume();
+    const dest = AC.createMediaStreamDestination();
+    const stream = c.captureStream(24);
+    stream.addTrack(dest.stream.getAudioTracks()[0]);
+
+    const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+    const rec = new MediaRecorder(stream, {videoBitsPerSecond:2500000, ...(mime && {mimeType:mime})});
+    const parts = [];
+    rec.ondataavailable = e => parts.push(e.data);
+    const done = new Promise(ok => rec.onstop = ok);
+
+    let lock;
+    try { lock = await navigator.wakeLock.request('screen'); } catch(e){}
+
+    rec.start(1000);
+    const musicCtrl = music(dest);
+
+    for(let i=0; i<scenes.length; i++){
+      const a = audio[i];
+      const dur = a ? a.duration + 0.5 : Math.max(4, scenes[i].narasi.split(' ').length / 2.3);
+      const t0 = performance.now();
+
+      if(a){
+        const src = AC.createBufferSource();
+        src.buffer = a;
+        src.connect(dest);
+        src.start();
+        musicCtrl.duck(0.32, a.duration + 0.7);
+      }
+
+      await new Promise(ok => {
+        const iv = setInterval(() => {
+          const t = (performance.now() - t0) / 1000;
+          paint(g, scenes[i], i, scenes.length, t);
+          if(t >= dur){ clearInterval(iv); ok(); }
+        }, 42);
       });
-      const d=(await r.json()).candidates[0].content.parts[0].inlineData;
-      const u=Uint8Array.from(atob(d.data),c=>c.charCodeAt(0));
-      if(/wav|mp3|mpeg|ogg/.test(d.mimeType))return await AC.decodeAudioData(u.buffer);
-      const pcm=new Int16Array(u.buffer,0,u.length>>1),b=AC.createBuffer(1,pcm.length,+(d.mimeType.match(/rate=(\d+)/)?.[1]||24000));
-      b.getChannelData(0).set(Float32Array.from(pcm,n=>n/32768));
-      return b;
-    }catch(e){}
+      step(x, 60 + 39*(i+1)/scenes.length);
+    }
+
+    musicCtrl.stop();
+    rec.stop();
+    await done;
+    c.remove();
+    if(lock) try{ lock.release(); }catch(e){}
+
+    const blob = new Blob(parts, {type: rec.mimeType});
+    if(!blob.size) throw Error('Rekaman video kosong');
+    await putV(x.id, blob);
+    V[x.id] = URL.createObjectURL(blob);
+    x.local = true;
+    x.ext = rec.mimeType.includes('mp4') ? 'mp4' : 'webm';
+    x.silent = audio.some(a => !a);
   }
-  return null;
-}
 
-// ========== MUSIK PENGIRING ==========
-function music(dest){
-  try{
-    const master = AC.createGain();
-    master.gain.value = 0.17;
-    master.connect(dest);
-
-    const pad = AC.createGain(); pad.gain.value = 0.42; pad.connect(master);
-    const bass = AC.createGain(); bass.gain.value = 0.5; bass.connect(master);
-    const arp = AC.createGain(); arp.gain.value = 0.25; arp.connect(master);
-
-    const chords = [
-      [261.63, 329.63, 392.00],
-      [220.00, 261.63, 329.63],
-      [174.61, 220.00, 261.63],
-      [196.00, 246.94, 293.66]
-    ];
-
-    let step = 0;
-    let currentChord = 0;
-
-    function playNote(freq, duration, volume, type, destNode, attack = 0.08){
-      const osc = AC.createOscillator();
-      const g = AC.createGain();
-      const t = AC.currentTime;
-      osc.type = type;
-      osc.frequency.value = freq;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(volume, t + attack);
-      g.gain.exponentialRampToValueAtTime(0.001, t + duration);
-      osc.connect(g);
-      g.connect(destNode);
-      osc.start(t);
-      osc.stop(t + duration + 0.05);
-    }
-
-    function beat(){
-      const c = chords[currentChord % 4];
-      if(step % 8 === 0){
-        c.forEach(f => playNote(f, 3.5, 0.2, 'sine', pad, 0.25));
-        playNote(c[0]/2, 3.7, 0.32, 'triangle', bass, 0.12);
-      }
-      playNote(c[step % 3] * 2, 0.36, 0.16, 'triangle', arp, 0.04);
-      if(step % 16 === 7) playNote(c[1]*2, 0.5, 0.13, 'sine', arp, 0.05);
-      step++;
-      if(step % 16 === 0) currentChord++;
-    }
-
-    beat();
-    const iv = setInterval(beat, 390);
-
-    return {
-      stop: () => { clearInterval(iv); try{master.disconnect()}catch(e){} },
-      duck: (amount=0.35, duration=0.5) => {
-        try{
-          const t = AC.currentTime;
-          master.gain.cancelScheduledValues(t);
-          master.gain.setValueAtTime(master.gain.value, t);
-          master.gain.linearRampToValueAtTime(0.17 * amount, t + 0.1);
-          master.gain.linearRampToValueAtTime(0.17, t + duration);
-        }catch(e){}
+  async function work(x, prompt){
+    x.s = 'kerja'; x.pct = 5; log('Dikerjakan: ' + x.title);
+    const run = async () => {
+      try {
+        if(isVid(x)){
+          const n = +(x.title.match(/(\d+) adegan/)?.[1] || 7);
+          const out = await ai([{r:'me', t: prompt + `\n\nBalas HANYA array JSON berisi ${n} adegan: [{"ikon":"satu emoji yang cocok","teks":"judul singkat di layar","narasi":"maksimal 25 kata"}]`}]);
+          const sc = JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']')+1));
+          step(x, 15);
+          x.out = sc.map((a,i) => `Adegan ${i+1}: ${a.teks}\n${a.narasi}`).join('\n\n');
+          await makeVideo(x, sc);
+        } else {
+          x.out = await ai([{r:'me', t: prompt}]);
+        }
+        x.s = 'cek'; x.pct = null;
+        log('Siap dicek (100%): ' + x.title + (x.silent ? ' (ada adegan tanpa suara)' : ''));
+      } catch(e){
+        x.s = 'gagal'; x.err = e.message; x.pct = null;
+        log('Gagal: ' + e.message);
       }
     };
-  }catch(e){
-    return { stop:()=>{}, duck:()=>{} };
-  }
-}
-
-function paint(g,sc,i,n,t){
-  const h=(i*47+200)%360;
-  const gr=g.createLinearGradient(0,0,360,640);
-  gr.addColorStop(0,`hsl(${h},70%,42%)`);
-  gr.addColorStop(1,`hsl(${h+50},70%,16%)`);
-  g.fillStyle=gr;
-  g.fillRect(0,0,360,640);
-
-  for(let j=0;j<6;j++){
-    const x=180+Math.sin(t*.5+j*2)*170;
-    const y=(j*127+t*28)%760-60;
-    const r=60+j*14;
-    const o=g.createRadialGradient(x,y,0,x,y,r);
-    o.addColorStop(0,`hsla(${h+j*35},90%,70%,.45)`);
-    o.addColorStop(1,`hsla(${h+j*35},90%,70%,0)`);
-    g.fillStyle=o;
-    g.fillRect(x-r,y-r,r*2,r*2);
+    return queue = queue.then(run);
   }
 
-  const wrap=(str,x,y,size)=>{
-    g.font=`bold ${size}px sans-serif`;
-    let l='';
-    for(const w of String(str).split(/\s+/)){
-      if(g.measureText(l+w).width>310&&l){g.fillText(l,x,y);y+=size*1.35;l=''}
-      l+=w+' ';
-    }
-    g.fillText(l,x,y);
-  };
+  const P = {gagal:[0,'Gagal'], kerja:[40,'Sedang dikerjakan'], cek:[80,'Menunggu pengecekan'], revisi:[50,'Perlu revisi'], ok:[100,'Disetujui']};
 
-  const left=Math.pow(1-Math.min(1,t/.7),3);
-  const dir=i%2?-1:1;
-  const layer=(dx,alpha)=>{
-    g.globalAlpha=alpha;
-    g.textAlign='center';
-    g.fillStyle='#fff';
-    g.shadowColor='rgba(0,0,0,.55)';
-    g.shadowBlur=14;
-    g.shadowOffsetY=6;
-    wrap(sc.teks,180+dx,110,28);
-    g.font=`${90*(1+Math.min(t,8)*.025)}px sans-serif`;
-    g.fillText(sc.ikon||'✨',180-dx,310+Math.sin(t*2)*12);
-    g.fillStyle='#fff';
-    wrap(sc.narasi,180+dx*.6,440,18);
-  };
-
-  g.fillStyle='rgba(0,0,0,.28)';
-  g.fillRect(12,405,336,180);
-  if(left>.01) for(let k=5;k>0;k--) layer(dir*(left*360+k*left*55),.12);
-  layer(dir*left*360,1);
-  g.shadowColor='transparent';
-  g.shadowBlur=g.shadowOffsetY=0;
-  g.font='14px sans-serif';
-  g.fillText(`\( {i+1}/ \){n} · JOY KARYA MANDIRI`,180,618);
-}
-
-async function makeVideo(x,scenes){
-  if(!window.MediaRecorder) throw Error('Browser ini tidak bisa merekam video');
-  const audio=[];
-  for(let i=0;i<scenes.length;i++){
-    audio.push(await tts(scenes[i].narasi));
-    step(x,15+45*(i+1)/scenes.length);
+  function card(x, btn){
+    return `<div class="item"><b>${esc(x.title)}</b><span class="sub">${esc(x.date)} · ${P[x.s][1]}</span>${x.video||V[x.id] ? `<video controls playsinline preload="metadata" src="${esc(x.video||V[x.id])}"></video>` : ''}<details><summary>Info detail / review</summary><div class="pre">${esc(x.out||x.err||x.req)}</div></details><div class="row">${btn.map(([a,l,c]) => `<button class="${c}" data-a="${a}" data-i="${esc(x.id)}">${l}</button>`).join('')}</div></div>`;
   }
 
-  const c=document.createElement('canvas');
-  c.width=360; c.height=640;
-  const g=c.getContext('2d');
-  c.style.cssText='width:180px;margin:auto;display:block;border-radius:10px';
-  $('#live').replaceChildren(c);
-  paint(g,scenes[0],0,scenes.length,0);
+  const list = (s, b) => S.tasks.filter(x => !x.del && s.includes(x.s)).map(x => card(x, b)).join('') || '<p class="sub">Kosong.</p>';
 
-  await AC.resume();
-  const dest=AC.createMediaStreamDestination();
-  const stream=c.captureStream(24);
-  stream.addTrack(dest.stream.getAudioTracks()[0]);
-
-  const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  const rec=new MediaRecorder(stream,{videoBitsPerSecond:2500000,...(mime&&{mimeType:mime})});
-  const parts=[];
-  rec.ondataavailable=e=>parts.push(e.data);
-  const done=new Promise(ok=>rec.onstop=ok);
-
-  let lock;
-  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
-
-  rec.start(1000);
-  const musicCtrl = music(dest);
-
-  for(let i=0;i<scenes.length;i++){
-    const a = audio[i];
-    const dur = a ? a.duration + 0.5 : Math.max(4, scenes[i].narasi.split(' ').length / 2.3);
-    const t0 = performance.now();
-
-    if(a){
-      const src = AC.createBufferSource();
-      src.buffer = a;
-      src.connect(dest);
-      src.start();
-      musicCtrl.duck(0.33, a.duration + 0.7);
-    }
-
-    await new Promise(ok=>{
-      const iv = setInterval(()=>{
-        const t = (performance.now() - t0) / 1000;
-        paint(g, scenes[i], i, scenes.length, t);
-        if(t >= dur){ clearInterval(iv); ok(); }
-      }, 42);
-    });
-    step(x, 60 + 39 * (i+1) / scenes.length);
+  function drawProg(){
+    const el = $('#prog');
+    if(!el) return;
+    el.innerHTML = S.tasks.filter(x => !x.del && x.s != 'ok').map(x => {
+      const n = x.s=='cek' ? 100 : (x.pct ?? P[x.s][0]);
+      return `<div>${esc(x.title)} — ${n}% (${P[x.s][1]})<progress max="100" value="${n}"></progress></div>`;
+    }).join('') || '<p class="sub">Tidak ada pekerjaan berjalan.</p>';
   }
 
-  musicCtrl.stop();
-  rec.stop();
-  await done;
-  c.remove();
-  lock?.release();
-
-  const blob = new Blob(parts, {type: rec.mimeType});
-  if(!blob.size) throw Error('Rekaman video kosong');
-  await putV(x.id, blob);
-  V[x.id] = URL.createObjectURL(blob);
-  x.local = true;
-  x.ext = rec.mimeType.includes('mp4') ? 'mp4' : 'webm';
-  x.silent = audio.some(a => !a);
-}
-
-async function work(x,prompt){
-  x.s='kerja'; x.pct=5; log('Dikerjakan: '+x.title);
-  const run = async ()=>{
-    try{
-      if(isVid(x)){
-        const n = +(x.title.match(/(\d+) adegan/)?.[1] || 7);
-        const out = await ai([{r:'me', t:prompt + `\n\nBalas HANYA array JSON berisi ${n} adegan: [{"ikon":"satu emoji yang cocok","teks":"judul singkat di layar","narasi":"maksimal 25 kata"}]`}]);
-        const sc = JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']')+1));
-        step(x,15);
-        x.out = sc.map((a,i)=>`Adegan ${i+1}: \( {a.teks}\n \){a.narasi}`).join('\n\n');
-        await makeVideo(x, sc);
-      }else{
-        x.out = await ai([{r:'me', t:prompt}]);
+  function draw(){
+    try {
+      const urls = $('#urls');
+      if(urls) urls.innerHTML = S.urls.map((u,i) => `<div class="item">${i+1}. ${esc(u)}<div class="row"><a class="b g" href="${esc(u)}" target="_blank" rel="noopener">Buka</a><button class="r" data-a="delUrl" data-i="${i}">Hapus</button></div></div>`).join('') || '<p class="sub">Belum ada URL.</p>';
+      
+      const assets = $('#assets');
+      if(assets) assets.innerHTML = list(['ok'], [['dl','Download','g'],['del','Hapus','r']]);
+      
+      const review = $('#review');
+      if(review) review.innerHTML = S.tasks.filter(x => !x.del && ['cek','gagal'].includes(x.s)).map(x => 
+        card(x, x.s=='gagal' || (isVid(x) && !x.video && !x.local) 
+          ? [['redo','Buat video / ulangi','o'],['del','Hapus','r']] 
+          : [['ok','Approve','g'],['rev','Revisi','o'],['del','Hapus','r']])
+      ).join('') || '<p class="sub">Kosong.</p>';
+      
+      const fix = $('#fix');
+      if(fix) fix.innerHTML = list(['revisi'], [['redo','Perbaiki','o'],['del','Hapus','r']]);
+      
+      drawProg();
+      
+      const logEl = $('#log');
+      if(logEl) logEl.innerHTML = S.log.map(esc).join('<br>');
+      
+      const keys = $('#keys');
+      if(keys) keys.innerHTML = S.keys.map((k,i) => `<div class="row item">${type(k)} ••••${esc(k.slice(-4))}<button class="r" data-a="delKey" data-i="${i}">Hapus</button></div>`).join('');
+      
+      const chatBox = $('#chatBox');
+      if(chatBox) chatBox.innerHTML = S.chat.map(m => `<div class="item pre ${m.r}">${esc(m.t)}</div>`).join('');
+      
+      const engine = $('#engine');
+      if(engine){
+        engine.textContent = S.on ? 'Mesin AKTIF — ketuk untuk matikan' : 'Mesin MATI — ketuk untuk aktifkan';
+        engine.className = S.on ? 'g' : 'r';
       }
-      x.s='cek'; x.pct=null;
-      log('Siap dicek (100%): '+x.title+(x.silent?' (ada adegan tanpa suara)':''));
-    }catch(e){
-      x.s='gagal'; x.err=e.message; x.pct=null;
-      log('Gagal: '+e.message);
+    } catch(e){ console.error('draw error', e); }
+  }
+
+  const readFile = (f, asDataURL) => new Promise(ok => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    asDataURL ? r.readAsDataURL(f) : r.readAsText(f);
+  });
+
+  const act = {
+    unlock(){
+      const v = ($('#pin')?.value || '').trim();
+      if(!S.pin){
+        if(v.length < 4) return alert('PIN minimal 4 angka');
+        S.pin = v; save();
+      }
+      if(v !== S.pin) return alert('PIN salah');
+      const lock = $('#lock');
+      if(lock) lock.hidden = true;
+    },
+    forgot(){
+      if(!S.pin) return alert('PIN belum dibuat. Ketik PIN baru lalu ketuk Masuk.');
+      if(!confirm('Reset PIN? API key ikut dihapus demi keamanan. Data pekerjaan tetap ada.')) return;
+      S.pin = ''; S.keys = [];
+      const pin = $('#pin'); if(pin) pin.value = '';
+      const lockT = $('#lockT'); if(lockT) lockT.textContent = 'Buat PIN baru';
+      log('PIN direset');
+    },
+    addUrl(){
+      let u = ($('#url')?.value || '').trim();
+      if(!u) return;
+      if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      S.urls.push(u);
+      const url = $('#url'); if(url) url.value = '';
+      log('URL ditambahkan');
+    },
+    delUrl(i){ if(confirm('Hapus URL ini?')){ S.urls.splice(i,1); log('URL dihapus'); } },
+    tab(i){
+      document.querySelectorAll('[data-p]').forEach(e => e.hidden = e.dataset.p != i);
+      document.querySelectorAll('#nav button').forEach(e => e.classList.toggle('on', e.dataset.i == i));
+    },
+    engine(){ S.on = !S.on; log(S.on ? 'Mesin diaktifkan' : 'Mesin dimatikan'); },
+    pin(){
+      const v = ($('#newPin')?.value || '').trim();
+      if(v.length < 4) return alert('PIN minimal 4 angka');
+      S.pin = v;
+      const np = $('#newPin'); if(np) np.value = '';
+      log('PIN diganti');
+    },
+    addKey(){
+      const k = ($('#key')?.value || '').trim();
+      if(!type(k)) return alert('Jenis key tidak dikenali');
+      S.keys.push(k);
+      const key = $('#key'); if(key) key.value = '';
+      log('API key ' + type(k) + ' disimpan');
+    },
+    delKey(i){ S.keys.splice(i,1); log('API key dihapus'); },
+    qr(){
+      const qr = $('#qr'); if(!qr) return;
+      qr.innerHTML = '';
+      if(window.QRCode) new QRCode(qr, location.href);
+      else alert('Barcode gagal dimuat');
+    },
+    reset(){ if(confirm('Hapus semua data di HP ini?')){ localStorage.removeItem(K); location.reload(); } },
+    async send(){
+      const q = ($('#req')?.value || '').trim();
+      if(!q) return;
+      const f = $('#fmt')?.value || 'Video pendek 7 adegan';
+      const x = {id: 't'+Date.now(), title: f + ': ' + q.slice(0,40), req: q, date: new Date().toLocaleString('id-ID'), s: 'kerja'};
+      S.tasks.unshift(x);
+      const req = $('#req'); if(req) req.value = '';
+      const style = $('#style')?.value || 'Animasi';
+      await work(x, `Format: ${f}\n${f.startsWith('Video') ? 'Gaya: '+style+'. Tulis tiap adegan: visual, narasi, durasi.\n' : ''}Permintaan: ${q}`);
+    },
+    async chat(){
+      const f = $('#file')?.files?.[0];
+      let t = ($('#msg')?.value || '').trim(), img;
+      if(!t && !f) return;
+      if(f){
+        if(f.size > 4e6) return alert('File maksimal 4 MB');
+        if(f.type.startsWith('image/')) img = {mimeType: f.type, data: (await readFile(f, true)).split(',')[1]};
+        else t += '\n\nIsi file ' + f.name + ':\n' + (await readFile(f)).slice(0,20000);
+      }
+      S.chat.push({r:'me', t: t || 'Periksa gambar ini'});
+      const msg = $('#msg'); if(msg) msg.value = '';
+      const file = $('#file'); if(file) file.value = '';
+      save(); draw();
+      try {
+        const a = await ai(S.chat.slice(-20), img);
+        S.chat.push({r:'ai', t: a});
+      } catch(e){ log('Chat gagal: ' + e.message); alert(e.message); return; }
+      S.chat = S.chat.slice(-40); log('Chat dijawab');
+    },
+    mic(){
+      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!R) return alert('Browser ini tidak mendukung suara');
+      const r = new R(); r.lang = 'id-ID';
+      r.onresult = e => { const msg = $('#msg'); if(msg) msg.value += e.results[0][0].transcript; };
+      r.start();
+    },
+    speak(){
+      const m = [...S.chat].reverse().find(m => m.r=='ai');
+      if(!m) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(m.t); u.lang = 'id-ID'; speechSynthesis.speak(u);
+    },
+    clearChat(){ if(confirm('Hapus chat?')){ S.chat = []; log('Chat dihapus'); } },
+    clearLog(){ S.log = []; save(); draw(); },
+    ok(i, x){ if(x){ x.s = 'ok'; log('Disetujui: ' + x.title); } },
+    rev(i, x){
+      if(!x) return;
+      const n = prompt('Apa yang perlu direvisi?');
+      if(n){ x.note = n; x.s = 'revisi'; log('Masuk maintenance: ' + x.title); return act.redo(i, x); }
+    },
+    async redo(i, x){
+      if(!x) return;
+      await work(x, `Perbaiki hasil berikut.\nPermintaan awal: ${x.req}\nCatatan revisi: ${x.note||'-'}\nHasil lama:\n${x.out||'-'}`);
+    },
+    del(i, x){ if(x && confirm('Hapus?')){ x.del = true; log('Dihapus: ' + x.title); } },
+    dl(i, x){
+      if(!x) return;
+      const a = document.createElement('a');
+      a.href = x.video || V[x.id] || URL.createObjectURL(new Blob([x.out || '']));
+      a.download = x.video ? x.video.split('/').pop() : 'asset-' + x.id + '.' + (V[x.id] ? x.ext : 'txt');
+      a.click();
     }
   };
-  return queue = queue.then(run);
-}
 
-const P = {gagal:[0,'Gagal'],kerja:[40,'Sedang dikerjakan'],cek:[80,'Menunggu pengecekan'],revisi:[50,'Perlu revisi'],ok:[100,'Disetujui']};
+  // Event listener utama
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if(!b || b.disabled) return;
+    
+    try {
+      if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+      if(AC.state === 'suspended') AC.resume();
+    } catch(err){}
 
-function card(x,btn){
-  return `<div class="item"><b>\( {esc(x.title)}</b><span class="sub"> \){esc(x.date)} · \( {P[x.s][1]}</span> \){x.video||V[x.id]?`<video controls playsinline preload="metadata" src="${esc(x.video||V[x.id])}"></video>`:''}**Summary:**
-Info detail / review<div class="pre">\( {esc(x.out||x.err||x.req)}</div><div class="row"> \){btn.map(([a,l,c])=>`<button class="\( {c}" data-a=" \){a}" data-i="\( {esc(x.id)}"> \){l}</button>`).join('')}</div></div>`;
-}
-
-const list = (s,b) => S.tasks.filter(x=>!x.del && s.includes(x.s)).map(x=>card(x,b)).join('') || '<p class="sub">Kosong.</p>';
-
-function drawProg(){
-  $('#prog').innerHTML = S.tasks.filter(x=>!x.del && x.s!='ok').map(x=>{
-    const n = x.s=='cek' ? 100 : (x.pct ?? P[x.s][0]);
-    return `<div>${esc(x.title)} — \( {n}% ( \){P[x.s][1]})<progress max="100" value="${n}"></progress></div>`;
-  }).join('') || '<p class="sub">Tidak ada pekerjaan berjalan.</p>';
-}
-
-function draw(){
-  \( ('#urls').innerHTML = S.urls.map((u,i)=>`<div class="item"> \){i+1}. \( {esc(u)}<div class="row"><a class="b g" href=" \){esc(u)}" target="_blank" rel="noopener">Buka</a><button class="r" data-a="delUrl" data-i="${i}">Hapus</button></div></div>`).join('') || '<p class="sub">Belum ada URL.</p>';
-  $('#assets').innerHTML = list(['ok'],[['dl','Download','g'],['del','Hapus','r']]);
-  $('#review').innerHTML = S.tasks.filter(x=>!x.del && ['cek','gagal'].includes(x.s)).map(x=>card(x, x.s=='gagal' || (isVid(x)&&!x.video&&!x.local) ? [['redo','Buat video / ulangi','o'],['del','Hapus','r']] : [['ok','Approve','g'],['rev','Revisi','o'],['del','Hapus','r']])).join('') || '<p class="sub">Kosong.</p>';
-  $('#fix').innerHTML = list(['revisi'],[['redo','Perbaiki','o'],['del','Hapus','r']]);
-  drawProg();
-  $('#log').innerHTML = S.log.map(esc).join('<br>');
-  \( ('#keys').innerHTML = S.keys.map((k,i)=>`<div class="row item"> \){type(k)} ••••\( {esc(k.slice(-4))}<button class="r" data-a="delKey" data-i=" \){i}">Hapus</button></div>`).join('');
-  $('#chatBox').innerHTML = S.chat.map(m=>`<div class="item pre \( {m.r}"> \){esc(m.t)}</div>`).join('');
-  $('#engine').textContent = S.on ? 'Mesin AKTIF — ketuk untuk matikan' : 'Mesin MATI — ketuk untuk aktifkan';
-  $('#engine').className = S.on ? 'g' : 'r';
-}
-
-const readFile = (f,url) => new Promise(ok=>{
-  const r = new FileReader();
-  r.onload = () => ok(r.result);
-  url ? r.readAsDataURL(f) : r.readAsText(f);
-});
-
-const act = {
-  unlock(){
-    const v = $('#pin').value;
-    if(!S.pin){
-      if(v.length < 4) return alert('PIN minimal 4 angka');
-      S.pin = v; save();
+    const action = b.dataset.a;
+    const i = b.dataset.i;
+    const x = i ? S.tasks.find(t => t.id == i) : null;
+    
+    try {
+      const p = act[action] ? act[action](i, x) : null;
+      if(p && typeof p.then === 'function'){
+        b.disabled = true;
+        p.finally(() => { b.disabled = false; draw(); });
+      } else {
+        draw();
+      }
+    } catch(err){
+      console.error('Action error:', action, err);
+      alert('Error: ' + err.message);
     }
-    if(v != S.pin) return alert('PIN salah');
-    $('#lock').hidden = true;
-  },
-  forgot(){
-    if(!S.pin) return alert('PIN belum dibuat. Ketik PIN baru lalu ketuk Masuk.');
-    if(!confirm('Reset PIN? API key ikut dihapus demi keamanan. Data pekerjaan tetap ada.')) return;
-    S.pin = ''; S.keys = []; $('#pin').value = ''; $('#lockT').textContent = 'Buat PIN baru'; log('PIN direset');
-  },
-  addUrl(){
-    let u = $('#url').value.trim();
-    if(!u) return;
-    if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
-    S.urls.push(u); $('#url').value = ''; log('URL ditambahkan');
-  },
-  delUrl(i){ if(confirm('Hapus URL ini?')){ S.urls.splice(i,1); log('URL dihapus'); } },
-  tab(i){
-    document.querySelectorAll('[data-p]').forEach(e => e.hidden = e.dataset.p != i);
-    document.querySelectorAll('#nav button').forEach(e => e.classList.toggle('on', e.dataset.i == i));
-  },
-  engine(){ S.on = !S.on; log(S.on ? 'Mesin diaktifkan' : 'Mesin dimatikan'); },
-  pin(){
-    const v = $('#newPin').value;
-    if(v.length < 4) return alert('PIN minimal 4 angka');
-    S.pin = v; $('#newPin').value = ''; log('PIN diganti');
-  },
-  addKey(){
-    const k = $('#key').value.trim();
-    if(!type(k)) return alert('Jenis key tidak dikenali');
-    S.keys.push(k); $('#key').value = ''; log('API key ' + type(k) + ' disimpan');
-  },
-  delKey(i){ S.keys.splice(i,1); log('API key dihapus'); },
-  qr(){ \( ('#qr').innerHTML = ''; window.QRCode ? new QRCode( \)('#qr'), location.href) : alert('Barcode gagal dimuat'); },
-  reset(){ if(confirm('Hapus semua data di HP ini?')){ localStorage.removeItem(K); location.reload(); } },
-  async send(){
-    const q = $('#req').value.trim();
-    if(!q) return;
-    const f = $('#fmt').value;
-    const x = {id:'t'+Date.now(), title:f+': '+q.slice(0,40), req:q, date:new Date().toLocaleString('id-ID'), s:'kerja'};
-    S.tasks.unshift(x); $('#req').value = '';
-    await work(x, `Format: \( {f}\n \){f.startsWith('Video')?'Gaya: '+$('#style').value+'. Tulis tiap adegan: visual, narasi, durasi.\n':''}Permintaan: ${q}`);
-  },
-  async chat(){
-    const f = $('#file').files[0];
-    let t = $('#msg').value.trim(), img;
-    if(!t && !f) return;
-    if(f){
-      if(f.size > 4e6) return alert('File maksimal 4 MB');
-      if(f.type.startsWith('image/')) img = {mimeType:f.type, data:(await readFile(f,1)).split(',')[1]};
-      else t += '\n\nIsi file '+f.name+':\n'+(await readFile(f)).slice(0,20000);
-    }
-    S.chat.push({r:'me', t: t || 'Periksa gambar ini'});
-    $('#msg').value = $('#file').value = '';
-    save(); draw();
-    try{
-      const a = await ai(S.chat.slice(-20), img);
-      S.chat.push({r:'ai', t:a});
-    }catch(e){ log('Chat gagal: '+e.message); alert(e.message); return; }
-    S.chat = S.chat.slice(-40); log('Chat dijawab');
-  },
-  mic(){
-    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if(!R) return alert('Browser ini tidak mendukung suara');
-    const r = new R; r.lang = 'id-ID'; r.onresult = e => $('#msg').value += e.results[0][0].transcript; r.start();
-  },
-  speak(){
-    const m = [...S.chat].reverse().find(m => m.r=='ai');
-    if(!m) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(m.t); u.lang = 'id-ID'; speechSynthesis.speak(u);
-  },
-  clearChat(){ if(confirm('Hapus chat?')){ S.chat = []; log('Chat dihapus'); } },
-  clearLog(){ S.log = []; save(); draw(); },
-  ok(i,x){ x.s = 'ok'; log('Disetujui: '+x.title); },
-  rev(i,x){
-    const n = prompt('Apa yang perlu direvisi?');
-    if(n){ x.note = n; x.s = 'revisi'; log('Masuk maintenance: '+x.title); return act.redo(i,x); }
-  },
-  async redo(i,x){ await work(x, `Perbaiki hasil berikut.\nPermintaan awal: ${x.req}\nCatatan revisi: \( {x.note||'-'}\nHasil lama:\n \){x.out||'-'}`); },
-  del(i,x){ if(confirm('Hapus?')){ x.del = true; log('Dihapus: '+x.title); } },
-  dl(i,x){
-    const a = document.createElement('a');
-    a.href = x.video || V[x.id] || URL.createObjectURL(new Blob([x.out]));
-    a.download = x.video ? x.video.split('/').pop() : 'asset-'+x.id+'.'+(V[x.id]?x.ext:'txt');
-    a.click();
-  }
-};
+  });
 
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]');
-  if(!b || b.disabled) return;
-  try{
-    AC = AC || new AudioContext();
-    AC.resume();
-  }catch(err){}
-  const i = b.dataset.i;
-  const x = S.tasks.find(t => t.id == i);
-  const p = act[b.dataset.a](i, x);
-  if(p && p.finally){
-    b.disabled = true;
-    p.finally(() => b.disabled = false);
+  // Clock
+  setInterval(() => {
+    const clock = $('#clock');
+    if(clock) clock.textContent = new Date().toLocaleString('id-ID', {timeZone:'Asia/Jakarta', dateStyle:'full', timeStyle:'medium'});
+  }, 1000);
+
+  // Init
+  S.tasks.forEach(x => { if(x.s == 'kerja'){ x.s = 'gagal'; x.err = 'Terhenti karena halaman ditutup'; } });
+  if(!S.pin){
+    const lockT = $('#lockT');
+    if(lockT) lockT.textContent = 'Buat PIN baru';
   }
   draw();
-});
 
-setInterval(() => {
-  $('#clock').textContent = new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'full',timeStyle:'medium'});
-}, 1000);
-
-S.tasks.forEach(x => { if(x.s=='kerja'){ x.s='gagal'; x.err='Terhenti karena halaman ditutup'; } });
-if(!S.pin) $('#lockT').textContent = 'Buat PIN baru';
-draw();
-
-S.tasks.filter(x => x.local).forEach(x => {
-  getV(x.id).then(b => {
-    if(b) V[x.id] = URL.createObjectURL(b);
-    else x.local = false;
-    draw();
+  // Restore videos
+  S.tasks.filter(x => x.local).forEach(x => {
+    getV(x.id).then(b => {
+      if(b) V[x.id] = URL.createObjectURL(b);
+      else x.local = false;
+      draw();
+    }).catch(()=>{});
   });
-});
 
-fetch('history.json?t='+Date.now()).then(r => r.json()).then(h => {
-  (h.runs||[]).forEach(r => (r.videos||[]).forEach(v => {
-    const id = v.fingerprint || v.file;
-    if(S.tasks.some(t => t.id == id)) return;
-    S.tasks.push({id, title:v.title||v.file, req:v.description||'', out:v.description||'', date:r.date||'', video:v.video_url||'asset/'+v.file, s:'cek'});
-  }));
-  save(); draw();
-}).catch(()=>{});
+  // History
+  fetch('history.json?t=' + Date.now()).then(r => r.json()).then(h => {
+    (h.runs || []).forEach(r => (r.videos || []).forEach(v => {
+      const id = v.fingerprint || v.file;
+      if(S.tasks.some(t => t.id == id)) return;
+      S.tasks.push({
+        id, title: v.title || v.file, req: v.description || '', out: v.description || '',
+        date: r.date || '', video: v.video_url || 'asset/' + v.file, s: 'cek'
+      });
+    }));
+    save(); draw();
+  }).catch(()=>{});
+
+} catch(e){
+  console.error('Init error:', e);
+  document.body.insertAdjacentHTML('afterbegin', 
+    '<div style="background:#fee;color:#900;padding:12px;margin:12px;border-radius:8px;font-size:14px">Error init: ' + e.message + '</div>'
+  );
+}
+})();
 </script>
 </body>
 </html>
