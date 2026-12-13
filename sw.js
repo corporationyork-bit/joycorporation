@@ -1,5 +1,5 @@
-const CACHE_NAME = "joy-12-video-v1";
-const STATIC_ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "joy-12-video-v5"; // Versi dinaikkan agar cache lama terhapus
+const STATIC_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -19,13 +19,24 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+
+  // Jangan cache API Gemini, Groq, atau HuggingFace
+  if (url.origin.includes('googleapis.com') || url.origin.includes('huggingface.co') || url.origin.includes('groq.com')) {
+    return; 
+  }
+
+  // Network First untuk history.json (agar data dari robot Python selalu update)
   if (url.pathname.endsWith("/history.json")) {
     event.respondWith(
       fetch(event.request).catch(() => caches.match(event.request))
     );
     return;
   }
+
+  // Cache First untuk file statis
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).catch(() => cached);
+    })
   );
 });
