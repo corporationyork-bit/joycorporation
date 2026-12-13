@@ -6,35 +6,38 @@
 <title>JOY KARYA MANDIRI</title>
 <link rel="manifest" href="manifest.json">
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root {--bg: #060b14;--card: rgba(15, 23, 42, 0.85);--text: #f8fafc;--primary: #3b82f6;--success: #10b981;--danger: #ef4444;--border: rgba(255, 255, 255, 0.1);}
 *{box-sizing:border-box;margin:0;font-family:'Plus Jakarta Sans',sans-serif;}
-body{background:var(--bg);color:var(--text);padding:16px;max-width:640px;margin:auto;background-image:radial-gradient(circle at top right, rgba(59,130,246,0.15), transparent 40%);background-attachment:fixed;}
+body{background:var(--bg);color:var(--text);padding:16px;max-width:640px;margin:auto;background-image:radial-gradient(circle at top right, rgba(59,130,246,0.15), transparent 40%);background-attachment:fixed;line-height:1.5;}
 [hidden]{display:none!important}
 h1{font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
-h2{font-size:1.1rem;margin-bottom:8px;}
+h2{font-size:1.1rem;margin-bottom:8px;color:#fff;}
 .sub{color:#94a3b8;font-size:.85rem;}
-.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px;display:grid;gap:12px;}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px;display:grid;gap:12px;animation:fadeIn 0.3s ease-out;}
+@keyframes fadeIn {from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-.grid button{min-height:70px;background:#111c2e;color:#fff;border:1px solid var(--border);border-radius:12px;font-weight:600;}
-.grid .on{background:var(--primary);border-color:var(--primary);}
+.grid button{min-height:70px;background:#111c2e;color:#fff;border:1px solid var(--border);border-radius:12px;font-weight:600;transition:0.2s;}
+.grid button:active{transform:scale(0.95);}
+.grid .on{background:var(--primary);border-color:var(--primary);box-shadow:0 0 15px rgba(59,130,246,0.4);}
 button,a.b,input,select,textarea{font:inherit;min-height:46px;border-radius:10px;padding:10px;outline:none;}
-button,a.b{border:0;background:var(--primary);color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;}
+button,a.b{border:0;background:var(--primary);color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;display:flex;justify-content:center;align-items:center;}
 button:disabled{opacity:0.6;cursor:not-allowed;}
 .g{background:var(--success);}.o{background:#f59e0b;color:#000;}.r{background:var(--danger);}
-input,select,textarea{border:1px solid var(--border);background:#0b1324;color:#fff;width:100%;}
+input,select,textarea{border:1px solid var(--border);background:#0b1324;color:#fff;width:100%;font-size:16px;}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);}
 .row{display:flex;gap:8px;flex-wrap:wrap;}.row>*{flex:1;}
 .item{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;gap:8px;overflow-wrap:anywhere;}
-.pre{white-space:pre-wrap;max-height:200px;overflow:auto;font-size:.85rem;background:#000;padding:10px;border-radius:8px;}
-progress{width:100%;height:10px;}video{width:100%;border-radius:10px;}
+.pre{white-space:pre-wrap;max-height:200px;overflow:auto;font-size:.85rem;background:#000;padding:10px;border-radius:8px;font-family:monospace;color:#a7f3d0;}
+progress{width:100%;height:10px;border-radius:5px;appearance:none;border:none;background:#111c2e;}
+progress::-webkit-progress-value{background:var(--primary);border-radius:5px;}
+video{width:100%;border-radius:10px;border:1px solid var(--border);}
 #log{font:.75rem monospace;height:6em;overflow:auto;background:#000;padding:10px;border-radius:10px;color:#34d399;}
-#chatBox{max-height:50vh;overflow:auto;display:grid;gap:8px;}.item.pre.me{background:rgba(59,130,246,0.2);}
-#lock{position:fixed;inset:0;background:rgba(6,11,20,0.95);backdrop-filter:blur(5px);z-index:9;padding:20vh 20px;}
+#chatBox{max-height:50vh;overflow:auto;display:grid;gap:8px;}.item.pre.me{background:rgba(59,130,246,0.2);color:#fff;border-color:rgba(59,130,246,0.3);}
+#lock{position:fixed;inset:0;background:rgba(6,11,20,0.95);backdrop-filter:blur(5px);z-index:9;padding:20vh 20px;display:flex;justify-content:center;align-items:flex-start;}
 #toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;width:90%;max-width:400px;pointer-events:none;display:flex;flex-direction:column;gap:10px;}
 .toast{background:var(--card);border:1px solid var(--border);color:#fff;padding:12px;border-radius:10px;text-align:center;font-weight:600;animation:slideDown 0.3s;}
 @keyframes slideDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
@@ -42,7 +45,7 @@ progress{width:100%;height:10px;}video{width:100%;border-radius:10px;}
 </head>
 <body>
 <div id="toast-container"></div>
-<div id="lock"><div class="card"><h2 id="lockT" style="text-align:center">🔐 PIN</h2><input id="pin" type="password" inputmode="numeric" style="text-align:center;font-size:20px;"><button data-a="unlock">Masuk</button><button class="o" data-a="forgot">Lupa PIN</button></div></div>
+<div id="lock"><div class="card"><h2 id="lockT" style="text-align:center">🔐 PIN</h2><input id="pin" type="password" inputmode="numeric" style="text-align:center;font-size:20px;letter-spacing:5px;"><button data-a="unlock">Masuk</button><button class="o" data-a="forgot">Lupa PIN</button></div></div>
 
 <div class="card"><h1>JOY KARYA MANDIRI</h1><p class="sub">Turn money into assets.</p><b class="sub" id="clock" style="color:var(--primary)"></b></div>
 <nav class="grid" id="nav"></nav>
@@ -50,7 +53,7 @@ progress{width:100%;height:10px;}video{width:100%;border-radius:10px;}
 <section class="card" data-p="1"><h2>🔗 URL</h2><div id="urls"></div><input id="url" type="url" placeholder="https://..."><button data-a="addUrl">+ Tambah URL</button></section>
 <section class="card" data-p="2" hidden><h2>📦 Asset</h2><div id="assets"></div></section>
 <section class="card" data-p="3" hidden><h2>⚙️ Setelan</h2><button id="engine" data-a="engine"></button><div class="row"><input id="newPin" type="password" placeholder="PIN baru"><button data-a="pin">Ganti</button></div><div class="row"><input id="key" type="password" placeholder="API Key"><button data-a="addKey">Simpan</button></div><div id="keys" style="display:grid;gap:8px;"></div><button class="r" data-a="reset" style="margin-top:10px;">Reset Data</button></section>
-<section class="card" data-p="4" hidden><h2>🚀 Request</h2><select id="fmt" onchange="updatePlaceholder()"></select><textarea id="req" rows="3" placeholder="Jelaskan permintaan..."></textarea><label style="color:#94a3b8;font-size:0.85rem;">Foto Wajib untuk video<input type="file" id="photos" accept="image/*" multiple style="margin-top:8px;background:#0b1324;border:1px dashed var(--border);padding:10px;"></label><button data-a="send" id="btnSend">Kerjakan</button></section>
+<section class="card" data-p="4" hidden><h2>🚀 Request</h2><select id="fmt" onchange="updatePlaceholder()"></select><textarea id="req" rows="3" placeholder="Jelaskan permintaan..."></textarea><label style="color:#94a3b8;font-size:0.85rem;font-weight:600;">Foto Wajib untuk video<input type="file" id="photos" accept="image/*" multiple style="margin-top:8px;background:#0b1324;border:1px dashed var(--border);padding:10px;cursor:pointer;"></label><button data-a="send" id="btnSend">Kerjakan</button></section>
 <section class="card" data-p="5" hidden><h2>💬 Chat</h2><div id="chatBox"></div><textarea id="msg" rows="2" placeholder="Tulis pesan..."></textarea><input type="file" id="file" accept="image/*,.txt"><div class="row"><button data-a="chat">Kirim</button><button class="g" data-a="mic">🎤</button><button class="o" data-a="speak">🔊</button><button class="r" data-a="clearChat">🗑️</button></div></section>
 <section class="card" data-p="6" hidden><h2>🛠️ Fix</h2><div id="fix"></div></section>
 <section class="card"><h2>📊 Progres</h2><div id="live" style="display:flex;justify-content:center;"></div><div id="prog"></div></section>
@@ -59,8 +62,8 @@ progress{width:100%;height:10px;}video{width:100%;border-radius:10px;}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),K='jkm_v1_premium_v2';
-let S={pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:[]};
+const $=s=>document.querySelector(s),K='jkm_v1_final';
+let S={pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:['https://joy-karya-mandiri.vercel.app/']};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -134,9 +137,9 @@ async function hfLipSync(imageBlob, audioBlob) {
   throw Error('Gagal ambil URL HF');
 }
 
-// FUNGSI PAINT: HANYA MENGGAMBAR FOTO (TIDAK ADA EMOJI)
+// FUNGSI RENDER: MURNI FOTO (TANPA EMOJI SAMA SEKALI)
 function paint(g, img, textTitle, textNarrative, index, total, time) {
-  g.fillStyle = '#000'; g.fillRect(0, 0, 360, 640); // Latar hitam pekat
+  g.fillStyle = '#000'; g.fillRect(0, 0, 360, 640); 
   if(img) {
     const p = Math.min(1, time / 10), z = Math.max(360 / img.width, 640 / img.height) * (1.1 + 0.15 * p);
     const w = img.width * z, H = img.height * z;
@@ -154,7 +157,7 @@ async function makeVideo(x, scenes) {
   const pics = [...$('#photos').files];
   if (pics.length === 0) throw Error('FOTO WAJIB DIISI! Silakan pilih foto terlebih dahulu.');
 
-  // 1. Coba Lip-Sync
+  // 1. Coba Lip-Sync (Jika ada API HF)
   if (S.keys.some(k => type(k) === 'HuggingFace') && scenes.length > 0) {
     try {
       log('Proses Lip-Sync...');
@@ -163,10 +166,10 @@ async function makeVideo(x, scenes) {
         const videoUrl = await hfLipSync(pics[0], bufferToWav(audioBuffer));
         x.video = videoUrl; x.s = 'cek'; x.pct = null; log('Lip-Sync Berhasil!'); return;
       }
-    } catch(e) { log('HF Gagal: ' + e.message); }
+    } catch(e) { log('HF Gagal: ' + e.message + '. Lanjut ke mode foto.'); }
   }
 
-  // 2. Canvas (Foto Bergerak, Tanpa Emoji)
+  // 2. Canvas (FOTO BERGERAK, TANPA EMOJI)
   log('Membuat video dari foto (sinematik)...');
   const audio = [];
   for(let i=0; i<scenes.length; i++) audio.push(await tts(scenes[i].narasi));
@@ -219,10 +222,10 @@ async function work(x, prompt) {
 }
 
 const P={gagal:[0,'Gagal'],kerja:[40,'Proses'],cek:[80,'Cek'],revisi:[50,'Revisi'],ok:[100,'OK']};
-function card(x,btn){return `<div class="item"><b>${esc(x.title)}</b><span class="sub">${P[x.s][1]}</span>${x.video||V[x.id]?`<video controls playsinline src="${esc(x.video||V[x.id])}"></video>`:''}<details><summary style="color:var(--primary)">Detail</summary><div class="pre">${esc(x.out||x.err||x.req)}</div></details><div class="row">${btn.map(([a,l,c])=>`<button class="${c}" data-a="${a}" data-i="${esc(x.id)}">${l}</button>`).join('')}</div></div>`}
+function card(x,btn){return `<div class="item"><b>${esc(x.title)}</b><span class="sub">${P[x.s][1]}</span>${x.video||V[x.id]?`<video controls playsinline src="${esc(x.video||V[x.id])}"></video>`:''}<details><summary style="color:var(--primary);cursor:pointer;font-weight:600;">Detail</summary><div class="pre">${esc(x.out||x.err||x.req)}</div></details><div class="row">${btn.map(([a,l,c])=>`<button class="${c}" data-a="${a}" data-i="${esc(x.id)}">${l}</button>`).join('')}</div></div>`}
 const list=(s,b)=>S.tasks.filter(x=>!x.del&&s.includes(x.s)).map(x=>card(x,b)).join('')||'<p class="sub">Kosong.</p>';
 
-function drawProg(){$('#prog').innerHTML=S.tasks.filter(x=>!x.del&&x.s!='ok').map(x=>{const n=x.s=='cek'?100:x.pct??P[x.s][0];return `<div>${esc(x.title)} (${n}%)<progress max="100" value="${n}"></progress></div>`}).join('')||'<p class="sub">Kosong.</p>'}
+function drawProg(){$('#prog').innerHTML=S.tasks.filter(x=>!x.del&&x.s!='ok').map(x=>{const n=x.s=='cek'?100:x.pct??P[x.s][0];return `<div style="margin-bottom:10px;">${esc(x.title)} (${n}%)<progress max="100" value="${n}"></progress></div>`}).join('')||'<p class="sub">Kosong.</p>'}
 
 function draw(){
  $('#urls').innerHTML=S.urls.map((u,i)=>`<div class="item">${esc(u)}<div class="row"><a class="b g" href="${esc(u)}" target="_blank">Buka</a><button class="r" data-a="delUrl" data-i="${i}">Hapus</button></div></div>`).join('')||'<p class="sub">Kosong.</p>';
