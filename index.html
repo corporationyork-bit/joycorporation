@@ -169,15 +169,28 @@ try {
       try{
         let url, head = {'Content-Type':'application/json'}, body;
         if(t == 'Gemini'){
-          url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
           head['x-goog-api-key'] = k;
-          body = {
-            systemInstruction: {parts:[{text:RULES}]},
-            contents: msgs.map((m,i) => ({
-              role: m.r=='ai' ? 'model' : 'user',
-              parts: [{text:m.t}, ...(img && i==msgs.length-1 ? [{inlineData:img}] : [])]
-            }))
-          };
+          const geminiModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+          let lastErr;
+          for(const model of geminiModels){
+            try {
+              url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+              body = {
+                systemInstruction: {parts:[{text:RULES}]},
+                contents: msgs.map((m,i) => ({
+                  role: m.r=='ai' ? 'model' : 'user',
+                  parts: [{text:m.t}, ...(img && i==msgs.length-1 ? [{inlineData:img}] : [])]
+                }))
+              };
+              const res = await fetch(url, {method:'POST', headers:head, body:JSON.stringify(body)});
+              const j = await res.json();
+              if(!res.ok) throw Error(t + ': ' + (j.error?.message || res.status));
+              const out = j.candidates?.[0]?.content?.parts?.map(p => p.text||'').join('') || '';
+              if(!out) throw Error(t + ': jawaban kosong');
+              return out;
+            } catch(e){ lastErr = e; }
+          }
+          throw lastErr;
         } else {
           if(img) throw Error('Gambar hanya bisa dibaca Gemini');
           url = t=='Groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
@@ -186,15 +199,13 @@ try {
             model: t=='Groq' ? 'openai/gpt-oss-120b' : 'openrouter/auto',
             messages: [{role:'system',content:RULES}, ...msgs.map(m => ({role: m.r=='ai'?'assistant':'user', content:m.t}))]
           };
+          const res = await fetch(url, {method:'POST', headers:head, body:JSON.stringify(body)});
+          const j = await res.json();
+          if(!res.ok) throw Error(t + ': ' + (j.error?.message || res.status));
+          const out = j.choices?.[0]?.message?.content || '';
+          if(!out) throw Error(t + ': jawaban kosong');
+          return out;
         }
-        const res = await fetch(url, {method:'POST', headers:head, body:JSON.stringify(body)});
-        const j = await res.json();
-        if(!res.ok) throw Error(t + ': ' + (j.error?.message || res.status));
-        const out = t=='Gemini' 
-          ? (j.candidates?.[0]?.content?.parts?.map(p => p.text||'').join('') || '')
-          : (j.choices?.[0]?.message?.content || '');
-        if(!out) throw Error(t + ': jawaban kosong');
-        return out;
       }catch(e){ err = e; }
     }
     throw err;
@@ -234,9 +245,9 @@ try {
     // Coba beberapa model TTS yang mungkin tersedia di akun Gemini 3.5
     const models = [
       {m: 'gemini-3.5-flash-lite', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
+      {m: 'gemini-3.8-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
       {m: 'gemini-3.8-flash-lite-tts', v: {voice: 'Kore'}},
-      {m: 'gemini-3.1-flash-tts-preview', v: {prebuiltVoiceConfig: {voiceName: 'Kore'}}},
-      {m: 'gemini-2.0-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}}
+      {m: 'gemini-3.1-flash-tts-preview', v: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}
     ];
     for(const {m, v} of models){
       try {
