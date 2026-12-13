@@ -29,9 +29,9 @@ progress{width:100%;height:10px}video{width:100%}
 <p class="sub">Belum tersedia karena butuh server: aktif 24/7, optimalisasi tiap 1 jam, serta upgrade keamanan, agency, dan fitur otomatis.</p>
 <button data-a="qr">Barcode aplikasi</button><div id="qr"></div><button class="r" data-a="reset">Reset data</button></section>
 <section class="card" data-p="4" hidden><h2>Kontrol batch & request</h2>
-<select id="fmt"></select><select id="style"><option>Animasi</option><option>Kartun</option><option>Karakter drama</option></select><select id="ask"></select>
+<select id="fmt"></select><select id="style"><option>Animasi</option><option>Kartun</option><option>Karakter drama</option></select>
 <textarea id="req" rows="4" placeholder="Jelaskan permintaanmu..."></textarea><button data-a="send">Kerjakan</button>
-<p class="sub">Video dibuat otomatis (teks bergerak + suara). Biarkan halaman terbuka sampai 100%. Format lain menghasilkan teks.</p></section>
+<p class="sub">Video dibuat otomatis (teks bergerak + suara). Biarkan halaman terbuka sampai 100%. Request produk menghasilkan teks.</p></section>
 <section class="card" data-p="5" hidden><h2>Chat agency</h2><div id="chatBox"></div><textarea id="msg" rows="2" placeholder="Tulis pesan..."></textarea>
 <input type="file" id="file" accept="image/*,.txt,.md,.html,.js,.json,.csv,.py,.yml">
 <div class="row"><button data-a="chat">Kirim</button><button class="g" data-a="mic">🎤 Suara</button><button class="o" data-a="speak">🔊 Bacakan</button><button class="r" data-a="clearChat">Hapus chat</button></div></section>
@@ -48,10 +48,9 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Pe
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const log=t=>{S.log=[new Date().toLocaleTimeString('id-ID')+' '+t,...S.log].slice(0,100);save();draw()};
 const RULES='Kamu agency JOY KARYA MANDIRI. Jawab dalam bahasa Indonesia. Proaktif, jujur, sesuai fakta, tidak menebak (tanyakan bila kurang jelas), tidak baper, beri solusi konkret dan efisien. Katakan terus terang hal yang tidak bisa kamu lakukan.';
-const F=['Video pendek 7 adegan','Video series/episode 10 adegan','Video panjang 14 adegan','Pembuatan website','Pembuatan aplikasi','Pembuatan katalog','Pembuatan gambar/art','Pembuatan naskah/skrip','Pembuatan AI','Pembuatan iklan','Request produk'];
-const A=['Buat baru','Pengujian website','Pengujian aplikasi','Pengujian katalog','Penyesuaian gambar/art','Penyesuaian naskah/skrip','Pengecekan AI','Penyesuaian iklan','Request lain'];
+const F=['Video pendek 7 adegan','Video series/episode 10 adegan','Video panjang 14 adegan','Request produk'];
 const opt=a=>a.map(x=>'<option>'+x+'</option>').join('');
-$('#fmt').innerHTML=opt(F);$('#ask').innerHTML=opt(A);$('#fmt').onchange=e=>$('#style').hidden=!e.target.value.startsWith('Video');
+$('#fmt').innerHTML=opt(F);$('#fmt').onchange=e=>$('#style').hidden=!e.target.value.startsWith('Video');
 $('#nav').innerHTML=['URL','Asset','Peraturan','Request','Chat','Maintenance'].map((n,i)=>`<button data-a="tab" data-i="${i+1}" class="${i?'':'on'}">${i+1}<br>${n}</button>`).join('');
 const type=k=>/^(AIza|AQ\.)/.test(k)?'Gemini':k.startsWith('gsk_')?'Groq':k.startsWith('sk-or-')?'OpenRouter':'';
 async function ai(msgs,img){
@@ -94,11 +93,21 @@ function music(dest){
  const beat=()=>{const c=chords[(n>>3)%4];if(n%8==0){c.forEach(f=>note(f,3.4,.25,'sine'));note(c[0]/2,3,.35,'sine')}note(c[[0,1,2,1][n%4]]*2,.45,.22,'triangle');n++};
  beat();const iv=setInterval(beat,420);return ()=>{clearInterval(iv);vol.disconnect()}}
 function paint(g,sc,i,n,t){
- const h=(i*47+200)%360,gr=g.createLinearGradient(0,0,360,640);gr.addColorStop(0,`hsl(${h},70%,45%)`);gr.addColorStop(1,`hsl(${h+50},70%,22%)`);g.fillStyle=gr;g.fillRect(0,0,360,640);
- g.fillStyle='#ffffff22';for(let j=0;j<7;j++){g.beginPath();g.arc((j*83+t*20)%440-40,(j*131+Math.sin(t+j)*30+60)%640,18+j*6,0,7);g.fill()}
- g.fillStyle='#fff';g.textAlign='center';
- const wrap=(str,y,size)=>{g.font=`bold ${size}px sans-serif`;let l='';for(const w of String(str).split(/\s+/)){if(g.measureText(l+w).width>310&&l){g.fillText(l,180,y);y+=size*1.35;l=''}l+=w+' '}g.fillText(l,180,y)};
- g.font='90px sans-serif';g.fillText(sc.ikon||'✨',180,310+Math.sin(t*2)*10);g.fillStyle='#fff';wrap(sc.teks,110,28);wrap(sc.narasi,430,17);g.font='14px sans-serif';g.fillText(`${i+1}/${n} · JOY KARYA MANDIRI`,180,615)}
+ const h=(i*47+200)%360,gr=g.createLinearGradient(0,0,360,640);gr.addColorStop(0,`hsl(${h},70%,42%)`);gr.addColorStop(1,`hsl(${h+50},70%,16%)`);g.fillStyle=gr;g.fillRect(0,0,360,640);
+ // latar kabur yang terus bergerak
+ for(let j=0;j<6;j++){const x=180+Math.sin(t*.5+j*2)*170,y=(j*127+t*28)%760-60,r=60+j*14,o=g.createRadialGradient(x,y,0,x,y,r);o.addColorStop(0,`hsla(${h+j*35},90%,70%,.45)`);o.addColorStop(1,`hsla(${h+j*35},90%,70%,0)`);g.fillStyle=o;g.fillRect(x-r,y-r,r*2,r*2)}
+ const wrap=(str,x,y,size)=>{g.font=`bold ${size}px sans-serif`;let l='';for(const w of String(str).split(/\s+/)){if(g.measureText(l+w).width>310&&l){g.fillText(l,x,y);y+=size*1.35;l=''}l+=w+' '}g.fillText(l,x,y)};
+ // masuk meluncur dengan jejak kabur gerak
+ const left=Math.pow(1-Math.min(1,t/.7),3),dir=i%2?-1:1;
+ const layer=(dx,alpha)=>{g.globalAlpha=alpha;g.textAlign='center';g.fillStyle='#fff';
+  g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=14;g.shadowOffsetY=6;
+  wrap(sc.teks,180+dx,110,28);
+  g.font=`${90*(1+Math.min(t,8)*.025)}px sans-serif`;g.fillText(sc.ikon||'✨',180-dx,310+Math.sin(t*2)*12);
+  g.fillStyle='#fff';wrap(sc.narasi,180+dx*.6,440,18)};
+ g.fillStyle='rgba(0,0,0,.28)';g.fillRect(12,405,336,180);
+ if(left>.01)for(let k=5;k>0;k--)layer(dir*(left*360+k*left*55),.12);
+ layer(dir*left*360,1);
+ g.shadowColor='transparent';g.shadowBlur=g.shadowOffsetY=0;g.font='14px sans-serif';g.fillText(`${i+1}/${n} · JOY KARYA MANDIRI`,180,618)}
 async function makeVideo(x,scenes){
  if(!window.MediaRecorder)throw Error('Browser ini tidak bisa merekam video');
  const audio=[];for(let i=0;i<scenes.length;i++){audio.push(await tts(scenes[i].narasi));step(x,15+45*(i+1)/scenes.length)}
@@ -157,7 +166,7 @@ const act={
  reset(){if(confirm('Hapus semua data di HP ini?')){localStorage.removeItem(K);location.reload()}},
  async send(){const q=$('#req').value.trim();if(!q)return;const f=$('#fmt').value;
   const x={id:'t'+Date.now(),title:f+': '+q.slice(0,40),req:q,date:new Date().toLocaleString('id-ID'),s:'kerja'};S.tasks.unshift(x);$('#req').value='';
-  await work(x,`Format: ${f}\nJenis: ${$('#ask').value}\n${f.startsWith('Video')?'Gaya: '+$('#style').value+'. Tulis tiap adegan: visual, narasi, durasi.\n':''}Permintaan: ${q}`)},
+  await work(x,`Format: ${f}\n${f.startsWith('Video')?'Gaya: '+$('#style').value+'. Tulis tiap adegan: visual, narasi, durasi.\n':''}Permintaan: ${q}`)},
  async chat(){const f=$('#file').files[0];let t=$('#msg').value.trim(),img;if(!t&&!f)return;
   if(f){if(f.size>4e6)return alert('File maksimal 4 MB');if(f.type.startsWith('image/'))img={mimeType:f.type,data:(await readFile(f,1)).split(',')[1]};else t+='\n\nIsi file '+f.name+':\n'+(await readFile(f)).slice(0,20000)}
   S.chat.push({r:'me',t:t||'Periksa gambar ini'});$('#msg').value=$('#file').value='';save();draw();
