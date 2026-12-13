@@ -207,96 +207,91 @@ async function tts(text){
   return null;
 }
 
-/* ========== MUSIK PENGIRING YANG LEBIH BAIK ========== */
+// ========== MUSIK PENGIRING ==========
 function music(dest){
-  const master = AC.createGain();
-  master.gain.value = 0.18;
-  master.connect(dest);
+  try{
+    const master = AC.createGain();
+    master.gain.value = 0.17;
+    master.connect(dest);
 
-  const pad = AC.createGain();
-  pad.gain.value = 0.45;
-  pad.connect(master);
+    const pad = AC.createGain(); pad.gain.value = 0.42; pad.connect(master);
+    const bass = AC.createGain(); bass.gain.value = 0.5; bass.connect(master);
+    const arp = AC.createGain(); arp.gain.value = 0.25; arp.connect(master);
 
-  const bass = AC.createGain();
-  bass.gain.value = 0.55;
-  bass.connect(master);
+    const chords = [
+      [261.63, 329.63, 392.00],
+      [220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66]
+    ];
 
-  const arp = AC.createGain();
-  arp.gain.value = 0.28;
-  arp.connect(master);
+    let step = 0;
+    let currentChord = 0;
 
-  const chords = [
-    [261.63, 329.63, 392.00], // C
-    [220.00, 261.63, 329.63], // Am
-    [174.61, 220.00, 261.63], // F
-    [196.00, 246.94, 293.66]  // G
-  ];
-
-  let step = 0;
-  let currentChord = 0;
-
-  function playNote(freq, duration, volume, type, destNode, attack = 0.08){
-    const osc = AC.createOscillator();
-    const g = AC.createGain();
-    const t = AC.currentTime;
-    osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(volume, t + attack);
-    g.gain.exponentialRampToValueAtTime(0.001, t + duration);
-    osc.connect(g);
-    g.connect(destNode);
-    osc.start(t);
-    osc.stop(t + duration + 0.05);
-  }
-
-  function beat(){
-    const c = chords[currentChord % chords.length];
-    if(step % 8 === 0){
-      c.forEach(f => playNote(f, 3.6, 0.22, 'sine', pad, 0.3));
-      playNote(c[0] / 2, 3.8, 0.35, 'triangle', bass, 0.15);
+    function playNote(freq, duration, volume, type, destNode, attack = 0.08){
+      const osc = AC.createOscillator();
+      const g = AC.createGain();
+      const t = AC.currentTime;
+      osc.type = type;
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(volume, t + attack);
+      g.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(g);
+      g.connect(destNode);
+      osc.start(t);
+      osc.stop(t + duration + 0.05);
     }
-    const arpNote = c[step % 3];
-    playNote(arpNote * 2, 0.38, 0.18, 'triangle', arp, 0.04);
-    if(step % 16 === 7){
-      playNote(c[1] * 2, 0.55, 0.15, 'sine', arp, 0.06);
+
+    function beat(){
+      const c = chords[currentChord % 4];
+      if(step % 8 === 0){
+        c.forEach(f => playNote(f, 3.5, 0.2, 'sine', pad, 0.25));
+        playNote(c[0]/2, 3.7, 0.32, 'triangle', bass, 0.12);
+      }
+      playNote(c[step % 3] * 2, 0.36, 0.16, 'triangle', arp, 0.04);
+      if(step % 16 === 7) playNote(c[1]*2, 0.5, 0.13, 'sine', arp, 0.05);
+      step++;
+      if(step % 16 === 0) currentChord++;
     }
-    step++;
-    if(step % 16 === 0) currentChord++;
+
+    beat();
+    const iv = setInterval(beat, 390);
+
+    return {
+      stop: () => { clearInterval(iv); try{master.disconnect()}catch(e){} },
+      duck: (amount=0.35, duration=0.5) => {
+        try{
+          const t = AC.currentTime;
+          master.gain.cancelScheduledValues(t);
+          master.gain.setValueAtTime(master.gain.value, t);
+          master.gain.linearRampToValueAtTime(0.17 * amount, t + 0.1);
+          master.gain.linearRampToValueAtTime(0.17, t + duration);
+        }catch(e){}
+      }
+    };
+  }catch(e){
+    return { stop:()=>{}, duck:()=>{} };
   }
-
-  beat();
-  const iv = setInterval(beat, 380);
-
-  const duck = (amount = 0.35, duration = 0.4) => {
-    const t = AC.currentTime;
-    master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(master.gain.value, t);
-    master.gain.linearRampToValueAtTime(0.18 * amount, t + 0.12);
-    master.gain.linearRampToValueAtTime(0.18, t + duration);
-  };
-
-  return {
-    stop: () => {
-      clearInterval(iv);
-      master.disconnect();
-    },
-    duck
-  };
 }
 
 function paint(g,sc,i,n,t){
-  const h=(i*47+200)%360,gr=g.createLinearGradient(0,0,360,640);
+  const h=(i*47+200)%360;
+  const gr=g.createLinearGradient(0,0,360,640);
   gr.addColorStop(0,`hsl(${h},70%,42%)`);
   gr.addColorStop(1,`hsl(${h+50},70%,16%)`);
-  g.fillStyle=gr;g.fillRect(0,0,360,640);
+  g.fillStyle=gr;
+  g.fillRect(0,0,360,640);
 
   for(let j=0;j<6;j++){
-    const x=180+Math.sin(t*.5+j*2)*170,y=(j*127+t*28)%760-60,r=60+j*14;
+    const x=180+Math.sin(t*.5+j*2)*170;
+    const y=(j*127+t*28)%760-60;
+    const r=60+j*14;
     const o=g.createRadialGradient(x,y,0,x,y,r);
     o.addColorStop(0,`hsla(${h+j*35},90%,70%,.45)`);
     o.addColorStop(1,`hsla(${h+j*35},90%,70%,0)`);
-    g.fillStyle=o;g.fillRect(x-r,y-r,r*2,r*2);
+    g.fillStyle=o;
+    g.fillRect(x-r,y-r,r*2,r*2);
   }
 
   const wrap=(str,x,y,size)=>{
@@ -309,7 +304,8 @@ function paint(g,sc,i,n,t){
     g.fillText(l,x,y);
   };
 
-  const left=Math.pow(1-Math.min(1,t/.7),3),dir=i%2?-1:1;
+  const left=Math.pow(1-Math.min(1,t/.7),3);
+  const dir=i%2?-1:1;
   const layer=(dx,alpha)=>{
     g.globalAlpha=alpha;
     g.textAlign='center';
@@ -326,7 +322,7 @@ function paint(g,sc,i,n,t){
 
   g.fillStyle='rgba(0,0,0,.28)';
   g.fillRect(12,405,336,180);
-  if(left>.01)for(let k=5;k>0;k--)layer(dir*(left*360+k*left*55),.12);
+  if(left>.01) for(let k=5;k>0;k--) layer(dir*(left*360+k*left*55),.12);
   layer(dir*left*360,1);
   g.shadowColor='transparent';
   g.shadowBlur=g.shadowOffsetY=0;
@@ -335,7 +331,7 @@ function paint(g,sc,i,n,t){
 }
 
 async function makeVideo(x,scenes){
-  if(!window.MediaRecorder)throw Error('Browser ini tidak bisa merekam video');
+  if(!window.MediaRecorder) throw Error('Browser ini tidak bisa merekam video');
   const audio=[];
   for(let i=0;i<scenes.length;i++){
     audio.push(await tts(scenes[i].narasi));
@@ -343,7 +339,7 @@ async function makeVideo(x,scenes){
   }
 
   const c=document.createElement('canvas');
-  c.width=360;c.height=640;
+  c.width=360; c.height=640;
   const g=c.getContext('2d');
   c.style.cssText='width:180px;margin:auto;display:block;border-radius:10px';
   $('#live').replaceChildren(c);
@@ -364,30 +360,29 @@ async function makeVideo(x,scenes){
   try{lock=await navigator.wakeLock.request('screen')}catch(e){}
 
   rec.start(1000);
-  const musicCtrl = music(dest);   // <-- musik baru
+  const musicCtrl = music(dest);
 
   for(let i=0;i<scenes.length;i++){
-    const a=audio[i];
-    const dur=a ? a.duration+.5 : Math.max(4,scenes[i].narasi.split(' ').length/2.3);
-    const t0=performance.now();
+    const a = audio[i];
+    const dur = a ? a.duration + 0.5 : Math.max(4, scenes[i].narasi.split(' ').length / 2.3);
+    const t0 = performance.now();
 
     if(a){
-      const src=AC.createBufferSource();
-      src.buffer=a;
+      const src = AC.createBufferSource();
+      src.buffer = a;
       src.connect(dest);
       src.start();
-      // Ducking: musik merendah saat narasi berbicara
-      musicCtrl.duck(0.32, a.duration + 0.7);
+      musicCtrl.duck(0.33, a.duration + 0.7);
     }
 
     await new Promise(ok=>{
-      const iv=setInterval(()=>{
-        const t=(performance.now()-t0)/1000;
-        paint(g,scenes[i],i,scenes.length,t);
-        if(t>=dur){clearInterval(iv);ok()}
-      },42);
+      const iv = setInterval(()=>{
+        const t = (performance.now() - t0) / 1000;
+        paint(g, scenes[i], i, scenes.length, t);
+        if(t >= dur){ clearInterval(iv); ok(); }
+      }, 42);
     });
-    step(x,60+39*(i+1)/scenes.length);
+    step(x, 60 + 39 * (i+1) / scenes.length);
   }
 
   musicCtrl.stop();
@@ -396,192 +391,208 @@ async function makeVideo(x,scenes){
   c.remove();
   lock?.release();
 
-  const blob=new Blob(parts,{type:rec.mimeType});
-  if(!blob.size)throw Error('Rekaman video kosong');
-  await putV(x.id,blob);
-  V[x.id]=URL.createObjectURL(blob);
-  x.local=true;
-  x.ext=rec.mimeType.includes('mp4')?'mp4':'webm';
-  x.silent=audio.some(a=>!a);
+  const blob = new Blob(parts, {type: rec.mimeType});
+  if(!blob.size) throw Error('Rekaman video kosong');
+  await putV(x.id, blob);
+  V[x.id] = URL.createObjectURL(blob);
+  x.local = true;
+  x.ext = rec.mimeType.includes('mp4') ? 'mp4' : 'webm';
+  x.silent = audio.some(a => !a);
 }
 
 async function work(x,prompt){
-  x.s='kerja';x.pct=5;log('Dikerjakan: '+x.title);
-  const run=async()=>{
+  x.s='kerja'; x.pct=5; log('Dikerjakan: '+x.title);
+  const run = async ()=>{
     try{
       if(isVid(x)){
-        const n=+(x.title.match(/(\d+) adegan/)?.[1]||7);
-        const out=await ai([{r:'me',t:prompt+`\n\nBalas HANYA array JSON berisi ${n} adegan: [{"ikon":"satu emoji yang cocok","teks":"judul singkat di layar","narasi":"maksimal 25 kata"}]`}]);
-        const sc=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));
+        const n = +(x.title.match(/(\d+) adegan/)?.[1] || 7);
+        const out = await ai([{r:'me', t:prompt + `\n\nBalas HANYA array JSON berisi ${n} adegan: [{"ikon":"satu emoji yang cocok","teks":"judul singkat di layar","narasi":"maksimal 25 kata"}]`}]);
+        const sc = JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']')+1));
         step(x,15);
-        x.out=sc.map((a,i)=>`Adegan ${i+1}: \( {a.teks}\n \){a.narasi}`).join('\n\n');
-        await makeVideo(x,sc);
+        x.out = sc.map((a,i)=>`Adegan ${i+1}: \( {a.teks}\n \){a.narasi}`).join('\n\n');
+        await makeVideo(x, sc);
       }else{
-        x.out=await ai([{r:'me',t:prompt}]);
+        x.out = await ai([{r:'me', t:prompt}]);
       }
-      x.s='cek';x.pct=null;
+      x.s='cek'; x.pct=null;
       log('Siap dicek (100%): '+x.title+(x.silent?' (ada adegan tanpa suara)':''));
     }catch(e){
-      x.s='gagal';x.err=e.message;x.pct=null;
+      x.s='gagal'; x.err=e.message; x.pct=null;
       log('Gagal: '+e.message);
     }
   };
-  return queue=queue.then(run);
+  return queue = queue.then(run);
 }
 
-const P={gagal:[0,'Gagal'],kerja:[40,'Sedang dikerjakan'],cek:[80,'Menunggu pengecekan'],revisi:[50,'Perlu revisi'],ok:[100,'Disetujui']};
+const P = {gagal:[0,'Gagal'],kerja:[40,'Sedang dikerjakan'],cek:[80,'Menunggu pengecekan'],revisi:[50,'Perlu revisi'],ok:[100,'Disetujui']};
 
 function card(x,btn){
   return `<div class="item"><b>\( {esc(x.title)}</b><span class="sub"> \){esc(x.date)} · \( {P[x.s][1]}</span> \){x.video||V[x.id]?`<video controls playsinline preload="metadata" src="${esc(x.video||V[x.id])}"></video>`:''}**Summary:**
 Info detail / review<div class="pre">\( {esc(x.out||x.err||x.req)}</div><div class="row"> \){btn.map(([a,l,c])=>`<button class="\( {c}" data-a=" \){a}" data-i="\( {esc(x.id)}"> \){l}</button>`).join('')}</div></div>`;
 }
 
-const list=(s,b)=>S.tasks.filter(x=>!x.del&&s.includes(x.s)).map(x=>card(x,b)).join('')||'<p class="sub">Kosong.</p>';
+const list = (s,b) => S.tasks.filter(x=>!x.del && s.includes(x.s)).map(x=>card(x,b)).join('') || '<p class="sub">Kosong.</p>';
 
 function drawProg(){
-  $('#prog').innerHTML=S.tasks.filter(x=>!x.del&&x.s!='ok').map(x=>{
-    const n=x.s=='cek'?100:x.pct??P[x.s][0];
+  $('#prog').innerHTML = S.tasks.filter(x=>!x.del && x.s!='ok').map(x=>{
+    const n = x.s=='cek' ? 100 : (x.pct ?? P[x.s][0]);
     return `<div>${esc(x.title)} — \( {n}% ( \){P[x.s][1]})<progress max="100" value="${n}"></progress></div>`;
-  }).join('')||'<p class="sub">Tidak ada pekerjaan berjalan.</p>';
+  }).join('') || '<p class="sub">Tidak ada pekerjaan berjalan.</p>';
 }
 
 function draw(){
-  \( ('#urls').innerHTML=S.urls.map((u,i)=>`<div class="item"> \){i+1}. \( {esc(u)}<div class="row"><a class="b g" href=" \){esc(u)}" target="_blank" rel="noopener">Buka</a><button class="r" data-a="delUrl" data-i="${i}">Hapus</button></div></div>`).join('')||'<p class="sub">Belum ada URL.</p>';
-  $('#assets').innerHTML=list(['ok'],[['dl','Download','g'],['del','Hapus','r']]);
-  $('#review').innerHTML=S.tasks.filter(x=>!x.del&&['cek','gagal'].includes(x.s)).map(x=>card(x,x.s=='gagal'||(isVid(x)&&!x.video&&!x.local)?[['redo','Buat video / ulangi','o'],['del','Hapus','r']]:[['ok','Approve','g'],['rev','Revisi','o'],['del','Hapus','r']])).join('')||'<p class="sub">Kosong.</p>';
-  $('#fix').innerHTML=list(['revisi'],[['redo','Perbaiki','o'],['del','Hapus','r']]);
+  \( ('#urls').innerHTML = S.urls.map((u,i)=>`<div class="item"> \){i+1}. \( {esc(u)}<div class="row"><a class="b g" href=" \){esc(u)}" target="_blank" rel="noopener">Buka</a><button class="r" data-a="delUrl" data-i="${i}">Hapus</button></div></div>`).join('') || '<p class="sub">Belum ada URL.</p>';
+  $('#assets').innerHTML = list(['ok'],[['dl','Download','g'],['del','Hapus','r']]);
+  $('#review').innerHTML = S.tasks.filter(x=>!x.del && ['cek','gagal'].includes(x.s)).map(x=>card(x, x.s=='gagal' || (isVid(x)&&!x.video&&!x.local) ? [['redo','Buat video / ulangi','o'],['del','Hapus','r']] : [['ok','Approve','g'],['rev','Revisi','o'],['del','Hapus','r']])).join('') || '<p class="sub">Kosong.</p>';
+  $('#fix').innerHTML = list(['revisi'],[['redo','Perbaiki','o'],['del','Hapus','r']]);
   drawProg();
-  $('#log').innerHTML=S.log.map(esc).join('<br>');
-  \( ('#keys').innerHTML=S.keys.map((k,i)=>`<div class="row item"> \){type(k)} ••••\( {esc(k.slice(-4))}<button class="r" data-a="delKey" data-i=" \){i}">Hapus</button></div>`).join('');
-  $('#chatBox').innerHTML=S.chat.map(m=>`<div class="item pre \( {m.r}"> \){esc(m.t)}</div>`).join('');
-  $('#engine').textContent=S.on?'Mesin AKTIF — ketuk untuk matikan':'Mesin MATI — ketuk untuk aktifkan';
-  $('#engine').className=S.on?'g':'r';
+  $('#log').innerHTML = S.log.map(esc).join('<br>');
+  \( ('#keys').innerHTML = S.keys.map((k,i)=>`<div class="row item"> \){type(k)} ••••\( {esc(k.slice(-4))}<button class="r" data-a="delKey" data-i=" \){i}">Hapus</button></div>`).join('');
+  $('#chatBox').innerHTML = S.chat.map(m=>`<div class="item pre \( {m.r}"> \){esc(m.t)}</div>`).join('');
+  $('#engine').textContent = S.on ? 'Mesin AKTIF — ketuk untuk matikan' : 'Mesin MATI — ketuk untuk aktifkan';
+  $('#engine').className = S.on ? 'g' : 'r';
 }
 
-const readFile=(f,url)=>new Promise(ok=>{
-  const r=new FileReader();
-  r.onload=()=>ok(r.result);
-  url?r.readAsDataURL(f):r.readAsText(f);
+const readFile = (f,url) => new Promise(ok=>{
+  const r = new FileReader();
+  r.onload = () => ok(r.result);
+  url ? r.readAsDataURL(f) : r.readAsText(f);
 });
 
-const act={
+const act = {
   unlock(){
-    const v=$('#pin').value;
-    if(!S.pin){if(v.length<4)return alert('PIN minimal 4 angka');S.pin=v;save()}
-    if(v!=S.pin)return alert('PIN salah');
-    $('#lock').hidden=true;
+    const v = $('#pin').value;
+    if(!S.pin){
+      if(v.length < 4) return alert('PIN minimal 4 angka');
+      S.pin = v; save();
+    }
+    if(v != S.pin) return alert('PIN salah');
+    $('#lock').hidden = true;
   },
   forgot(){
-    if(!S.pin)return alert('PIN belum dibuat. Ketik PIN baru lalu ketuk Masuk.');
-    if(!confirm('Reset PIN? API key ikut dihapus demi keamanan. Data pekerjaan tetap ada.'))return;
-    S.pin='';S.keys=[];\( ('#pin').value=''; \)('#lockT').textContent='Buat PIN baru';log('PIN direset');
+    if(!S.pin) return alert('PIN belum dibuat. Ketik PIN baru lalu ketuk Masuk.');
+    if(!confirm('Reset PIN? API key ikut dihapus demi keamanan. Data pekerjaan tetap ada.')) return;
+    S.pin = ''; S.keys = []; $('#pin').value = ''; $('#lockT').textContent = 'Buat PIN baru'; log('PIN direset');
   },
   addUrl(){
-    let u=$('#url').value.trim();
-    if(!u)return;
-    if(!/^https?:\/\//i.test(u))u='https://'+u;
-    S.urls.push(u);$('#url').value='';log('URL ditambahkan');
+    let u = $('#url').value.trim();
+    if(!u) return;
+    if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    S.urls.push(u); $('#url').value = ''; log('URL ditambahkan');
   },
-  delUrl(i){if(confirm('Hapus URL ini?')){S.urls.splice(i,1);log('URL dihapus')}},
+  delUrl(i){ if(confirm('Hapus URL ini?')){ S.urls.splice(i,1); log('URL dihapus'); } },
   tab(i){
-    document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!=i);
-    document.querySelectorAll('#nav button').forEach(e=>e.classList.toggle('on',e.dataset.i==i));
+    document.querySelectorAll('[data-p]').forEach(e => e.hidden = e.dataset.p != i);
+    document.querySelectorAll('#nav button').forEach(e => e.classList.toggle('on', e.dataset.i == i));
   },
-  engine(){S.on=!S.on;log(S.on?'Mesin diaktifkan':'Mesin dimatikan')},
+  engine(){ S.on = !S.on; log(S.on ? 'Mesin diaktifkan' : 'Mesin dimatikan'); },
   pin(){
-    const v=$('#newPin').value;
-    if(v.length<4)return alert('PIN minimal 4 angka');
-    S.pin=v;$('#newPin').value='';log('PIN diganti');
+    const v = $('#newPin').value;
+    if(v.length < 4) return alert('PIN minimal 4 angka');
+    S.pin = v; $('#newPin').value = ''; log('PIN diganti');
   },
   addKey(){
-    const k=$('#key').value.trim();
-    if(!type(k))return alert('Jenis key tidak dikenali');
-    S.keys.push(k);$('#key').value='';log('API key '+type(k)+' disimpan');
+    const k = $('#key').value.trim();
+    if(!type(k)) return alert('Jenis key tidak dikenali');
+    S.keys.push(k); $('#key').value = ''; log('API key ' + type(k) + ' disimpan');
   },
-  delKey(i){S.keys.splice(i,1);log('API key dihapus')},
-  qr(){\( ('#qr').innerHTML='';window.QRCode?new QRCode( \)('#qr'),location.href):alert('Barcode gagal dimuat')},
-  reset(){if(confirm('Hapus semua data di HP ini?')){localStorage.removeItem(K);location.reload()}},
+  delKey(i){ S.keys.splice(i,1); log('API key dihapus'); },
+  qr(){ \( ('#qr').innerHTML = ''; window.QRCode ? new QRCode( \)('#qr'), location.href) : alert('Barcode gagal dimuat'); },
+  reset(){ if(confirm('Hapus semua data di HP ini?')){ localStorage.removeItem(K); location.reload(); } },
   async send(){
-    const q=$('#req').value.trim();
-    if(!q)return;
-    const f=$('#fmt').value;
-    const x={id:'t'+Date.now(),title:f+': '+q.slice(0,40),req:q,date:new Date().toLocaleString('id-ID'),s:'kerja'};
-    S.tasks.unshift(x);$('#req').value='';
-    await work(x,`Format: \( {f}\n \){f.startsWith('Video')?'Gaya: '+$('#style').value+'. Tulis tiap adegan: visual, narasi, durasi.\n':''}Permintaan: ${q}`);
+    const q = $('#req').value.trim();
+    if(!q) return;
+    const f = $('#fmt').value;
+    const x = {id:'t'+Date.now(), title:f+': '+q.slice(0,40), req:q, date:new Date().toLocaleString('id-ID'), s:'kerja'};
+    S.tasks.unshift(x); $('#req').value = '';
+    await work(x, `Format: \( {f}\n \){f.startsWith('Video')?'Gaya: '+$('#style').value+'. Tulis tiap adegan: visual, narasi, durasi.\n':''}Permintaan: ${q}`);
   },
   async chat(){
-    const f=$('#file').files[0];
-    let t=$('#msg').value.trim(),img;
-    if(!t&&!f)return;
+    const f = $('#file').files[0];
+    let t = $('#msg').value.trim(), img;
+    if(!t && !f) return;
     if(f){
-      if(f.size>4e6)return alert('File maksimal 4 MB');
-      if(f.type.startsWith('image/'))img={mimeType:f.type,data:(await readFile(f,1)).split(',')[1]};
-      else t+='\n\nIsi file '+f.name+':\n'+(await readFile(f)).slice(0,20000);
+      if(f.size > 4e6) return alert('File maksimal 4 MB');
+      if(f.type.startsWith('image/')) img = {mimeType:f.type, data:(await readFile(f,1)).split(',')[1]};
+      else t += '\n\nIsi file '+f.name+':\n'+(await readFile(f)).slice(0,20000);
     }
-    S.chat.push({r:'me',t:t||'Periksa gambar ini'});
-    \( ('#msg').value= \)('#file').value='';
-    save();draw();
+    S.chat.push({r:'me', t: t || 'Periksa gambar ini'});
+    $('#msg').value = $('#file').value = '';
+    save(); draw();
     try{
-      const a=await ai(S.chat.slice(-20),img);
-      S.chat.push({r:'ai',t:a});
-    }catch(e){return log('Chat gagal: '+e.message),alert(e.message)}
-    S.chat=S.chat.slice(-40);log('Chat dijawab');
+      const a = await ai(S.chat.slice(-20), img);
+      S.chat.push({r:'ai', t:a});
+    }catch(e){ log('Chat gagal: '+e.message); alert(e.message); return; }
+    S.chat = S.chat.slice(-40); log('Chat dijawab');
   },
   mic(){
-    const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!R)return alert('Browser ini tidak mendukung suara');
-    const r=new R;r.lang='id-ID';r.onresult=e=>$('#msg').value+=e.results[0][0].transcript;r.start();
+    const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!R) return alert('Browser ini tidak mendukung suara');
+    const r = new R; r.lang = 'id-ID'; r.onresult = e => $('#msg').value += e.results[0][0].transcript; r.start();
   },
   speak(){
-    const m=[...S.chat].reverse().find(m=>m.r=='ai');
-    if(!m)return;
+    const m = [...S.chat].reverse().find(m => m.r=='ai');
+    if(!m) return;
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(m.t);u.lang='id-ID';speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(m.t); u.lang = 'id-ID'; speechSynthesis.speak(u);
   },
-  clearChat(){if(confirm('Hapus chat?')){S.chat=[];log('Chat dihapus')}},
-  clearLog(){S.log=[];save();draw()},
-  ok(i,x){x.s='ok';log('Disetujui: '+x.title)},
+  clearChat(){ if(confirm('Hapus chat?')){ S.chat = []; log('Chat dihapus'); } },
+  clearLog(){ S.log = []; save(); draw(); },
+  ok(i,x){ x.s = 'ok'; log('Disetujui: '+x.title); },
   rev(i,x){
-    const n=prompt('Apa yang perlu direvisi?');
-    if(n){x.note=n;x.s='revisi';log('Masuk maintenance: '+x.title);return act.redo(i,x)}
+    const n = prompt('Apa yang perlu direvisi?');
+    if(n){ x.note = n; x.s = 'revisi'; log('Masuk maintenance: '+x.title); return act.redo(i,x); }
   },
-  async redo(i,x){await work(x,`Perbaiki hasil berikut.\nPermintaan awal: ${x.req}\nCatatan revisi: \( {x.note||'-'}\nHasil lama:\n \){x.out||'-'}`)},
-  del(i,x){if(confirm('Hapus?')){x.del=true;log('Dihapus: '+x.title)}},
+  async redo(i,x){ await work(x, `Perbaiki hasil berikut.\nPermintaan awal: ${x.req}\nCatatan revisi: \( {x.note||'-'}\nHasil lama:\n \){x.out||'-'}`); },
+  del(i,x){ if(confirm('Hapus?')){ x.del = true; log('Dihapus: '+x.title); } },
   dl(i,x){
-    const a=document.createElement('a');
-    a.href=x.video||V[x.id]||URL.createObjectURL(new Blob([x.out]));
-    a.download=x.video?x.video.split('/').pop():'asset-'+x.id+'.'+(V[x.id]?x.ext:'txt');
+    const a = document.createElement('a');
+    a.href = x.video || V[x.id] || URL.createObjectURL(new Blob([x.out]));
+    a.download = x.video ? x.video.split('/').pop() : 'asset-'+x.id+'.'+(V[x.id]?x.ext:'txt');
     a.click();
   }
 };
 
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');
-  if(!b||b.disabled)return;
-  AC=AC||new AudioContext();AC.resume();
-  const i=b.dataset.i,x=S.tasks.find(t=>t.id==i);
-  const p=act[b.dataset.a](i,x);
-  if(p){b.disabled=true;p.finally(()=>b.disabled=false)}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if(!b || b.disabled) return;
+  try{
+    AC = AC || new AudioContext();
+    AC.resume();
+  }catch(err){}
+  const i = b.dataset.i;
+  const x = S.tasks.find(t => t.id == i);
+  const p = act[b.dataset.a](i, x);
+  if(p && p.finally){
+    b.disabled = true;
+    p.finally(() => b.disabled = false);
+  }
+  draw();
 });
 
-setInterval(()=>$('#clock').textContent=new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'full',timeStyle:'medium'}),1000);
+setInterval(() => {
+  $('#clock').textContent = new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'full',timeStyle:'medium'});
+}, 1000);
 
-S.tasks.forEach(x=>{if(x.s=='kerja'){x.s='gagal';x.err='Terhenti karena halaman ditutup'}});
-if(!S.pin)$('#lockT').textContent='Buat PIN baru';
+S.tasks.forEach(x => { if(x.s=='kerja'){ x.s='gagal'; x.err='Terhenti karena halaman ditutup'; } });
+if(!S.pin) $('#lockT').textContent = 'Buat PIN baru';
 draw();
 
-S.tasks.filter(x=>x.local).forEach(x=>getV(x.id).then(b=>{
-  if(b){V[x.id]=URL.createObjectURL(b)}else x.local=false;
-  draw();
-}));
+S.tasks.filter(x => x.local).forEach(x => {
+  getV(x.id).then(b => {
+    if(b) V[x.id] = URL.createObjectURL(b);
+    else x.local = false;
+    draw();
+  });
+});
 
-fetch('history.json?t='+Date.now()).then(r=>r.json()).then(h=>{
-  (h.runs||[]).forEach(r=>(r.videos||[]).forEach(v=>{
-    const id=v.fingerprint||v.file;
-    if(S.tasks.some(t=>t.id==id))return;
-    S.tasks.push({id,title:v.title||v.file,req:v.description||'',out:v.description||'',date:r.date||'',video:v.video_url||'asset/'+v.file,s:'cek'});
+fetch('history.json?t='+Date.now()).then(r => r.json()).then(h => {
+  (h.runs||[]).forEach(r => (r.videos||[]).forEach(v => {
+    const id = v.fingerprint || v.file;
+    if(S.tasks.some(t => t.id == id)) return;
+    S.tasks.push({id, title:v.title||v.file, req:v.description||'', out:v.description||'', date:r.date||'', video:v.video_url||'asset/'+v.file, s:'cek'});
   }));
-  save();draw();
+  save(); draw();
 }).catch(()=>{});
 </script>
 </body>
