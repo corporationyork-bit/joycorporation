@@ -242,13 +242,15 @@ try {
   async function tts(text){
     const k = S.keys.find(k => type(k)=='Gemini');
     if(!k || !AC) return null;
-    // Coba beberapa model TTS yang mungkin tersedia di akun Gemini 3.5
+
+    // Coba model TTS Gemini
     const models = [
       {m: 'gemini-3.5-flash-lite', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
       {m: 'gemini-3.8-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
       {m: 'gemini-3.8-flash-lite-tts', v: {voice: 'Kore'}},
-      {m: 'gemini-3.1-flash-tts-preview', v: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}
+      {m: 'gemini-2.5-flash-preview-tts', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}}
     ];
+
     for(const {m, v} of models){
       try {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
@@ -260,16 +262,23 @@ try {
           })
         });
         const j = await r.json();
+        if(j.error) continue;
         const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        if(!d) continue;
+        if(!d || !d.data) continue;
         const u = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
-        if(/wav|mp3|mpeg|ogg/.test(d.mimeType)) return await AC.decodeAudioData(u.buffer);
+        if(/wav|mp3|mpeg|ogg/.test(d.mimeType || '')) {
+          return await AC.decodeAudioData(u.buffer.slice(0));
+        }
+        // PCM fallback
+        const rate = +(d.mimeType?.match(/rate=(\d+)/)?.[1] || 24000);
         const pcm = new Int16Array(u.buffer, 0, u.length >> 1);
-        const b = AC.createBuffer(1, pcm.length, +(d.mimeType.match(/rate=(\d+)/)?.[1] || 24000));
-        b.getChannelData(0).set(Float32Array.from(pcm, n => n/32768));
+        const b = AC.createBuffer(1, pcm.length, rate);
+        const ch = b.getChannelData(0);
+        for(let i=0; i<pcm.length; i++) ch[i] = pcm[i] / 32768;
         return b;
       } catch(e){}
     }
+    console.warn('TTS Gemini gagal, video akan pakai musik saja');
     return null;
   }
 
@@ -278,7 +287,7 @@ try {
     try {
       if(!AC) return {stop:()=>{}, duck:()=>{}};
       const master = AC.createGain();
-      master.gain.value = 0.16;
+      master.gain.value = 0.22;
       master.connect(dest);
 
       const pad = AC.createGain(); pad.gain.value = 0.4; pad.connect(master);
@@ -328,8 +337,8 @@ try {
             const t = AC.currentTime;
             master.gain.cancelScheduledValues(t);
             master.gain.setValueAtTime(master.gain.value, t);
-            master.gain.linearRampToValueAtTime(0.16 * amount, t + 0.1);
-            master.gain.linearRampToValueAtTime(0.16, t + duration);
+            master.gain.linearRampToValueAtTime(0.22 * amount, t + 0.1);
+            master.gain.linearRampToValueAtTime(0.22, t + duration);
           } catch(e){}
         }
       };
@@ -339,58 +348,90 @@ try {
   }
 
   function paint(g, sc, i, n, t){
-    const h = (i*47 + 200) % 360;
-    const gr = g.createLinearGradient(0,0,360,640);
-    gr.addColorStop(0, `hsl(${h},70%,42%)`);
-    gr.addColorStop(1, `hsl(${h+50},70%,16%)`);
+    const h = (i * 53 + 210) % 360;
+    // Background gradient yang lebih hidup
+    const gr = g.createLinearGradient(0, 0, 360, 640);
+    gr.addColorStop(0, `hsl(${h}, 75%, 38%)`);
+    gr.addColorStop(0.5, `hsl(${(h+40)%360}, 70%, 22%)`);
+    gr.addColorStop(1, `hsl(${(h+70)%360}, 65%, 12%)`);
     g.fillStyle = gr;
-    g.fillRect(0,0,360,640);
+    g.fillRect(0, 0, 360, 640);
 
-    for(let j=0; j<6; j++){
-      const x = 180 + Math.sin(t*0.5 + j*2)*170;
-      const y = (j*127 + t*28) % 760 - 60;
-      const r = 60 + j*14;
-      const o = g.createRadialGradient(x,y,0,x,y,r);
-      o.addColorStop(0, `hsla(${h+j*35},90%,70%,.45)`);
-      o.addColorStop(1, `hsla(${h+j*35},90%,70%,0)`);
+    // Partikel / blob bergerak lebih banyak
+    for(let j = 0; j < 9; j++){
+      const speed = 0.4 + j * 0.08;
+      const x = 180 + Math.sin(t * speed + j * 1.7) * (140 + j * 8);
+      const y = ((j * 97 + t * (18 + j * 3)) % 800) - 80;
+      const r = 45 + j * 11;
+      const o = g.createRadialGradient(x, y, 0, x, y, r);
+      o.addColorStop(0, `hsla(${(h + j * 28)%360}, 90%, 65%, ${0.35 - j*0.02})`);
+      o.addColorStop(1, `hsla(${(h + j * 28)%360}, 90%, 50%, 0)`);
       g.fillStyle = o;
-      g.fillRect(x-r, y-r, r*2, r*2);
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
     }
 
-    const wrap = (str, x, y, size) => {
-      g.font = `bold ${size}px sans-serif`;
-      let l = '';
-      for(const w of String(str).split(/\s+/)){
-        if(g.measureText(l + w).width > 310 && l){ g.fillText(l, x, y); y += size*1.35; l = ''; }
-        l += w + ' ';
+    // Overlay gelap di bawah untuk teks
+    const overlay = g.createLinearGradient(0, 380, 0, 640);
+    overlay.addColorStop(0, 'rgba(0,0,0,0)');
+    overlay.addColorStop(0.3, 'rgba(0,0,0,0.45)');
+    overlay.addColorStop(1, 'rgba(0,0,0,0.7)');
+    g.fillStyle = overlay;
+    g.fillRect(0, 380, 360, 260);
+
+    const wrap = (str, x, y, size, maxW = 310) => {
+      g.font = `bold ${size}px system-ui, sans-serif`;
+      let line = '', yy = y;
+      for(const w of String(str || '').split(/\s+/)){
+        if(g.measureText(line + w).width > maxW && line){
+          g.fillText(line, x, yy);
+          yy += size * 1.3;
+          line = '';
+        }
+        line += w + ' ';
       }
-      g.fillText(l, x, y);
+      g.fillText(line, x, yy);
+      return yy;
     };
 
-    const left = Math.pow(1 - Math.min(1, t/0.7), 3);
-    const dir = i % 2 ? -1 : 1;
-    const layer = (dx, alpha) => {
-      g.globalAlpha = alpha;
-      g.textAlign = 'center';
-      g.fillStyle = '#fff';
-      g.shadowColor = 'rgba(0,0,0,.55)';
-      g.shadowBlur = 14;
-      g.shadowOffsetY = 6;
-      wrap(sc.teks, 180+dx, 110, 28);
-      g.font = `${90*(1+Math.min(t,8)*0.025)}px sans-serif`;
-      g.fillText(sc.ikon || '✨', 180-dx, 310 + Math.sin(t*2)*12);
-      g.fillStyle = '#fff';
-      wrap(sc.narasi, 180+dx*0.6, 440, 18);
-    };
+    // Animasi masuk
+    const progress = Math.min(1, t / 0.65);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const dir = i % 2 === 0 ? 1 : -1;
+    const slide = (1 - ease) * 320 * dir;
 
-    g.fillStyle = 'rgba(0,0,0,.28)';
-    g.fillRect(12,405,336,180);
-    if(left > 0.01) for(let k=5; k>0; k--) layer(dir*(left*360 + k*left*55), 0.12);
-    layer(dir*left*360, 1);
-    g.shadowColor = 'transparent';
-    g.shadowBlur = g.shadowOffsetY = 0;
-    g.font = '14px sans-serif';
-    g.fillText(`${i+1}/${n} · JOY KARYA MANDIRI`, 180, 618);
+    g.save();
+    g.globalAlpha = ease;
+    g.textAlign = 'center';
+
+    // Judul
+    g.fillStyle = '#fff';
+    g.shadowColor = 'rgba(0,0,0,0.6)';
+    g.shadowBlur = 12;
+    g.shadowOffsetY = 4;
+    wrap(sc.teks, 180 + slide * 0.6, 95, 26);
+
+    // Emoji besar dengan bounce
+    const bounce = Math.sin(t * 2.8) * 14;
+    const scale = 1 + Math.min(t, 1.2) * 0.08;
+    g.font = `${Math.floor(100 * scale)}px serif`;
+    g.fillText(sc.ikon || '✨', 180 - slide * 0.4, 300 + bounce);
+
+    // Narasi
+    g.shadowBlur = 8;
+    g.fillStyle = '#f0f4ff';
+    wrap(sc.narasi, 180 + slide * 0.3, 430, 17);
+
+    g.restore();
+
+    // Nomor adegan + brand
+    g.globalAlpha = 0.9;
+    g.font = '13px system-ui, sans-serif';
+    g.fillStyle = 'rgba(255,255,255,0.85)';
+    g.textAlign = 'center';
+    g.fillText(`${i + 1} / ${n}  ·  JOY KARYA MANDIRI`, 180, 615);
+    g.globalAlpha = 1;
   }
 
   async function makeVideo(x, scenes){
