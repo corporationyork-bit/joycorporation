@@ -169,7 +169,7 @@ try {
       try{
         let url, head = {'Content-Type':'application/json'}, body;
         if(t == 'Gemini'){
-          url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+          url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
           head['x-goog-api-key'] = k;
           body = {
             systemInstruction: {parts:[{text:RULES}]},
@@ -183,7 +183,7 @@ try {
           url = t=='Groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
           head.Authorization = 'Bearer ' + k;
           body = {
-            model: t=='Groq' ? 'llama-3.3-70b-versatile' : 'openrouter/auto',
+            model: t=='Groq' ? 'openai/gpt-oss-120b' : 'openrouter/auto',
             messages: [{role:'system',content:RULES}, ...msgs.map(m => ({role: m.r=='ai'?'assistant':'user', content:m.t}))]
           };
         }
@@ -231,35 +231,34 @@ try {
   async function tts(text){
     const k = S.keys.find(k => type(k)=='Gemini');
     if(!k || !AC) return null;
-    // Fallback sederhana karena model TTS sering berubah
-    try {
-      // Coba model yang lebih umum
-      const models = [
-        {m: 'gemini-2.0-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
-        {m: 'gemini-1.5-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}}
-      ];
-      for(const {m, v} of models){
-        try {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-            method: 'POST',
-            headers: {'Content-Type':'application/json', 'x-goog-api-key': k},
-            body: JSON.stringify({
-              contents: [{role:'user', parts:[{text}]}],
-              generationConfig: {responseModalities: ['AUDIO'], speechConfig: v}
-            })
-          });
-          const j = await r.json();
-          const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-          if(!d) continue;
-          const u = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
-          if(/wav|mp3|mpeg|ogg/.test(d.mimeType)) return await AC.decodeAudioData(u.buffer);
-          const pcm = new Int16Array(u.buffer, 0, u.length >> 1);
-          const b = AC.createBuffer(1, pcm.length, +(d.mimeType.match(/rate=(\d+)/)?.[1] || 24000));
-          b.getChannelData(0).set(Float32Array.from(pcm, n => n/32768));
-          return b;
-        } catch(e){}
-      }
-    } catch(e){}
+    // Coba beberapa model TTS yang mungkin tersedia di akun Gemini 3.5
+    const models = [
+      {m: 'gemini-3.5-flash-lite', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
+      {m: 'gemini-3.8-flash-lite-tts', v: {voice: 'Kore'}},
+      {m: 'gemini-3.1-flash-tts-preview', v: {prebuiltVoiceConfig: {voiceName: 'Kore'}}},
+      {m: 'gemini-2.0-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}}
+    ];
+    for(const {m, v} of models){
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json', 'x-goog-api-key': k},
+          body: JSON.stringify({
+            contents: [{role:'user', parts:[{text}]}],
+            generationConfig: {responseModalities: ['AUDIO'], speechConfig: v}
+          })
+        });
+        const j = await r.json();
+        const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if(!d) continue;
+        const u = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
+        if(/wav|mp3|mpeg|ogg/.test(d.mimeType)) return await AC.decodeAudioData(u.buffer);
+        const pcm = new Int16Array(u.buffer, 0, u.length >> 1);
+        const b = AC.createBuffer(1, pcm.length, +(d.mimeType.match(/rate=(\d+)/)?.[1] || 24000));
+        b.getChannelData(0).set(Float32Array.from(pcm, n => n/32768));
+        return b;
+      } catch(e){}
+    }
     return null;
   }
 
