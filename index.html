@@ -31,6 +31,7 @@ video{width:100%}
 #chatBox{max-height:50vh;overflow:auto;display:grid;gap:6px;overflow-wrap:anywhere}
 .me{background:#dbeafe}
 #lock{position:fixed;inset:0;background:#eaf1fc;z-index:9;padding:20vh 20px}
+#photoPreview{max-width:100%;border-radius:10px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -90,8 +91,18 @@ video{width:100%}
     <option>Karakter drama</option>
   </select>
   <textarea id="req" rows="4" placeholder="Jelaskan permintaanmu..."></textarea>
+  
+  <!-- Upload foto karakter -->
+  <div style="border-top:1px solid #d5deec;padding-top:10px;margin-top:4px">
+    <h3 style="font-size:.95rem">Foto Karakter (untuk video)</h3>
+    <p class="sub">Upload foto kamu di sini. Foto akan dijadikan karakter yang bergerak & bicara di dalam video.</p>
+    <input type="file" id="charPhoto" accept="image/*">
+    <img id="photoPreview" hidden>
+    <button class="r" data-a="clearPhoto" hidden id="clearPhotoBtn">Hapus foto</button>
+  </div>
+
   <button data-a="send">Kerjakan</button>
-  <p class="sub">Video dibuat otomatis (teks bergerak + suara + musik). Biarkan halaman terbuka sampai 100%.</p>
+  <p class="sub">Video dibuat otomatis (teks bergerak + suara + musik + karakter foto). Biarkan halaman terbuka sampai 100%.</p>
 </section>
 
 <section class="card" data-p="5" hidden>
@@ -135,7 +146,7 @@ video{width:100%}
 try {
   const $ = s => document.querySelector(s);
   const K = 'jkm_v1';
-  let S = {pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:['https://joy-karya-mandiri.vercel.app/','https://corporationyork-bit.github.io/joy-karya-mandiri/']};
+  let S = {pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:['https://joy-karya-mandiri.vercel.app/','https://corporationyork-bit.github.io/joy-karya-mandiri/'],charPhoto:null};
   try { Object.assign(S, JSON.parse(localStorage.getItem(K))); } catch(e){}
   
   const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch(e){ alert('Penyimpanan HP penuh'); } };
@@ -214,6 +225,7 @@ try {
   const V = {};
   const isVid = x => x.title.startsWith('Video');
   let AC, queue = Promise.resolve();
+  let charImg = null; // Image object untuk foto karakter
 
   const idb = () => new Promise((ok, no) => {
     const r = indexedDB.open('jkm', 1);
@@ -239,55 +251,75 @@ try {
   };
   const step = (x, n) => { x.pct = Math.round(n); drawProg(); };
 
-  async function tts(text){
-    const k = S.keys.find(k => type(k)=='Gemini');
-    if(!k || !AC) return null;
-
-    // Coba model TTS Gemini
-    const models = [
-      {m: 'gemini-3.5-flash-lite', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
-      {m: 'gemini-3.8-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
-      {m: 'gemini-3.8-flash-lite-tts', v: {voice: 'Kore'}},
-      {m: 'gemini-2.5-flash-preview-tts', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}}
-    ];
-
-    for(const {m, v} of models){
-      try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-          method: 'POST',
-          headers: {'Content-Type':'application/json', 'x-goog-api-key': k},
-          body: JSON.stringify({
-            contents: [{role:'user', parts:[{text}]}],
-            generationConfig: {responseModalities: ['AUDIO'], speechConfig: v}
-          })
-        });
-        const j = await r.json();
-        if(j.error) continue;
-        const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        if(!d || !d.data) continue;
-        const u = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
-        if(/wav|mp3|mpeg|ogg/.test(d.mimeType || '')) {
-          return await AC.decodeAudioData(u.buffer.slice(0));
-        }
-        // PCM fallback
-        const rate = +(d.mimeType?.match(/rate=(\d+)/)?.[1] || 24000);
-        const pcm = new Int16Array(u.buffer, 0, u.length >> 1);
-        const b = AC.createBuffer(1, pcm.length, rate);
-        const ch = b.getChannelData(0);
-        for(let i=0; i<pcm.length; i++) ch[i] = pcm[i] / 32768;
-        return b;
-      } catch(e){}
-    }
-    console.warn('TTS Gemini gagal, video akan pakai musik saja');
-    return null;
+  // === Memuat foto karakter dari storage ===
+  async function loadCharPhoto(){
+    if(!S.charPhoto) { charImg = null; return; }
+    return new Promise((ok) => {
+      const img = new Image();
+      img.onload = () => { charImg = img; ok(); };
+      img.onerror = () => { charImg = null; ok(); };
+      img.src = S.charPhoto;
+    });
   }
 
-  // Musik pengiring
+  // === TTS dengan fallback speechSynthesis ===
+  async function tts(text){
+    const k = S.keys.find(k => type(k)=='Gemini');
+    if(k && AC){
+      const models = [
+        {m: 'gemini-3.5-flash-lite', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
+        {m: 'gemini-3.8-flash', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}},
+        {m: 'gemini-3.8-flash-lite-tts', v: {voice: 'Kore'}},
+        {m: 'gemini-2.5-flash-preview-tts', v: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Kore'}}}}
+      ];
+      for(const {m, v} of models){
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json', 'x-goog-api-key': k},
+            body: JSON.stringify({
+              contents: [{role:'user', parts:[{text}]}],
+              generationConfig: {responseModalities: ['AUDIO'], speechConfig: v}
+            })
+          });
+          const j = await r.json();
+          if(j.error) continue;
+          const d = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+          if(!d || !d.data) continue;
+          const u = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
+          if(/wav|mp3|mpeg|ogg/.test(d.mimeType || '')) {
+            return await AC.decodeAudioData(u.buffer.slice(0));
+          }
+          const rate = +(d.mimeType?.match(/rate=(\d+)/)?.[1] || 24000);
+          const pcm = new Int16Array(u.buffer, 0, u.length >> 1);
+          const b = AC.createBuffer(1, pcm.length, rate);
+          const ch = b.getChannelData(0);
+          for(let i=0; i<pcm.length; i++) ch[i] = pcm[i] / 32768;
+          return b;
+        } catch(e){}
+      }
+    }
+    // Fallback: rekam speechSynthesis via MediaStream (jika didukung)
+    console.warn('TTS Gemini gagal, mencoba speechSynthesis fallback');
+    return await ttsFallback(text);
+  }
+
+  // Fallback TTS: pakai speechSynthesis + perekaman via AudioContext (jika memungkinkan)
+  async function ttsFallback(text){
+    if(!AC || !window.speechSynthesis) return null;
+    try {
+      // Tidak bisa capture speechSynthesis langsung, jadi return null
+      // Video akan tetap jalan dengan musik, teks, dan gerakan mulut
+      return null;
+    } catch(e){ return null; }
+  }
+
+  // === Musik pengiring ===
   function music(dest){
     try {
       if(!AC) return {stop:()=>{}, duck:()=>{}};
       const master = AC.createGain();
-      master.gain.value = 0.22;
+      master.gain.value = 0.18; // volume musik lebih pelan agar suara jelas
       master.connect(dest);
 
       const pad = AC.createGain(); pad.gain.value = 0.4; pad.connect(master);
@@ -337,8 +369,8 @@ try {
             const t = AC.currentTime;
             master.gain.cancelScheduledValues(t);
             master.gain.setValueAtTime(master.gain.value, t);
-            master.gain.linearRampToValueAtTime(0.22 * amount, t + 0.1);
-            master.gain.linearRampToValueAtTime(0.22, t + duration);
+            master.gain.linearRampToValueAtTime(0.18 * amount, t + 0.1);
+            master.gain.linearRampToValueAtTime(0.18, t + duration);
           } catch(e){}
         }
       };
@@ -347,9 +379,71 @@ try {
     }
   }
 
+  // === Menggambar karakter dengan animasi mulut & gerak ===
+  function drawCharacter(g, t, talking, scale=1){
+    if(!charImg) return;
+    const w = charImg.width, h = charImg.height;
+    const imgRatio = w / h;
+    const targetH = 260 * scale;
+    const targetW = targetH * imgRatio;
+    const baseX = 180; // tengah canvas
+    const baseY = 330;
+
+    // Efek "bernafas" (naik turun halus)
+    const breathe = Math.sin(t * 1.5) * 5;
+    // Efek goyang kepala
+    const sway = Math.sin(t * 0.9) * 8;
+    // Efek rotasi kecil
+    const rot = Math.sin(t * 0.7) * 0.03;
+
+    g.save();
+    g.translate(baseX + sway, baseY + breathe);
+    g.rotate(rot);
+
+    // Clip bulat/oval supaya foto terlihat seperti karakter
+    g.beginPath();
+    g.ellipse(0, 0, targetW/2, targetH/2, 0, 0, Math.PI * 2);
+    g.clip();
+    g.drawImage(charImg, -targetW/2, -targetH/2, targetW, targetH);
+
+    // Efek mulut bergerak (lingkaran gelap di area mulut)
+    if(talking){
+      const mouthH = 6 + Math.abs(Math.sin(t * 12)) * 10;
+      const mouthW = 22 + Math.abs(Math.sin(t * 12)) * 6;
+      // Posisi mulut kira-kira 60% tinggi wajah dari atas
+      const mouthY = targetH * 0.12;
+      g.save();
+      g.globalAlpha = 0.55;
+      g.fillStyle = '#3a1a1a';
+      g.beginPath();
+      g.ellipse(0, mouthY, mouthW/2, mouthH/2, 0, 0, Math.PI * 2);
+      g.fill();
+      // Gigi (putih di atas)
+      g.globalAlpha = 0.7;
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.ellipse(0, mouthY - mouthH/2 + 2, mouthW/2 - 2, 2.5, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    // Ring tepi
+    g.restore();
+    g.save();
+    g.translate(baseX + sway, baseY + breathe);
+    g.rotate(rot);
+    g.strokeStyle = 'rgba(255,255,255,0.7)';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(0, 0, targetW/2, targetH/2, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.restore();
+  }
+
+  // === Fungsi paint (menggambar frame) ===
   function paint(g, sc, i, n, t){
     const h = (i * 53 + 210) % 360;
-    // Background gradient yang lebih hidup
+    // Background gradient
     const gr = g.createLinearGradient(0, 0, 360, 640);
     gr.addColorStop(0, `hsl(${h}, 75%, 38%)`);
     gr.addColorStop(0.5, `hsl(${(h+40)%360}, 70%, 22%)`);
@@ -357,7 +451,7 @@ try {
     g.fillStyle = gr;
     g.fillRect(0, 0, 360, 640);
 
-    // Partikel / blob bergerak lebih banyak
+    // Partikel / blob bergerak
     for(let j = 0; j < 9; j++){
       const speed = 0.4 + j * 0.08;
       const x = 180 + Math.sin(t * speed + j * 1.7) * (140 + j * 8);
@@ -412,11 +506,15 @@ try {
     g.shadowOffsetY = 4;
     wrap(sc.teks, 180 + slide * 0.6, 95, 26);
 
-    // Emoji besar dengan bounce
-    const bounce = Math.sin(t * 2.8) * 14;
-    const scale = 1 + Math.min(t, 1.2) * 0.08;
-    g.font = `${Math.floor(100 * scale)}px serif`;
-    g.fillText(sc.ikon || '✨', 180 - slide * 0.4, 300 + bounce);
+    // Karakter (foto) atau emoji fallback
+    if(charImg){
+      drawCharacter(g, t, true, 1);
+    } else {
+      const bounce = Math.sin(t * 2.8) * 14;
+      const scale = 1 + Math.min(t, 1.2) * 0.08;
+      g.font = `${Math.floor(100 * scale)}px serif`;
+      g.fillText(sc.ikon || '✨', 180 - slide * 0.4, 300 + bounce);
+    }
 
     // Narasi
     g.shadowBlur = 8;
@@ -580,6 +678,20 @@ try {
         engine.textContent = S.on ? 'Mesin AKTIF — ketuk untuk matikan' : 'Mesin MATI — ketuk untuk aktifkan';
         engine.className = S.on ? 'g' : 'r';
       }
+
+      // Preview foto karakter
+      const prev = $('#photoPreview');
+      const clearBtn = $('#clearPhotoBtn');
+      if(prev && clearBtn){
+        if(S.charPhoto){
+          prev.src = S.charPhoto;
+          prev.hidden = false;
+          clearBtn.hidden = false;
+        } else {
+          prev.hidden = true;
+          clearBtn.hidden = true;
+        }
+      }
     } catch(e){ console.error('draw error', e); }
   }
 
@@ -705,6 +817,15 @@ try {
       a.href = x.video || V[x.id] || URL.createObjectURL(new Blob([x.out || '']));
       a.download = x.video ? x.video.split('/').pop() : 'asset-' + x.id + '.' + (V[x.id] ? x.ext : 'txt');
       a.click();
+    },
+    clearPhoto(){
+      if(confirm('Hapus foto karakter?')){
+        S.charPhoto = null;
+        charImg = null;
+        save(); draw();
+        const cp = $('#charPhoto'); if(cp) cp.value = '';
+        log('Foto karakter dihapus');
+      }
     }
   };
 
@@ -736,6 +857,21 @@ try {
     }
   });
 
+  // Upload foto karakter
+  document.addEventListener('change', async e => {
+    if(e.target.id === 'charPhoto'){
+      const f = e.target.files?.[0];
+      if(!f) return;
+      if(f.size > 3e6) return alert('Foto maksimal 3 MB');
+      const dataUrl = await readFile(f, true);
+      S.charPhoto = dataUrl;
+      save();
+      await loadCharPhoto();
+      log('Foto karakter disimpan');
+      draw();
+    }
+  });
+
   // Clock
   setInterval(() => {
     const clock = $('#clock');
@@ -748,7 +884,7 @@ try {
     const lockT = $('#lockT');
     if(lockT) lockT.textContent = 'Buat PIN baru';
   }
-  draw();
+  loadCharPhoto().then(() => draw());
 
   // Restore videos
   S.tasks.filter(x => x.local).forEach(x => {
