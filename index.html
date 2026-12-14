@@ -155,35 +155,39 @@ function speakScene(text){
   }catch(e){}
 }
 
-// SUARA PENGISI NARASI YANG MASUK KE AUDIO TRACK REKAMAN (GRATIS LOKAL)
+// DENYUT NARASI HANGAT (SOFT LOW-PASS) AGAR TIDAK TERDENGAR SEPERTI TIMOL
 function playNarrationAudio(dest, text, durationSec){
   const words = String(text || '').trim().split(/\s+/).filter(Boolean);
-  const syllables = Math.max(4, Math.min(24, words.length * 2));
-  const speakWindow = Math.max(1.5, durationSec * 0.72);
-  const stepSec = speakWindow / syllables;
+  const beats = Math.max(3, Math.min(14, words.length));
+  const speakWindow = Math.max(1.5, durationSec * 0.7);
+  const stepSec = speakWindow / beats;
   const timers = [];
 
-  for (let i = 0; i < syllables; i++) {
+  for (let i = 0; i < beats; i++) {
     const delayMs = Math.round(i * stepSec * 1000);
     const tId = setTimeout(() => {
       if (!AC || AC.state === 'closed') return;
       const now = AC.currentTime;
       const osc = AC.createOscillator();
+      const filter = AC.createBiquadFilter();
       const gain = AC.createGain();
-      const baseFreq = 165 + ((i * 19 + words.length * 7) % 65);
+      const freq = 115 + ((i * 11) % 36);
 
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.linearRampToValueAtTime(baseFreq * 1.08, now + Math.min(0.14, stepSec * 0.7));
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.09, now + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.08, stepSec * 0.85));
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(340, now);
 
-      osc.connect(gain);
+      gain.gain.setValueAtTime(0.0008, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.12, stepSec * 0.8));
+
+      osc.connect(filter);
+      filter.connect(gain);
       gain.connect(dest);
       osc.start(now);
-      osc.stop(now + Math.max(0.1, stepSec * 0.9));
+      osc.stop(now + Math.max(0.14, stepSec * 0.85));
     }, delayMs);
     timers.push(tId);
   }
@@ -191,13 +195,15 @@ function playNarrationAudio(dest, text, durationSec){
   return () => timers.forEach(id => clearTimeout(id));
 }
 
-// MUSIK LATAR (BGM) TERUS BERJALAN TERMASUK SAAT JEDA NARASI
+// MUSIK LATAR (BGM) HANGAT TERUS BERJALAN TERMASUK SAAT JEDA NARASI
 function music(dest){
- const vol=AC.createGain();vol.gain.value=.15;vol.connect(dest);
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=950;
+ const vol=AC.createGain();vol.gain.value=.22;
+ lp.connect(vol);vol.connect(dest);
  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];let n=0;
- const note=(f,len,v,wave)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=wave;o.frequency.value=f;g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(vol);o.start(t);o.stop(t+len+0.02)};
- const beat=()=>{const c=chords[(n>>3)%4];if(n%8==0){c.forEach(f=>note(f,3.4,.22,'sine'));note(c[0]/2,3,.3,'sine')}note(c[[0,1,2,1][n%4]]*2,.45,.2,'triangle');n++};
- beat();const iv=setInterval(beat,420);
+ const note=(f,len,v,wave)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=wave;o.frequency.value=f;g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(v,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(lp);o.start(t);o.stop(t+len+0.03)};
+ const beat=()=>{const c=chords[(n>>3)%4];if(n%8==0){c.forEach(f=>note(f,3.5,.24,'sine'));note(c[0]/2,3.2,.34,'sine')}note(c[[0,1,2,1][n%4]]*1.5,.5,.16,'sine');n++};
+ beat();const iv=setInterval(beat,450);
  return ()=>{clearInterval(iv);setTimeout(()=>{try{vol.disconnect()}catch(e){}},200)};
 }
 
@@ -252,7 +258,7 @@ function paintScene(g, img, textTitle, textNarrative, index, total, time) {
   g.fillText(`${index + 1}/${total} · JOY CORPORATION`, 180, 618);
 }
 
-// MESIN PEMBUAT VIDEO GRATIS (GERAK + SUARA NARASI REKAMAN + BGM LATAR SAAT JEDA)
+// MESIN PEMBUAT VIDEO GRATIS (GERAK + BGM LATAR HANGAT SAAT JEDA & NARASI)
 async function makeVideo(x, scenes) {
   if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
   if (AC.state === 'suspended') await AC.resume();
@@ -260,7 +266,7 @@ async function makeVideo(x, scenes) {
   const pics = [...$('#photos').files];
   if (pics.length === 0) throw Error('FOTO WAJIB DIISI! Silakan pilih foto aktor terlebih dahulu.');
 
-  log('Menyiapkan video, suara narasi & BGM latar...');
+  log('Menyiapkan video & audio latar...');
   const bitmaps = [];
   for (let i = 0; i < pics.length; i++) {
     bitmaps.push(await createImageBitmap(pics[i], { resizeWidth: 720 }));
