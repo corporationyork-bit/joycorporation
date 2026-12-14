@@ -3,41 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JOY KARYA MANDIRI</title>
+<title>JOY CORPORATION - Asset & Review</title>
 <link rel="manifest" href="manifest.json">
 <script>
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root {--bg: #060b14;--card: rgba(15, 23, 42, 0.85);--text: #f8fafc;--primary: #3b82f6;--success: #10b981;--danger: #ef4444;--border: rgba(255, 255, 255, 0.1);}
+:root {
+  --bg: #0b1120; --card: #151e32; --text: #f8fafc; --muted: #94a3b8;
+  --primary: #f59e0b; --primary-hover: #d97706;
+  --success: #10b981; --danger: #ef4444; --border: #1e293b;
+}
 *{box-sizing:border-box;margin:0;font-family:'Plus Jakarta Sans',sans-serif;}
-body{background:var(--bg);color:var(--text);padding:16px;max-width:640px;margin:auto;background-image:radial-gradient(circle at top right, rgba(59,130,246,0.15), transparent 40%);background-attachment:fixed;line-height:1.5;}
+body{background:var(--bg);color:var(--text);padding:16px;max-width:640px;margin:auto;line-height:1.5;}
 [hidden]{display:none!important}
-h1{font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
-h2{font-size:1.1rem;margin-bottom:8px;color:#fff;}
-.sub{color:#94a3b8;font-size:.85rem;}
-.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px;display:grid;gap:12px;animation:fadeIn 0.3s ease-out;}
-@keyframes fadeIn {from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+h1{font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:4px;letter-spacing:-0.5px;}
+h2{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:8px;}
+.sub{color:var(--muted);font-size:.85rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px;display:grid;gap:12px;animation:fadeIn 0.3s ease-out;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-.grid button{min-height:70px;background:#111c2e;color:#fff;border:1px solid var(--border);border-radius:12px;font-weight:600;transition:0.2s;}
+.grid button{min-height:60px;background:#1e293b;color:#fff;border:1px solid var(--border);border-radius:12px;font-weight:600;transition:0.2s;}
 .grid button:active{transform:scale(0.95);}
-.grid .on{background:var(--primary);border-color:var(--primary);box-shadow:0 0 15px rgba(59,130,246,0.4);}
+.grid .on{background:var(--primary);color:#000;border-color:var(--primary);}
 button,a.b,input,select,textarea{font:inherit;min-height:46px;border-radius:10px;padding:10px;outline:none;}
-button,a.b{border:0;background:var(--primary);color:#fff;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;display:flex;justify-content:center;align-items:center;}
+button,a.b{border:0;background:var(--primary);color:#000;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;display:flex;justify-content:center;align-items:center;transition:0.2s;}
+button:hover,a.b:hover{background:var(--primary-hover);}
 button:disabled{opacity:0.6;cursor:not-allowed;}
-.g{background:var(--success);}.o{background:#f59e0b;color:#000;}.r{background:var(--danger);}
-input,select,textarea{border:1px solid var(--border);background:#0b1324;color:#fff;width:100%;font-size:16px;}
+.g{background:var(--success)!important;color:#fff!important;}
+.o{background:#f59e0b!important;color:#000!important;}
+.r{background:var(--danger)!important;color:#fff!important;}
+input,select,textarea{border:1px solid var(--border);background:#0f172a;color:#fff;width:100%;font-size:15px;}
 input:focus,select:focus,textarea:focus{border-color:var(--primary);}
 .row{display:flex;gap:8px;flex-wrap:wrap;}.row>*{flex:1;}
-.item{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;gap:8px;overflow-wrap:anywhere;}
-.pre{white-space:pre-wrap;max-height:200px;overflow:auto;font-size:.85rem;background:#000;padding:10px;border-radius:8px;font-family:monospace;color:#a7f3d0;}
-progress{width:100%;height:10px;border-radius:5px;appearance:none;border:none;background:#111c2e;}
+.item{background:#0f172a;border:1px solid var(--border);border-radius:12px;padding:14px;display:grid;gap:10px;overflow-wrap:anywhere;}
+.pre{white-space:pre-wrap;max-height:200px;overflow:auto;font-size:.85rem;background:#000;padding:12px;border-radius:8px;font-family:monospace;color:#a7f3d0;}
+progress{width:100%;height:10px;border-radius:5px;appearance:none;border:none;background:#1e293b;}
 progress::-webkit-progress-value{background:var(--primary);border-radius:5px;}
-video{width:100%;border-radius:10px;border:1px solid var(--border);}
+video{width:100%;border-radius:10px;border:1px solid var(--border);background:#000;}
 #log{font:.75rem monospace;height:6em;overflow:auto;background:#000;padding:10px;border-radius:10px;color:#34d399;}
-#chatBox{max-height:50vh;overflow:auto;display:grid;gap:8px;}.item.pre.me{background:rgba(59,130,246,0.2);color:#fff;border-color:rgba(59,130,246,0.3);}
-#lock{position:fixed;inset:0;background:rgba(6,11,20,0.95);backdrop-filter:blur(5px);z-index:9;padding:20vh 20px;display:flex;justify-content:center;align-items:flex-start;}
+#chatBox{max-height:50vh;overflow:auto;display:grid;gap:8px;}
+.item.pre.me{background:#1e3a8a;color:#fff;border-color:#1d4ed8;}
+#lock{position:fixed;inset:0;background:rgba(11,17,32,0.95);backdrop-filter:blur(8px);z-index:9;padding:20vh 20px;display:flex;justify-content:center;align-items:flex-start;}
 #toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;width:90%;max-width:400px;pointer-events:none;display:flex;flex-direction:column;gap:10px;}
 .toast{background:var(--card);border:1px solid var(--border);color:#fff;padding:12px;border-radius:10px;text-align:center;font-weight:600;animation:slideDown 0.3s;}
 @keyframes slideDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
@@ -45,45 +53,49 @@ video{width:100%;border-radius:10px;border:1px solid var(--border);}
 </head>
 <body>
 <div id="toast-container"></div>
-<div id="lock"><div class="card"><h2 id="lockT" style="text-align:center">🔐 PIN</h2><input id="pin" type="password" inputmode="numeric" style="text-align:center;font-size:20px;letter-spacing:5px;"><button data-a="unlock">Masuk</button><button class="o" data-a="forgot">Lupa PIN</button></div></div>
+<div id="lock"><div class="card"><h2 id="lockT" style="text-align:center;color:var(--primary)">PIN AKSES</h2><input id="pin" type="password" inputmode="numeric" style="text-align:center;font-size:24px;letter-spacing:5px;"><button data-a="unlock">Buka Sistem</button><button class="o" data-a="forgot">Reset PIN</button></div></div>
 
-<div class="card"><h1>JOY KARYA MANDIRI</h1><p class="sub">Turn money into assets.</p><b class="sub" id="clock" style="color:var(--primary)"></b></div>
+<div class="card" style="text-align:center;">
+  <h1>JOY CORPORATION</h1>
+  <p class="sub" style="font-style:italic;">"Kami ada karena kamu Ade"</p>
+  <b class="sub" id="clock" style="color:var(--primary);margin-top:8px;display:block;"></b>
+</div>
 <nav class="grid" id="nav"></nav>
 
-<section class="card" data-p="1"><h2>🔗 URL</h2><div id="urls"></div><input id="url" type="url" placeholder="https://..."><button data-a="addUrl">+ Tambah URL</button></section>
-<section class="card" data-p="2" hidden><h2>📦 Asset</h2><div id="assets"></div></section>
-<section class="card" data-p="3" hidden><h2>⚙️ Setelan</h2><button id="engine" data-a="engine"></button><div class="row"><input id="newPin" type="password" placeholder="PIN baru"><button data-a="pin">Ganti</button></div><div class="row"><input id="key" type="password" placeholder="API Key"><button data-a="addKey">Simpan</button></div><div id="keys" style="display:grid;gap:8px;"></div><button class="r" data-a="reset" style="margin-top:10px;">Reset Data</button></section>
-<section class="card" data-p="4" hidden><h2>🚀 Request</h2><select id="fmt" onchange="updatePlaceholder()"></select><textarea id="req" rows="3" placeholder="Jelaskan permintaan..."></textarea><label style="color:#94a3b8;font-size:0.85rem;font-weight:600;">Foto Wajib untuk video<input type="file" id="photos" accept="image/*" multiple style="margin-top:8px;background:#0b1324;border:1px dashed var(--border);padding:10px;cursor:pointer;"></label><button data-a="send" id="btnSend">Kerjakan</button></section>
-<section class="card" data-p="5" hidden><h2>💬 Chat</h2><div id="chatBox"></div><textarea id="msg" rows="2" placeholder="Tulis pesan..."></textarea><input type="file" id="file" accept="image/*,.txt"><div class="row"><button data-a="chat">Kirim</button><button class="g" data-a="mic">🎤</button><button class="o" data-a="speak">🔊</button><button class="r" data-a="clearChat">🗑️</button></div></section>
-<section class="card" data-p="6" hidden><h2>🛠️ Fix</h2><div id="fix"></div></section>
-<section class="card"><h2>📊 Progres</h2><div id="live" style="display:flex;justify-content:center;"></div><div id="prog"></div></section>
-<section class="card"><h2>📝 Log</h2><div id="log"></div><button class="r" data-a="clearLog">Hapus Log</button></section>
-<section class="card"><h2>✅ Review</h2><div id="review"></div></section>
+<section class="card" data-p="1"><h2>🔗 Penyimpanan URL</h2><div id="urls"></div><input id="url" type="url" placeholder="https://..."><button data-a="addUrl">+ Tambah URL</button></section>
+<section class="card" data-p="2" hidden><h2>📦 Asset & Arsip</h2><div id="assets"></div></section>
+<section class="card" data-p="3" hidden><h2>⚙️ Setelan Sistem</h2><button id="engine" data-a="engine"></button><div class="row"><input id="newPin" type="password" placeholder="PIN baru"><button data-a="pin">Ganti</button></div><div class="row"><input id="key" type="password" placeholder="API Key (Gemini/HF)"><button data-a="addKey">Simpan</button></div><div id="keys" style="display:grid;gap:8px;"></div><button class="r" data-a="reset" style="margin-top:10px;">Reset Data (Hapus Semua)</button></section>
+<section class="card" data-p="4" hidden><h2>🚀 Request Produksi</h2><select id="fmt" onchange="updatePlaceholder()"></select><textarea id="req" rows="3" placeholder="Jelaskan permintaan..."></textarea><label style="color:var(--muted);font-size:0.85rem;font-weight:600;margin-top:8px;display:block;">Foto Aktor (Wajib untuk Video)<input type="file" id="photos" accept="image/*" multiple style="margin-top:8px;background:#0f172a;border:1px dashed var(--primary);padding:10px;cursor:pointer;"></label><button data-a="send" id="btnSend" style="margin-top:8px;">Mulai Produksi</button></section>
+<section class="card" data-p="5" hidden><h2>💬 Chat Agency AI</h2><div id="chatBox"></div><textarea id="msg" rows="2" placeholder="Tulis pesan..."></textarea><input type="file" id="file" accept="image/*,.txt"><div class="row"><button data-a="chat">Kirim</button><button class="g" data-a="mic">🎤 Suara</button><button class="o" data-a="speak">🔊 Bacakan</button><button class="r" data-a="clearChat">Hapus</button></div></section>
+<section class="card" data-p="6" hidden><h2>🛠️ Maintenance</h2><div id="fix"></div></section>
+<section class="card"><h2>📊 Progres Mesin</h2><div id="live" style="display:flex;justify-content:center;"></div><div id="prog"></div></section>
+<section class="card"><h2>📝 Log Aktivitas</h2><div id="log"></div><button class="r" data-a="clearLog" style="margin-top:8px;">Hapus Log</button></section>
+<section class="card"><h2>✅ Persetujuan & Revisi</h2><div id="review"></div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=s=>document.querySelector(s),K='jkm_v1_final';
-let S={pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:['https://joy-karya-mandiri.vercel.app/']};
+const $=s=>document.querySelector(s),K='joy_corp_final_v2'; // versi baru
+let S={pin:'',keys:[],tasks:[],chat:[],log:[],on:true,urls:['https://corporationyork-bit.github.io/joycorporation/']};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const log=t=>{S.log=[new Date().toLocaleTimeString('id-ID')+' '+t,...S.log].slice(0,50);save();draw()};
 function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;$('#toast-container').appendChild(e);setTimeout(()=>e.remove(),3000);}
 
-const RULES='Kamu agency JOY KARYA MANDIRI. Jawab dalam bahasa Indonesia. Gunakan pendekatan psikologi: empati, validasi perasaan, hook emosional, solusi konkret.';
-const F=['Video pendek 7 adegan','Video series 10 adegan','Video panjang 14 adegan','Request produk'];
+const RULES='Kamu adalah AI Agency JOY CORPORATION. Jawab dalam bahasa Indonesia. Gunakan pendekatan bisnis dan psikologi: empati, validasi, hook emosional, dan solusi konkret.';
+const F=['Video pendek 7 adegan','Video series 10 adegan','Video panjang 14 adegan','Request produk digital'];
 $('#fmt').innerHTML=F.map(x=>`<option>${x}</option>`).join('');
 $('#nav').innerHTML=['URL','Asset','Setelan','Request','Chat','Fix'].map((n,i)=>`<button data-a="tab" data-i="${i+1}" class="${i?'':'on'}">${i+1}<br><span style="font-size:0.7rem">${n}</span></button>`).join('');
 
 window.updatePlaceholder = () => {
-  $('#req').placeholder = $('#fmt').value.startsWith('Video') ? "Kosongkan untuk tema Psikologi, atau ketik topik spesifik..." : "Jelaskan detail produk...";
+  $('#req').placeholder = $('#fmt').value.startsWith('Video') ? "Kosongkan untuk topik standar, atau ketik topik khusus..." : "Jelaskan detail produk digital yang diinginkan...";
 };
 updatePlaceholder();
 
 const type=k=>/^(AIza|AQ\.)/.test(k)?'Gemini':k.startsWith('gsk_')?'Groq':k.startsWith('hf_')?'HuggingFace':'';
 
 async function ai(msgs,img){
- if(!S.keys.length)throw Error('Masukkan API key!');
+ if(!S.keys.length)throw Error('Masukkan API key di menu Setelan!');
  for(const k of S.keys){const t=type(k);try{
   let url,head={'Content-Type':'application/json'},body;
   if(t=='Gemini'){url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';head['x-goog-api-key']=k;body={systemInstruction:{parts:[{text:RULES}]},contents:msgs.map((m,i)=>({role:m.r=='ai'?'model':'user',parts:[{text:m.t},...(img&&i==msgs.length-1?[{inlineData:img}]:[])]}))}}
@@ -93,15 +105,16 @@ async function ai(msgs,img){
   const out=t=='Gemini'?j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join(''):j.choices?.[0]?.message?.content;
   if(out)return out;
  }catch(e){}}
- throw Error('Semua API Key gagal.');
+ throw Error('Semua API Key gagal atau limit.');
 }
 
 const V={};let AC,queue=Promise.resolve();
-const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('jkm',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('joycorp',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const putV=async(id,b)=>{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(b,id);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
 const getV=async id=>{const d=await idb();return new Promise(ok=>{const r=d.transaction('v').objectStore('v').get(id);r.onsuccess=()=>ok(r.result)})};
 const step=(x,n)=>{x.pct=Math.round(n);drawProg()};
 
+// FUNGSI SUARA (TTS)
 async function tts(text){
  const k=S.keys.find(k=>type(k)=='Gemini');if(!k)return null;
  for(const m of ['gemini-3.8-flash-lite-tts','gemini-3.1-flash-tts-preview'])try{
@@ -113,6 +126,14 @@ async function tts(text){
   b.getChannelData(0).set(Float32Array.from(pcm,n=>n/32768));return b
  }catch(e){}
  return null}
+
+// FUNGSI MUSIK (BGM)
+function music(dest){
+ const vol=AC.createGain();vol.gain.value=.12;vol.connect(dest);
+ const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];let n=0;
+ const note=(f,len,v,type)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(vol);o.start(t);o.stop(t+len)};
+ const beat=()=>{const c=chords[(n>>3)%4];if(n%8==0){c.forEach(f=>note(f,3.4,.25,'sine'));note(c[0]/2,3,.35,'sine')}note(c[[0,1,2,1][n%4]]*2,.45,.22,'triangle');n++};
+ beat();const iv=setInterval(beat,420);return ()=>{clearInterval(iv);vol.disconnect()}}
 
 function bufferToWav(buffer) {
   let numOfChan = buffer.numberOfChannels, length = buffer.length * numOfChan * 2 + 44, bufferArr = new ArrayBuffer(length), view = new DataView(bufferArr), channels = [], i, sample, offset = 0, pos = 0;
@@ -137,7 +158,7 @@ async function hfLipSync(imageBlob, audioBlob) {
   throw Error('Gagal ambil URL HF');
 }
 
-// FUNGSI RENDER: MURNI FOTO (TANPA EMOJI SAMA SEKALI)
+// FUNGSI RENDER GAMBAR
 function paint(g, img, textTitle, textNarrative, index, total, time) {
   g.fillStyle = '#000'; g.fillRect(0, 0, 360, 640); 
   if(img) {
@@ -150,14 +171,14 @@ function paint(g, img, textTitle, textNarrative, index, total, time) {
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
   wrap(textTitle, 180, 110, 28);
   wrap(textNarrative, 180, 440, 18);
-  g.shadowColor = 'transparent'; g.font = '14px sans-serif'; g.fillText(`${index+1}/${total} · JOY KARYA MANDIRI`, 180, 618);
+  g.shadowColor = 'transparent'; g.font = '14px sans-serif'; g.fillText(`${index+1}/${total} · JOY CORPORATION`, 180, 618);
 }
 
+// MESIN PEMBUAT VIDEO (DENGAN SUARA)
 async function makeVideo(x, scenes) {
   const pics = [...$('#photos').files];
-  if (pics.length === 0) throw Error('FOTO WAJIB DIISI! Silakan pilih foto terlebih dahulu.');
+  if (pics.length === 0) throw Error('FOTO WAJIB DIISI! Silakan pilih foto aktor terlebih dahulu.');
 
-  // 1. Coba Lip-Sync (Jika ada API HF)
   if (S.keys.some(k => type(k) === 'HuggingFace') && scenes.length > 0) {
     try {
       log('Proses Lip-Sync...');
@@ -169,38 +190,69 @@ async function makeVideo(x, scenes) {
     } catch(e) { log('HF Gagal: ' + e.message + '. Lanjut ke mode foto.'); }
   }
 
-  // 2. Canvas (FOTO BERGERAK, TANPA EMOJI)
-  log('Membuat video dari foto (sinematik)...');
+  log('Membuat video sinematik...');
+  // 1. Siapkan Audio
   const audio = [];
-  for(let i=0; i<scenes.length; i++) audio.push(await tts(scenes[i].narasi));
+  for(let i=0; i<scenes.length; i++) {
+    const buf = await tts(scenes[i].narasi);
+    audio.push(buf);
+    step(x, 10 + (i / scenes.length) * 30);
+  }
 
-  const filePics = [...$('#photos').files];
   const bitmaps = [];
-  for(let i=0; i<filePics.length; i++) bitmaps.push(await createImageBitmap(filePics[i], {resizeWidth: 720}));
+  for(let i=0; i<pics.length; i++) bitmaps.push(await createImageBitmap(pics[i], {resizeWidth: 720}));
 
   const c = document.createElement('canvas'); c.width = 360; c.height = 640;
   const g = c.getContext('2d'); c.style.cssText = 'width:180px;margin:auto;display:block;border-radius:12px;border:2px solid var(--primary)';
   $('#live').replaceChildren(c); paint(g, bitmaps[0], scenes[0].teks, scenes[0].narasi, 0, scenes.length, 0);
   
-  await AC.resume(); const dest = AC.createMediaStreamDestination(), stream = c.captureStream(24);
-  stream.addTrack(dest.stream.getAudioTracks()[0]);
-  const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '' });
-  const parts = []; rec.ondataavailable = e => parts.push(e.data); const done = new Promise(ok => rec.onstop = ok);
-  rec.start(1000);
+  await AC.resume();
+  const dest = AC.createMediaStreamDestination();
+  const stream = c.captureStream(24);
+  stream.addTrack(dest.stream.getAudioTracks()[0]); // GABUNGKAN AUDIO KE STREAM
   
+  const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
+  const parts = []; 
+  rec.ondataavailable = e => parts.push(e.data); 
+  const done = new Promise(ok => rec.onstop = ok);
+  
+  rec.start(1000);
+  const stopMusic = music(dest); // Nyalakan musik latar
+
+  // 2. Loop Render Video + Mainkan Suara
   for(let i=0; i<scenes.length; i++) {
-    const a = audio[i], dur = a ? a.duration + 0.5 : 4, t0 = performance.now();
-    if(a) { const src = AC.createBufferSource(); src.buffer = a; src.connect(dest); src.start(); }
-    await new Promise(ok => { const iv = setInterval(() => {
-      const t = (performance.now() - t0) / 1000;
-      paint(g, bitmaps[i % bitmaps.length], scenes[i].teks, scenes[i].narasi, i, scenes.length, t);
-      if(t >= dur) { clearInterval(iv); ok(); }
-    }, 42); });
+    const a = audio[i];
+    const dur = a ? a.duration + 0.5 : 4; // Durasi video ngikutin suara
+    const t0 = performance.now();
+    
+    if(a) { 
+      const src = AC.createBufferSource(); 
+      src.buffer = a; 
+      src.connect(dest); // Suara TTS dimasukkan ke rekaman
+      src.connect(AC.destination); // Suara TTS didengar saat proses (opsional)
+      src.start(); 
+    }
+    
+    await new Promise(ok => { 
+      const iv = setInterval(() => {
+        const t = (performance.now() - t0) / 1000;
+        paint(g, bitmaps[i % bitmaps.length], scenes[i].teks, scenes[i].narasi, i, scenes.length, t);
+        if(t >= dur) { clearInterval(iv); ok(); }
+      }, 42); 
+    });
+    step(x, 40 + ((i+1) / scenes.length) * 50);
   }
-  rec.stop(); await done;
-  const blob = new Blob(parts, { type: 'video/webm' });
-  await putV(x.id, blob); V[x.id] = URL.createObjectURL(blob);
-  x.local = true; x.ext = 'webm';
+  
+  stopMusic();
+  rec.stop(); 
+  await done;
+  
+  const blob = new Blob(parts, { type: mime });
+  await putV(x.id, blob); 
+  V[x.id] = URL.createObjectURL(blob);
+  x.local = true; 
+  x.ext = mime.includes('mp4') ? 'mp4' : 'webm';
 }
 
 async function work(x, prompt) {
@@ -208,7 +260,7 @@ async function work(x, prompt) {
   const run = async () => { try {
     if(x.title.startsWith('Video')) {
       const n = +(x.title.match(/(\d+) adegan/)?.[1] || 7);
-      const finalPrompt = `Tema: Psikologi.\nTopik: ${x.req || 'Umum'}\nBalas HANYA array JSON berisi ${n} adegan: [{"teks":"judul di layar","narasi":"maksimal 25 kata"}]`;
+      const finalPrompt = `Tema Bisnis/Psikologi.\nTopik: ${x.req || 'Umum'}\nBalas HANYA array JSON berisi ${n} adegan: [{"teks":"judul di layar","narasi":"maksimal 25 kata"}]`;
       const out = await ai([{r:'me', t:finalPrompt}]);
       const sc = JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']')+1));
       x.out = sc.map((a,i) => `Adegan ${i+1}: ${a.teks}\n${a.narasi}`).join('\n\n');
@@ -222,7 +274,7 @@ async function work(x, prompt) {
 }
 
 const P={gagal:[0,'Gagal'],kerja:[40,'Proses'],cek:[80,'Cek'],revisi:[50,'Revisi'],ok:[100,'OK']};
-function card(x,btn){return `<div class="item"><b>${esc(x.title)}</b><span class="sub">${P[x.s][1]}</span>${x.video||V[x.id]?`<video controls playsinline src="${esc(x.video||V[x.id])}"></video>`:''}<details><summary style="color:var(--primary);cursor:pointer;font-weight:600;">Detail</summary><div class="pre">${esc(x.out||x.err||x.req)}</div></details><div class="row">${btn.map(([a,l,c])=>`<button class="${c}" data-a="${a}" data-i="${esc(x.id)}">${l}</button>`).join('')}</div></div>`}
+function card(x,btn){return `<div class="item"><b>${esc(x.title)}</b><span class="sub">${P[x.s][1]}</span>${x.video||V[x.id]?`<video controls playsinline src="${esc(x.video||V[x.id])}"></video>`:''}<details><summary style="color:var(--primary);cursor:pointer;font-weight:600;margin-top:8px;">Lihat Detail Naskah</summary><div class="pre">${esc(x.out||x.err||x.req)}</div></details><div class="row" style="margin-top:8px;">${btn.map(([a,l,c])=>`<button class="${c}" data-a="${a}" data-i="${esc(x.id)}">${l}</button>`).join('')}</div></div>`}
 const list=(s,b)=>S.tasks.filter(x=>!x.del&&s.includes(x.s)).map(x=>card(x,b)).join('')||'<p class="sub">Kosong.</p>';
 
 function drawProg(){$('#prog').innerHTML=S.tasks.filter(x=>!x.del&&x.s!='ok').map(x=>{const n=x.s=='cek'?100:x.pct??P[x.s][0];return `<div style="margin-bottom:10px;">${esc(x.title)} (${n}%)<progress max="100" value="${n}"></progress></div>`}).join('')||'<p class="sub">Kosong.</p>'}
@@ -230,18 +282,18 @@ function drawProg(){$('#prog').innerHTML=S.tasks.filter(x=>!x.del&&x.s!='ok').ma
 function draw(){
  $('#urls').innerHTML=S.urls.map((u,i)=>`<div class="item">${esc(u)}<div class="row"><a class="b g" href="${esc(u)}" target="_blank">Buka</a><button class="r" data-a="delUrl" data-i="${i}">Hapus</button></div></div>`).join('')||'<p class="sub">Kosong.</p>';
  $('#assets').innerHTML=list(['ok'],[['dl','Download','g'],['del','Hapus','r']]);
- $('#review').innerHTML=S.tasks.filter(x=>!x.del&&['cek','gagal'].includes(x.s)).map(x=>card(x,x.s=='gagal'?[['redo','Ulangi','o'],['del','Hapus','r']]:[['ok','Approve','g'],['rev','Revisi','o'],['del','Hapus','r']])).join('')||'<p class="sub">Kosong.</p>';
+ $('#review').innerHTML=S.tasks.filter(x=>!x.del&&['cek','gagal'].includes(x.s)).map(x=>card(x,x.s=='gagal'?[['redo','Ulangi','o'],['del','Hapus','r']]:[['ok','Setujui','g'],['rev','Revisi','o'],['del','Hapus','r']])).join('')||'<p class="sub">Kosong.</p>';
  $('#fix').innerHTML=list(['revisi'],[['redo','Perbaiki','o'],['del','Hapus','r']]);
  drawProg();
  $('#log').innerHTML=S.log.map(esc).join('<br>');
  $('#keys').innerHTML=S.keys.map((k,i)=>`<div class="row item">${type(k)} ••••${esc(k.slice(-4))}<button class="r" data-a="delKey" data-i="${i}">Hapus</button></div>`).join('');
  $('#chatBox').innerHTML=S.chat.map(m=>`<div class="item pre ${m.r}">${esc(m.t)}</div>`).join('');
- $('#engine').textContent=S.on?'Mesin AKTIF':'Mesin MATI';$('#engine').className=S.on?'g':'r';
+ $('#engine').textContent=S.on?'Mesin AKTIF (Klik Matikan)':'Mesin MATI (Klik Aktifkan)';$('#engine').className=S.on?'g':'r';
 }
 
 const act={
  unlock(){const v=$('#pin').value;if(!S.pin){if(v.length<4)return toast('Min 4 angka');S.pin=v;save()}if(v!=S.pin)return toast('PIN salah');$('#lock').hidden=true},
- forgot(){if(confirm('Reset PIN?')){S.pin='';S.keys=[];localStorage.removeItem(K);location.reload()}},
+ forgot(){if(confirm('Reset PIN dan API Key?')){S.pin='';S.keys=[];localStorage.removeItem(K);location.reload()}},
  addUrl(){let u=$('#url').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;S.urls.push(u);$('#url').value='';log('URL ditambah')},
  delUrl(i){if(confirm('Hapus?')){S.urls.splice(i,1);log('URL dihapus')}},
  tab(i){document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!=i);document.querySelectorAll('#nav button').forEach(e=>e.classList.toggle('on',e.dataset.i==i))},
@@ -249,16 +301,16 @@ const act={
  pin(){const v=$('#newPin').value;if(v.length<4)return toast('Min 4 angka');S.pin=v;$('#newPin').value='';log('PIN diganti');toast('PIN diganti')},
  addKey(){const k=$('#key').value.trim();if(!type(k))return toast('Key tidak valid');S.keys.push(k);$('#key').value='';log('Key disimpan');toast('Key disimpan')},
  delKey(i){S.keys.splice(i,1);log('Key dihapus')},
- reset(){if(confirm('Hapus semua?')){localStorage.removeItem(K);location.reload()}},
+ reset(){if(confirm('Hapus semua data di HP ini?')){localStorage.removeItem(K);location.reload()}},
  async send(){
   const q=$('#req').value.trim(), f=$('#fmt').value;
-  if(f==='Request produk' && !q) return toast('Wajib isi detail produk!');
+  if(f==='Request produk digital' && !q) return toast('Wajib isi detail produk!');
   if(!$('#photos').files.length && f.startsWith('Video')) return toast('FOTO WAJIB DIISI!');
   
   const btn=$('#btnSend'); btn.disabled=true; btn.textContent='⏳ Memproses...';
   const x={id:'t'+Date.now(),title:f.startsWith('Video')?(q?`${f}: ${q.slice(0,20)}`:f):`${f}: ${q.slice(0,30)}`,req:q,date:new Date().toLocaleString('id-ID'),s:'kerja'};
   S.tasks.unshift(x);$('#req').value='';
-  try{await work(x,q)}finally{btn.disabled=false;btn.textContent='Kerjakan'}
+  try{await work(x,q)}finally{btn.disabled=false;btn.textContent='Mulai Produksi'}
  },
  async chat(){const f=$('#file').files[0];let t=$('#msg').value.trim(),img;if(!t&&!f)return;
   if(f){if(f.size>4e6)return toast('Maks 4MB');if(f.type.startsWith('image/'))img={mimeType:f.type,data:(await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)})).split(',')[1]};else t+='\n\nIsi file:\n'+(await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsText(f)}))}
@@ -269,7 +321,7 @@ const act={
  speak(){const m=[...S.chat].reverse().find(m=>m.r=='ai');if(!m)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m.t);u.lang='id-ID';speechSynthesis.speak(u)},
  clearChat(){if(confirm('Hapus chat?')){S.chat=[];log('Chat dihapus')}},
  clearLog(){S.log=[];save();draw()},
- ok(i,x){x.s='ok';log('OK: '+x.title)},
+ ok(i,x){x.s='ok';log('Setujui: '+x.title)},
  rev(i,x){const n=prompt('Revisi apa?');if(n){x.note=n;x.s='revisi';log('Revisi: '+x.title);return act.redo(i,x)}},
  async redo(i,x){await work(x,`Perbaiki: ${x.req}\nCatatan: ${x.note||'-'}\nHasil lama:\n${x.out||'-'}`)},
  del(i,x){if(confirm('Hapus?')){x.del=true;log('Dihapus')}},
