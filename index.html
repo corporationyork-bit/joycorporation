@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JOY KARYA MANDIRI Studio Otomatis v4.0</title>
+<title>JOY KARYA MANDIRI Studio Otomatis v4.1</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1E3A5F">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -85,7 +85,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 </head>
 <body>
 
-<div id="appLockOverlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+<div id="appLockOverlay" class="lock-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lock-card">
     <h2 id="lockTitle">Masuk ke JOY KARYA MANDIRI Studio</h2>
     <div class="st">Masukkan PIN keamanan untuk membuka aplikasi.</div>
@@ -124,7 +124,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 
     <div class="sub-box" data-sec-id="rules_text">
       <div class="sec-hd" onclick="toggleRulesSection('rules_text')">
-        <h4>Peraturan Agency (v4.0)</h4>
+        <h4>Peraturan Agency (v4.1)</h4>
         <span class="sec-toggle is-on" id="secBadge_rules_text" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_rules_text">
@@ -205,7 +205,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 
     <div class="sub-box" data-sec-id="ganti_pin">
       <div class="sec-hd" onclick="toggleRulesSection('ganti_pin')">
-        <h4>2. Ganti PIN</h4>
+        <h4>2. Ganti PIN &amp; Kunci Layar</h4>
         <span class="sec-toggle is-on" id="secBadge_ganti_pin" aria-label="toggle"><span class="dot"></span></span>
       </div>
       <div class="sec-body" id="secBody_ganti_pin" style="display:flex;flex-direction:column;gap:8px">
@@ -215,6 +215,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
         <input id="mConfirmPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN baru" autocomplete="off">
         <div class="ac">
           <button type="button" class="g" onclick="changePinFromRules()">Simpan PIN Baru</button>
+          <button type="button" onclick="manualLockScreen()">Kunci Layar Sekarang</button>
         </div>
         <div id="mPinStatus" class="st"></div>
       </div>
@@ -285,7 +286,7 @@ ol{padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
 <div class="w">
   <div class="top">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <h1>JOY KARYA MANDIRI Studio <button type="button" id="btnAgencyOpen" class="pill" style="border:none;cursor:pointer" onclick="openAgencyRulesGate()">v4.0 Agency</button></h1>
+      <h1>JOY KARYA MANDIRI Studio <button type="button" id="btnAgencyOpen" class="pill" style="border:none;cursor:pointer" onclick="openAgencyRulesGate()">v4.1 Agency</button></h1>
     </div>
     <p>Agency AI JOY KARYA MANDIRI bekerja otomatis dengan riset tema, gerbang persetujuan wajib, mode standby, dan penutup ucapan terima kasih.</p>
   </div>
@@ -917,7 +918,7 @@ const GROQ_MODEL='openai/gpt-oss-120b';
 const MODEL_TEXT=['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.6-flash','gemini-3.8-flash'];
 const MODEL_TTS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
 
-let items=[],urls={},thumbUrls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='review',used=[];
+let items=[],urls={},thumbUrls={},auto=false,running=false,AC=null,wake=null,errRun=0,fil='all',used=[];
 let chatHistory=[],attachments=[],auditLog=[],playbook=[];
 let liveActive=false,speechRec=null,liveSpeaking=false;
 let lastActionTs=Date.now(),secLevel=1;
@@ -993,7 +994,7 @@ function recordAudit(actor,action,detail,approvedFlag=null){
 
 function escalateDefense(reason){
   lastActionTs=Date.now();
-  const aman=/^(StartEngine|StopEngine|BatchFullVideo|Owner|AppUnlock|ForgotPinReset|ChangePin|ResetApp|RefreshBarcode|DownloadAppPackage|SaveSettings|ChangeFormatMode|ChangeVisualStyle|ChangeTheme|ApproveItem|RejectItem|RequestRevision|DeleteItem|ExportReport|HourlyOptimize|ManualOptimize|ProactiveAdvice|ChatReply|QueueDraftFromChat|WrongAppPin|WrongRulesPin)$/i.test(String(reason||''));
+  const aman=/^(StartEngine|StopEngine|BatchFullVideo|Owner|AppUnlock|ManualLock|ForgotPinReset|ChangePin|ResetApp|RefreshBarcode|DownloadAppPackage|SaveSettings|ChangeFormatMode|ChangeVisualStyle|ChangeTheme|ApproveItem|RejectItem|RequestRevision|DeleteItem|ExportReport|HourlyOptimize|ManualOptimize|ProactiveAdvice|ChatReply|QueueDraftFromChat|WrongAppPin|WrongRulesPin)$/i.test(String(reason||''));
   if(!aman&&/(?:<\s*script|union\s+select|drop\s+table)/i.test(String(reason||''))){
     secLevel=Math.min(10,secLevel+1);
     LS.s('js_sec_level',String(secLevel));
@@ -1033,7 +1034,7 @@ function clearAuditLog(){
 let dbp=null;
 const db=()=>dbp||(dbp=new Promise((res,rej)=>{
   if(typeof indexedDB==='undefined'){rej(new Error('IndexedDB tidak tersedia'));return}
-  const r=indexedDB.open('joy_karya_mandiri_v4',1);
+  const r=indexedDB.open('joy_karya_mandiri_v41',1);
   r.onupgradeneeded=()=>{
     const d=r.result;
     if(!d.objectStoreNames.contains('v'))d.createObjectStore('v',{keyPath:'id'});
@@ -2069,15 +2070,33 @@ function vidErr(el){
   d.textContent='Pemutar di HP ini gagal memutar video ini. Tekan Unduh lalu buka di pemutar eksternal atau hapus.';
   el.replaceWith(d);
 }
+function ensureBlob(raw){
+  if(!raw)return null;
+  if(raw instanceof Blob)return raw.size>0?raw:null;
+  return null;
+}
 function urlOf(it){
-  if(!it||!it.blob)return '';
-  if(!urls[it.id])urls[it.id]=URL.createObjectURL(it.blob);
+  const b=ensureBlob(it&&it.blob);
+  if(!b)return '';
+  if(!urls[it.id])urls[it.id]=URL.createObjectURL(b);
   return urls[it.id];
 }
 function thumbUrlOf(it){
-  if(!it||!it.thumbBlob)return '';
-  if(!thumbUrls[it.id])thumbUrls[it.id]=URL.createObjectURL(it.thumbBlob);
+  const b=ensureBlob(it&&it.thumbBlob);
+  if(!b)return '';
+  if(!thumbUrls[it.id])thumbUrls[it.id]=URL.createObjectURL(b);
   return thumbUrls[it.id];
+}
+function rebuildMediaUrls(){
+  Object.values(urls).forEach(u=>{try{URL.revokeObjectURL(u)}catch(_){}});
+  Object.values(thumbUrls).forEach(u=>{try{URL.revokeObjectURL(u)}catch(_){}});
+  urls={};
+  thumbUrls={};
+  items.forEach(it=>{
+    if(!it||!it.id)return;
+    if(ensureBlob(it.blob))urls[it.id]=URL.createObjectURL(it.blob);
+    if(ensureBlob(it.thumbBlob))thumbUrls[it.id]=URL.createObjectURL(it.thumbBlob);
+  });
 }
 function setFil(f){fil=f;renderAll()}
 
@@ -2086,10 +2105,10 @@ function renderTabs(){
   const a=items.filter(i=>i.status==='approved').length;
   const d=items.filter(i=>i.status==='rejected').length;
   $('tabs').innerHTML=[
+    ['all','Semua ('+items.length+')'],
     ['review','Menunggu ('+r+')'],
     ['approved','Disetujui ('+a+')'],
-    ['rejected','Ditolak ('+d+')'],
-    ['all','Semua ('+items.length+')']
+    ['rejected','Ditolak ('+d+')']
   ].map(([k,l])=>`<button type="button" class="${fil===k?'on':''}" onclick="setFil('${k}')">${l}</button>`).join('');
 }
 
@@ -2115,7 +2134,7 @@ function renderList(){
       <div class="st">${esc((it.cat||'').split('(')[0].trim())} &bull; durasi ${Math.round(it.dur||0)} dtk &bull; rev-${it.rev||0}${it.note?' &bull; catatan: '+esc(it.note):''}</div>
       <div class="it-media">
         <div class="it-media-col">
-          ${vUrl?`<video src="${vUrl}" controls playsinline preload="metadata" onerror="vidErr(this)"></video>`:`<div class="st" style="color:#be123c">Blob video kosong di sesi ini.</div>`}
+          ${vUrl?`<video src="${vUrl}" controls playsinline preload="metadata" onerror="vidErr(this)"></video>`:`<div class="st" style="color:#be123c">Berkas video tidak tersimpan penuh sebelum refresh.</div>`}
           <span>Video (9:16)</span>
         </div>
         ${tUrl?`<div class="it-media-col"><img class="thumb-prev" src="${tUrl}" alt="Thumbnail ${esc(it.nama)}"><span>Thumbnail PNG</span></div>`:''}
@@ -2169,7 +2188,7 @@ async function revisi(id){
 }
 
 function unduh(id){
-  const it=items.find(x=>x.id===id);if(!it||!it.blob)return;
+  const it=items.find(x=>x.id===id);if(!it||!ensureBlob(it.blob))return;
   if(it.status!=='approved'){
     recordAudit('DefenseGuard','DownloadWarning','Mengunduh item belum berstatus disetujui: '+it.nama,false);
   }
@@ -2179,14 +2198,15 @@ function unduh(id){
 
 async function unduhThumb(id){
   const it=items.find(x=>x.id===id);if(!it)return;
-  if(!it.thumbBlob&&it.script){
+  if(!ensureBlob(it.thumbBlob)&&it.script){
     try{
       it.thumbBlob=await generateThumbnailBlob(it.script);
       await putV(it);
+      rebuildMediaUrls();
       renderList();
     }catch(_){}
   }
-  if(!it.thumbBlob){setSt('Thumbnail belum tersedia untuk item ini.',true);return}
+  if(!ensureBlob(it.thumbBlob)){setSt('Thumbnail belum tersedia untuk item ini.',true);return}
   const u=thumbUrlOf(it);
   const a=document.createElement('a');a.href=u;a.download=slug(it.nama)+'-thumbnail.png';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
@@ -2304,6 +2324,16 @@ function getActivePin(){
   return p || _D_PIN;
 }
 
+function isSessionUnlocked(){
+  try{return window.sessionStorage.getItem('jkm_pin_ok')==='1'}catch(_){return false}
+}
+function markSessionUnlocked(){
+  try{window.sessionStorage.setItem('jkm_pin_ok','1')}catch(_){}
+}
+function clearSessionUnlocked(){
+  try{window.sessionStorage.removeItem('jkm_pin_ok')}catch(_){}
+}
+
 async function initPinStorage(){
   let p = LS.g('js_app_pin', '');
   if(!p){
@@ -2330,7 +2360,15 @@ function lockAppScreen(){
   }
 }
 
+function manualLockScreen(){
+  clearSessionUnlocked();
+  closeAgencyRulesModal();
+  lockAppScreen();
+  recordAudit('Owner','ManualLock','Layar dikunci manual.',true);
+}
+
 function unlockAppScreen(){
+  markSessionUnlocked();
   const ov = $('appLockOverlay');
   if(ov) ov.classList.add('hidden');
   recordAudit('Owner','AppUnlock','Berhasil masuk ke aplikasi dengan PIN.',true);
@@ -2583,7 +2621,7 @@ function triggerAppPackageDownload(){
   const u = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = u;
-  a.download = 'JOY-KARYA-MANDIRI-Studio-v4.html';
+  a.download = 'JOY-KARYA-MANDIRI-Studio-v4.1.html';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -2629,7 +2667,11 @@ function syncAllRulesSections(){
 
 (async function init(){
   await initPinStorage();
-  lockAppScreen();
+  if(!isSessionUnlocked()){
+    lockAppScreen();
+  }else if($('appLockOverlay')){
+    $('appLockOverlay').classList.add('hidden');
+  }
   if($('loginPinInput')){
     $('loginPinInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitAppLoginPin()}});
   }
@@ -2651,8 +2693,9 @@ function syncAllRulesSections(){
     if(Array.isArray(savedChat)&&savedChat.length)chatHistory=savedChat;
   }catch(_){}
   renderChat();
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(_){}
   try{items=(await allV())||[];items.sort((a,b)=>(b.created||0)-(a.created||0))}catch(_){items=[]}
+  rebuildMediaUrls();
   renderAll();
   generateProactiveAdvice(false);
   renderAppBarcode();
