@@ -1,4 +1,4 @@
-const CACHE_NAME = "joy-12-video-v5"; // Versi dinaikkan agar cache lama terhapus
+const CACHE_NAME = "joy-12-video-v6"; // Versi dinaikkan agar cache lama terhapus
 const STATIC_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
