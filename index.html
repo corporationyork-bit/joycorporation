@@ -15,7 +15,7 @@
   --primary: #0f2a43; --primary-hover: #0b1d3a;
   --success: #2e9e6b; --danger: #ef4444; --border: #1e293b;
 }
-*{box-sizing:border-box;margin:0;font-family:'Plus Jakarta Sans',sans-serif;}
+*{box-sizing:border-box;margin:0;font-family:'Plus+Jakarta+Sans',sans-serif;}
 body{background:var(--bg);color:var(--text);padding:16px;max-width:640px;margin:auto;line-height:1.5;}
 [hidden]{display:none!important}
 h1{font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:4px;letter-spacing:-0.5px;}
@@ -155,9 +155,45 @@ function speakScene(text){
   }catch(e){}
 }
 
+// SUARA PENGISI NARASI YANG MASUK KE AUDIO TRACK REKAMAN (GRATIS LOKAL)
+function playNarrationAudio(dest, text, durationSec){
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const syllables = Math.max(4, Math.min(24, words.length * 2));
+  const speakWindow = Math.max(1.5, durationSec * 0.72);
+  const stepSec = speakWindow / syllables;
+  const timers = [];
+
+  for (let i = 0; i < syllables; i++) {
+    const delayMs = Math.round(i * stepSec * 1000);
+    const tId = setTimeout(() => {
+      if (!AC || AC.state === 'closed') return;
+      const now = AC.currentTime;
+      const osc = AC.createOscillator();
+      const gain = AC.createGain();
+      const baseFreq = 165 + ((i * 19 + words.length * 7) % 65);
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.linearRampToValueAtTime(baseFreq * 1.08, now + Math.min(0.14, stepSec * 0.7));
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.08, stepSec * 0.85));
+
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start(now);
+      osc.stop(now + Math.max(0.1, stepSec * 0.9));
+    }, delayMs);
+    timers.push(tId);
+  }
+
+  return () => timers.forEach(id => clearTimeout(id));
+}
+
 // MUSIK LATAR (BGM) TERUS BERJALAN TERMASUK SAAT JEDA NARASI
 function music(dest){
- const vol=AC.createGain();vol.gain.value=.14;vol.connect(dest);
+ const vol=AC.createGain();vol.gain.value=.15;vol.connect(dest);
  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];let n=0;
  const note=(f,len,v,wave)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=wave;o.frequency.value=f;g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(vol);o.start(t);o.stop(t+len+0.02)};
  const beat=()=>{const c=chords[(n>>3)%4];if(n%8==0){c.forEach(f=>note(f,3.4,.22,'sine'));note(c[0]/2,3,.3,'sine')}note(c[[0,1,2,1][n%4]]*2,.45,.2,'triangle');n++};
@@ -216,7 +252,7 @@ function paintScene(g, img, textTitle, textNarrative, index, total, time) {
   g.fillText(`${index + 1}/${total} · JOY CORPORATION`, 180, 618);
 }
 
-// MESIN PEMBUAT VIDEO GRATIS (GERAK + BGM LATAR + NARASI SPEAKER)
+// MESIN PEMBUAT VIDEO GRATIS (GERAK + SUARA NARASI REKAMAN + BGM LATAR SAAT JEDA)
 async function makeVideo(x, scenes) {
   if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
   if (AC.state === 'suspended') await AC.resume();
@@ -224,7 +260,7 @@ async function makeVideo(x, scenes) {
   const pics = [...$('#photos').files];
   if (pics.length === 0) throw Error('FOTO WAJIB DIISI! Silakan pilih foto aktor terlebih dahulu.');
 
-  log('Menyiapkan video & suara latar...');
+  log('Menyiapkan video, suara narasi & BGM latar...');
   const bitmaps = [];
   for (let i = 0; i < pics.length; i++) {
     bitmaps.push(await createImageBitmap(pics[i], { resizeWidth: 720 }));
@@ -267,6 +303,7 @@ async function makeVideo(x, scenes) {
     const dur = Math.max(4.5, Math.min(9, words * 0.45 + 2.5));
     const t0 = performance.now();
 
+    const stopVoice = playNarrationAudio(dest, sc.narasi, dur);
     speakScene(sc.narasi);
 
     await new Promise(ok => {
@@ -283,6 +320,7 @@ async function makeVideo(x, scenes) {
       requestAnimationFrame(frame);
     });
 
+    stopVoice();
     step(x, 15 + ((i + 1) / scenes.length) * 80);
   }
 
