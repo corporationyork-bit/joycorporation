@@ -57,7 +57,7 @@ video{width:100%;border-radius:10px;border:1px solid var(--border);background:#0
 
 <div class="card" style="text-align:center;">
   <h1>JOY CORPORATION</h1>
-  <p class="sub" style="font-style:italic;">"Kami ada karena kamu Ade"</p>
+  <p class="sub" style="font-style:italic;">"We exist because of you Ade"</p>
   <b class="sub" id="clock" style="color:#34d399;margin-top:8px;display:block;"></b>
 </div>
 <nav class="grid" id="nav"></nav>
@@ -65,7 +65,22 @@ video{width:100%;border-radius:10px;border:1px solid var(--border);background:#0
 <section class="card" data-p="1"><h2>🔗 Penyimpanan URL</h2><div id="urls"></div><input id="url" type="url" placeholder="https://..."><button data-a="addUrl">+ Tambah URL</button></section>
 <section class="card" data-p="2" hidden><h2>📦 Asset & Arsip</h2><div id="assets"></div></section>
 <section class="card" data-p="3" hidden><h2>⚙️ Setelan Sistem</h2><button id="engine" data-a="engine"></button><div class="row"><input id="newPin" type="password" placeholder="PIN baru"><button data-a="pin">Ganti</button></div><div class="row"><input id="key" type="password" placeholder="API Key (Gemini/HF)"><button data-a="addKey">Simpan</button></div><div id="keys" style="display:grid;gap:8px;"></div><button class="r" data-a="reset" style="margin-top:10px;">Reset Data (Hapus Semua)</button></section>
-<section class="card" data-p="4" hidden><h2>🚀 Request Produksi</h2><select id="fmt" onchange="updatePlaceholder()"></select><textarea id="req" rows="3" placeholder="Jelaskan permintaan..."></textarea><label style="color:var(--muted);font-size:0.85rem;font-weight:600;margin-top:8px;display:block;">Foto Aktor (Wajib untuk Video)<input type="file" id="photos" accept="image/*" multiple onchange="showPhotoNames()" style="margin-top:8px;background:#0f172a;border:1px dashed var(--success);padding:10px;cursor:pointer;"><span id="photoInfo" class="sub" style="display:block;margin-top:6px;color:#34d399;">Belum ada foto dipilih</span></label><button data-a="send" id="btnSend" style="margin-top:8px;">Mulai Produksi</button></section>
+<section class="card" data-p="4" hidden>
+  <h2>🚀 Request Produksi</h2>
+  <select id="fmt" onchange="updatePlaceholder()"></select>
+  <textarea id="req" rows="3" placeholder="Jelaskan permintaan..."></textarea>
+  <label style="color:var(--muted);font-size:0.85rem;font-weight:600;margin-top:8px;display:block;">
+    Foto Aktor (Wajib untuk Video)
+    <input type="file" id="photos" accept="image/*" multiple onchange="showPhotoNames()" style="margin-top:8px;background:#0f172a;border:1px dashed var(--success);padding:10px;cursor:pointer;">
+    <span id="photoInfo" class="sub" style="display:block;margin-top:6px;color:#34d399;">Belum ada foto dipilih</span>
+  </label>
+  <label style="color:var(--muted);font-size:0.85rem;font-weight:600;margin-top:8px;display:block;">
+    File Audio Narasi (Opsional: 1 file panjang atau 1 file per adegan)
+    <input type="file" id="voices" accept="audio/*" multiple onchange="showVoiceNames()" style="margin-top:8px;background:#0f172a;border:1px dashed #38bdf8;padding:10px;cursor:pointer;">
+    <span id="voiceInfo" class="sub" style="display:block;margin-top:6px;color:#38bdf8;">Belum ada file audio narasi dipilih</span>
+  </label>
+  <button data-a="send" id="btnSend" style="margin-top:8px;">Mulai Produksi</button>
+</section>
 <section class="card" data-p="5" hidden><h2>💬 Chat Agency AI</h2><div id="chatBox"></div><textarea id="msg" rows="2" placeholder="Tulis pesan..."></textarea><input type="file" id="file" accept="image/*,.txt"><div class="row"><button data-a="chat">Kirim</button><button class="g" data-a="mic">🎤 Suara</button><button class="o" data-a="speak">🔊 Bacakan</button><button class="r" data-a="clearChat">Hapus</button></div></section>
 <section class="card" data-p="6" hidden><h2>🛠️ Maintenance</h2><div id="fix"></div></section>
 <section class="card"><h2>📊 Progres Mesin</h2><div id="live" style="display:flex;justify-content:center;"></div><div id="prog"></div></section>
@@ -98,6 +113,14 @@ window.showPhotoNames = () => {
       : 'Belum ada foto dipilih';
   }
 };
+window.showVoiceNames = () => {
+  const files = [...($('#voices')?.files || [])];
+  if ($('#voiceInfo')) {
+    $('#voiceInfo').textContent = files.length
+      ? `${files.length} audio narasi dipilih: ${files.map(f => f.name).join(', ')}`
+      : 'Belum ada file audio narasi dipilih';
+  }
+};
 updatePlaceholder();
 
 const type=k=>/^(AIza|AQ\.)/.test(k)?'Gemini':k.startsWith('gsk_')?'Groq':k.startsWith('hf_')?'HuggingFace':'';
@@ -120,7 +143,7 @@ const V={};let AC,queue=Promise.resolve();
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('joycorp',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const putV=async(id,b)=>{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(b,id);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
 const getV=async id=>{const d=await idb();return new Promise(ok=>{const r=d.transaction('v').objectStore('v').get(id);r.onsuccess=()=>ok(r.result)})};
-const delV=async id=>{try{const d=await idb();await new Promise(ok=>{const t=d.transaction('v','readwrite');t.objectStore('v').delete(id);t.oncomplete=ok;t.onerror=ok})}catch(e){}};
+const delV=async id=>{try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').delete(id);t.oncomplete=ok;t.onerror=ok})}catch(e){}};
 const step=(x,n)=>{x.pct=Math.round(n);drawProg()};
 
 function parseScenes(raw, n){
@@ -143,66 +166,30 @@ function parseScenes(raw, n){
   }));
 }
 
-function speakScene(text){
-  if(!('speechSynthesis' in window)||!text)return;
-  try{
-    if(window.speechSynthesis.paused)window.speechSynthesis.resume();
-    window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(String(text).slice(0,260));
-    u.lang='id-ID';
-    u.rate=1;
-    window.speechSynthesis.speak(u);
-  }catch(e){}
+async function decodeAudioFile(file){
+  const arr = await file.arrayBuffer();
+  return await AC.decodeAudioData(arr.slice(0));
 }
 
-// DENYUT NARASI HANGAT (SOFT LOW-PASS) AGAR TIDAK TERDENGAR SEPERTI TIMOL
-function playNarrationAudio(dest, text, durationSec){
-  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
-  const beats = Math.max(3, Math.min(14, words.length));
-  const speakWindow = Math.max(1.5, durationSec * 0.7);
-  const stepSec = speakWindow / beats;
-  const timers = [];
-
-  for (let i = 0; i < beats; i++) {
-    const delayMs = Math.round(i * stepSec * 1000);
-    const tId = setTimeout(() => {
-      if (!AC || AC.state === 'closed') return;
-      const now = AC.currentTime;
-      const osc = AC.createOscillator();
-      const filter = AC.createBiquadFilter();
-      const gain = AC.createGain();
-      const freq = 115 + ((i * 11) % 36);
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(340, now);
-
-      gain.gain.setValueAtTime(0.0008, now);
-      gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.12, stepSec * 0.8));
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(dest);
-      osc.start(now);
-      osc.stop(now + Math.max(0.14, stepSec * 0.85));
-    }, delayMs);
-    timers.push(tId);
+function sliceAudioBuffer(buffer, startSec, lengthSec){
+  const sr = buffer.sampleRate;
+  const sIdx = Math.max(0, Math.min(buffer.length - 1, Math.floor(startSec * sr)));
+  const eIdx = Math.max(sIdx + 1, Math.min(buffer.length, Math.floor((startSec + lengthSec) * sr)));
+  const out = AC.createBuffer(buffer.numberOfChannels, eIdx - sIdx, sr);
+  for(let ch=0; ch<buffer.numberOfChannels; ch++){
+    out.getChannelData(ch).set(buffer.getChannelData(ch).subarray(sIdx, eIdx));
   }
-
-  return () => timers.forEach(id => clearTimeout(id));
+  return out;
 }
 
-// MUSIK LATAR (BGM) HANGAT TERUS BERJALAN TERMASUK SAAT JEDA NARASI
+// MUSIK LATAR (BGM) TERUS BERJALAN TERMASUK SAAT JEDA NARASI
 function music(dest){
- const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=950;
- const vol=AC.createGain();vol.gain.value=.22;
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+ const vol=AC.createGain();vol.gain.value=.12;
  lp.connect(vol);vol.connect(dest);
  const chords=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];let n=0;
  const note=(f,len,v,wave)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=wave;o.frequency.value=f;g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(v,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(lp);o.start(t);o.stop(t+len+0.03)};
- const beat=()=>{const c=chords[(n>>3)%4];if(n%8==0){c.forEach(f=>note(f,3.5,.24,'sine'));note(c[0]/2,3.2,.34,'sine')}note(c[[0,1,2,1][n%4]]*1.5,.5,.16,'sine');n++};
+ const beat=()=>{const c=chords[(n>>3)%4];if(n%8==0){c.forEach(f=>note(f,3.5,.22,'sine'));note(c[0]/2,3.2,.3,'sine')}note(c[[0,1,2,1][n%4]]*1.5,.5,.14,'sine');n++};
  beat();const iv=setInterval(beat,450);
  return ()=>{clearInterval(iv);setTimeout(()=>{try{vol.disconnect()}catch(e){}},200)};
 }
@@ -223,7 +210,7 @@ function paintScene(g, img, textTitle, textNarrative, index, total, time) {
     const cy = (640 - h) / 2 + swayY;
 
     g.drawImage(img, cx, cy, w, h);
-    g.fillStyle = 'rgba(0,0,0,0.48)';
+    g.fillStyle = 'rgba(0,0,0,0.45)';
     g.fillRect(0, 0, 360, 640);
   }
 
@@ -258,15 +245,41 @@ function paintScene(g, img, textTitle, textNarrative, index, total, time) {
   g.fillText(`${index + 1}/${total} · JOY CORPORATION`, 180, 618);
 }
 
-// MESIN PEMBUAT VIDEO GRATIS (GERAK + BGM LATAR HANGAT SAAT JEDA & NARASI)
+// MESIN PEMBUAT VIDEO (MENGGABUNGKAN FILE AUDIO NARASI ASLI + BGM LATAR KE FILE VIDEO)
 async function makeVideo(x, scenes) {
   if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
   if (AC.state === 'suspended') await AC.resume();
 
-  const pics = [...$('#photos').files];
+  const pics = [...($('#photos').files || [])];
   if (pics.length === 0) throw Error('FOTO WAJIB DIISI! Silakan pilih foto aktor terlebih dahulu.');
 
-  log('Menyiapkan video & audio latar...');
+  const voiceFiles = [...($('#voices')?.files || [])];
+  const sceneAudios = new Array(scenes.length).fill(null);
+
+  if (voiceFiles.length === 1 && voiceFiles[0].size > 0) {
+    try {
+      const fullBuf = await decodeAudioFile(voiceFiles[0]);
+      const segDur = fullBuf.duration / Math.max(1, scenes.length);
+      for (let i = 0; i < scenes.length; i++) {
+        sceneAudios[i] = sliceAudioBuffer(fullBuf, i * segDur, segDur);
+      }
+      log('Audio narasi dibagi ke ' + scenes.length + ' adegan.');
+    } catch (e) {
+      log('Gagal decode audio narasi: ' + e.message);
+    }
+  } else if (voiceFiles.length > 1) {
+    for (let i = 0; i < scenes.length; i++) {
+      const vf = voiceFiles[i % voiceFiles.length];
+      if (!vf) continue;
+      try {
+        sceneAudios[i] = await decodeAudioFile(vf);
+      } catch (e) {
+        log('Gagal decode audio adegan ' + (i + 1) + ': ' + e.message);
+      }
+    }
+  }
+
+  log('Menyiapkan video & audio...');
   const bitmaps = [];
   for (let i = 0; i < pics.length; i++) {
     bitmaps.push(await createImageBitmap(pics[i], { resizeWidth: 720 }));
@@ -305,12 +318,22 @@ async function makeVideo(x, scenes) {
 
   for (let i = 0; i < scenes.length; i++) {
     const sc = scenes[i] || { teks: '', narasi: '' };
+    const vBuf = sceneAudios[i];
     const words = String(sc.narasi || '').trim().split(/\s+/).filter(Boolean).length;
-    const dur = Math.max(4.5, Math.min(9, words * 0.45 + 2.5));
+    const dur = vBuf ? Math.max(2.5, vBuf.duration + 0.6) : Math.max(4.5, Math.min(9, words * 0.45 + 2.5));
     const t0 = performance.now();
 
-    const stopVoice = playNarrationAudio(dest, sc.narasi, dur);
-    speakScene(sc.narasi);
+    let src = null;
+    if (vBuf) {
+      src = AC.createBufferSource();
+      src.buffer = vBuf;
+      const vGain = AC.createGain();
+      vGain.gain.value = 1.0;
+      src.connect(vGain);
+      vGain.connect(dest);
+      vGain.connect(AC.destination);
+      src.start();
+    }
 
     await new Promise(ok => {
       let lastDraw = 0;
@@ -326,12 +349,12 @@ async function makeVideo(x, scenes) {
       requestAnimationFrame(frame);
     });
 
-    stopVoice();
-    step(x, 15 + ((i + 1) / scenes.length) * 80);
-  }
+    if (src) {
+      try { src.stop(); } catch (e) {}
+      try { src.disconnect(); } catch (e) {}
+    }
 
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch (e) {}
+    step(x, 15 + ((i + 1) / scenes.length) * 80);
   }
 
   if (rec.state !== 'inactive') {
