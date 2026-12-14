@@ -199,12 +199,12 @@
     <!-- Kolom Kanan: Pengaturan Harian, Pengujian API, Persetujuan, Aset & Chat -->
     <section class="lg:col-span-7 flex flex-col gap-5">
 
-      <!-- Ringkasan & Pengaturan Produksi Harian -->
+      <!-- Ringkasan & Pengaturan Produksi Otomatis Harian -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-extrabold text-[#16325b]">Pengaturan Produksi Otomatis Harian</h2>
           <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-            Tanpa Rekam Video
+            9 Adegan &bull; Tanpa Rekam Video
           </span>
         </div>
 
@@ -358,7 +358,7 @@
 
         <div id="kotakObrolan" class="max-h-56 overflow-y-auto flex flex-col gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
           <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700">
-            <b>Asisten JOY KARYA MANDIRI:</b> Halo! Minta ide topik psikologi harian, cek status data tersimpan, atau kirim arahan topik untuk diproses otomatis.
+            <b>Asisten JOY KARYA MANDIRI:</b> Halo! Minta ide topik psikologi harian (9 adegan otomatis), cek status data tersimpan, atau kirim arahan topik untuk diproses otomatis.
           </div>
         </div>
 
@@ -375,66 +375,84 @@
 
   <script>
     // =========================================================================
-    // 1. PENYIMPANAN AMAN BERLAPIS (LOCALSTORAGE + SESSION + COOKIE + MEMORI)
+    // 1. KONFIGURASI, PENYIMPANAN AMAN & LOGO LINGKARAN KUAS (TERTANAM)
     // =========================================================================
     const MAX_HARIAN = 5;
-    const memoriCadangan = {};
-
+    const JUMLAH_ADEGAN_DEFAULT = 9;
     const KUNCI_PENYIMPANAN = {
-      pengaturan: "jkm_otomatis_pengaturan_v2",
-      harian: "jkm_otomatis_harian_v2",
-      obrolan: "jkm_otomatis_obrolan_v2",
-      sesiAktif: "jkm_otomatis_sesi_aktif_v2",
-      paketCadangan: "jkm_otomatis_paket_cadangan_v2",
-      asetCadangan: "jkm_otomatis_aset_cadangan_v2"
+      pengaturan: "jkm_v2_pengaturan",
+      harian: "jkm_v2_harian",
+      obrolan: "jkm_v2_obrolan",
+      sesiAktif: "jkm_v2_sesi_aktif",
+      cadanganAset: "jkm_v2_cadangan_aset",
+      cacheModelGemini: "jkm_v2_gemini_models"
     };
 
-    function bacaPenyimpananAman(kunci) {
-      try {
-        const v = window.localStorage.getItem(kunci);
-        if (v !== null && v !== undefined && String(v) !== "") {
-          memoriCadangan[kunci] = String(v);
-          return String(v);
-        }
-      } catch (_) {}
+    const LOGO_KUAS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+      <rect width="240" height="240" fill="#ffffff"/>
+      <g fill="#0a0a0a" stroke="#0a0a0a" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 124 34 C 74 32, 36 68, 35 118 C 34 156, 56 188, 92 199 C 128 210, 170 194, 189 160 C 202 136, 203 105, 191 80 L 182 85 C 191 107, 190 134, 178 154 C 161 183, 125 196, 95 186 C 65 176, 47 148, 48 117 C 49 75, 81 45, 123 47 Z"/>
+        <path d="M 106 39 L 138 35 L 116 44 Z"/>
+        <path d="M 186 154 L 195 130 L 177 166 Z"/>
+        <path d="M 54 166 L 74 188 L 46 175 Z"/>
+        <path d="M 183 36 C 188 32, 196 34, 197 41 C 198 47, 192 53, 186 58 L 76 174 C 66 184, 54 191, 41 196 L 58 181 L 175 52 Z"/>
+        <path d="M 176 46 L 194 33 L 191 52 Z"/>
+        <path d="M 94 114 C 102 106, 114 109, 121 116 L 188 175 C 193 180, 194 188, 188 192 C 182 196, 174 193, 168 187 L 103 128 Z"/>
+        <path d="M 174 182 L 195 191 L 178 193 Z"/>
+        <path d="M 134 148 L 122 146 L 139 156 L 137 165 L 151 159 Z"/>
+      </g>
+    </svg>`;
 
-      try {
-        const s = window.sessionStorage.getItem(kunci);
-        if (s !== null && s !== undefined && String(s) !== "") {
-          memoriCadangan[kunci] = String(s);
-          return String(s);
-        }
-      } catch (_) {}
+    const URL_LOGO_KUAS = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO_KUAS_SVG);
 
-      try {
-        const cocok = document.cookie.match(new RegExp("(?:^|; )" + encodeURIComponent(kunci) + "=([^;]*)"));
-        if (cocok && cocok[1]) {
-          const dec = decodeURIComponent(cocok[1]);
-          memoriCadangan[kunci] = dec;
-          return dec;
-        }
-      } catch (_) {}
-
-      return Object.prototype.hasOwnProperty.call(memoriCadangan, kunci) ? memoriCadangan[kunci] : null;
+    const elemenLogoImg = document.getElementById("logoHeaderImg");
+    if (elemenLogoImg) {
+      elemenLogoImg.src = URL_LOGO_KUAS;
     }
 
-    function tulisPenyimpananAman(kunci, nilaiString) {
-      const str = String(nilaiString ?? "");
-      memoriCadangan[kunci] = str;
-      try { window.localStorage.setItem(kunci, str); } catch (_) {}
-      try { window.sessionStorage.setItem(kunci, str); } catch (_) {}
-      try {
-        if (str.length <= 3200) {
-          document.cookie = encodeURIComponent(kunci) + "=" + encodeURIComponent(str) + ";max-age=31536000;path=/;SameSite=Lax";
-        }
-      } catch (_) {}
+    const gambarLogoKanvas = new Image();
+    let logoKanvasSiap = false;
+    gambarLogoKanvas.onload = () => { logoKanvasSiap = true; };
+    gambarLogoKanvas.src = URL_LOGO_KUAS;
+
+    function gambarLencanaLogo(konteks, x, y, ukuran = 52) {
+      const jari = ukuran / 2;
+      konteks.save();
+      konteks.beginPath();
+      konteks.arc(x, y, jari, 0, Math.PI * 2);
+      konteks.fillStyle = "#ffffff";
+      konteks.fill();
+      konteks.lineWidth = Math.max(2, ukuran * 0.045);
+      konteks.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      konteks.stroke();
+      konteks.clip();
+
+      if (logoKanvasSiap && gambarLogoKanvas.complete && gambarLogoKanvas.naturalWidth > 0) {
+        const dalam = ukuran * 0.88;
+        konteks.drawImage(gambarLogoKanvas, x - dalam / 2, y - dalam / 2, dalam, dalam);
+      } else {
+        konteks.strokeStyle = "#0f172a";
+        konteks.lineWidth = Math.max(2, ukuran * 0.08);
+        konteks.beginPath();
+        konteks.arc(x, y, jari * 0.62, 0, Math.PI * 1.85);
+        konteks.stroke();
+      }
+      konteks.restore();
+    }
+
+    function tanggalHariIni() {
+      const sekarang = new Date();
+      const thn = sekarang.getFullYear();
+      const bln = String(sekarang.getMonth() + 1).padStart(2, "0");
+      const tgl = String(sekarang.getDate()).padStart(2, "0");
+      return `${thn}-${bln}-${tgl}`;
     }
 
     function bacaJSON(kunci, bawaan) {
       try {
-        const mentah = bacaPenyimpananAman(kunci);
-        if (!mentah) return bawaan;
-        return JSON.parse(mentah);
+        const raw = localStorage.getItem(kunci);
+        if (!raw) return bawaan;
+        return JSON.parse(raw);
       } catch (_) {
         return bawaan;
       }
@@ -442,34 +460,345 @@
 
     function tulisJSON(kunci, nilai) {
       try {
-        tulisPenyimpananAman(kunci, JSON.stringify(nilai));
+        localStorage.setItem(kunci, JSON.stringify(nilai));
       } catch (_) {}
     }
 
-    function tanggalHariIni() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function bersihkanHTML(str) {
-      return String(str ?? "")
+    function bersihkanHTML(teks) {
+      return String(teks ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function perbaruiStatusLog(pesanHTML, adalahError = false) {
+    const pengaturanBawaan = {
+      tema: "psikologi",
+      targetHarian: MAX_HARIAN,
+      jumlahAdegan: JUMLAH_ADEGAN_DEFAULT,
+      topikKustom: "",
+      kunciGemini: "",
+      kunciGroq: "",
+      modeOtomatisAktif: false,
+      efek: {
+        bayangan: true,
+        latarKabur: true,
+        kaburGerak: true
+      }
+    };
+
+    const pengaturan = Object.assign({}, pengaturanBawaan, bacaJSON(KUNCI_PENYIMPANAN.pengaturan, {}));
+    pengaturan.efek = Object.assign({}, pengaturanBawaan.efek, (bacaJSON(KUNCI_PENYIMPANAN.pengaturan, {}) || {}).efek || {});
+    pengaturan.jumlahAdegan = JUMLAH_ADEGAN_DEFAULT;
+
+    let catatanHarian = bacaJSON(KUNCI_PENYIMPANAN.harian, null);
+    if (!catatanHarian || catatanHarian.tanggal !== tanggalHariIni()) {
+      catatanHarian = {
+        tanggal: tanggalHariIni(),
+        jumlah: 0,
+        topikTerpakai: []
+      };
+      tulisJSON(KUNCI_PENYIMPANAN.harian, catatanHarian);
+    }
+
+    let sesiAktif = bacaJSON(KUNCI_PENYIMPANAN.sesiAktif, {
+      persen: 0,
+      labelAdegan: `Adegan 0/${JUMLAH_ADEGAN_DEFAULT}`,
+      labelTahap: "Animasi Aktif",
+      teksTakarir: "Siap membuat skrip 9 adegan & membaca narasi otomatis",
+      pesanStatus: ""
+    });
+
+    const BANK_TOPIK = {
+      psikologi: [
+        {
+          topik: "Kenapa Otak Lebih Sering Cemas Saat Malam Hari?",
+          kait: "Siang hari penuh distraksi, sementara malam hari membuat pikiran terasa sunyi dan terbuka.",
+          inti: "Saat rangsangan luar menurun, otak memutar ulang skenario yang belum selesai.",
+          saran: "Tuliskan tiga hal kecil untuk besok agar pikiran tidak terus berputar."
+        },
+        {
+          topik: "Mengapa Kita Sering Menunda Tugas Penting?",
+          kait: "Menunda sering kali bukan soal malas, melainkan upaya menghindari rasa tidak nyaman.",
+          inti: "Tugas besar terasa berat saat dibayangkan sekaligus dalam satu tarikan napas.",
+          saran: "Mulailah dari langkah lima menit pertama tanpa menuntut kesempurnaan."
+        },
+        {
+          topik: "Efek Kelelahan Keputusan Setelah Seharian Beraktivitas",
+          kait: "Setiap pilihan kecil memakai energi mental yang sama seperti keputusan besar.",
+          inti: "Menjelang sore, kesabaran dan fokus mudah turun bila energi mental terkuras.",
+          saran: "Sederhanakan pilihan rutin harian agar fokus tersimpan untuk hal utama."
+        },
+        {
+          topik: "Mengapa Pujian Sering Cepat Dilupakan daripada Kritik?",
+          kait: "Satu komentar negatif sering membekas lebih lama daripada sepuluh pujian.",
+          inti: "Otak manusia lebih sensitif terhadap potensi ancaman atau kehilangan.",
+          saran: "Beri jeda sebelum bereaksi agar kritik tidak berubah menjadi label diri."
+        },
+        {
+          topik: "Cara Menenangkan Pikiran Saat Merasa Kewalahan",
+          kait: "Ketika terlalu banyak hal menumpuk, fokus terpecah ke segala arah sekaligus.",
+          inti: "Menyusun urutan prioritas membantu mengembalikan rasa kendali secara bertahap.",
+          saran: "Pilih satu prioritas utama saat ini dan lepaskan beban yang belum mendesak."
+        }
+      ],
+      quotes: [
+        {
+          topik: "Tenang Bukan Berarti Tanpa Masalah",
+          kait: "Ketenangan sejati hadir saat kita tetap bisa melangkah di tengah gelombang.",
+          inti: "Keadaan luar tidak selalu bisa diatur, tetapi respon kita selalu bisa dipilih.",
+          saran: "Tarik napas pelan dan pilih respon yang paling bijak untuk hari ini."
+        },
+        {
+          topik: "Konsistensi Kecil Mengalahkan Semangat Sesaat",
+          kait: "Ledakan semangat sering cepat padam jika tidak diiringi kebiasaan ringan.",
+          inti: "Kemajuan kecil yang diulang tiap hari jauh lebih kuat daripada lonjakan sesaat.",
+          saran: "Jaga langkah ringanmu hari ini agar esok jauh lebih mudah."
+        }
+      ],
+      kebiasaan: [
+        {
+          topik: "Aturan Langkah Kecil untuk Kebiasaan Baru",
+          kait: "Kebiasaan baru sering gagal karena target awalnya terlalu tinggi.",
+          inti: "Otak lebih mudah menerima perubahan bertahap yang terasa aman dilakukan.",
+          saran: "Kaitkan kebiasaan baru dengan rutinitas yang sudah berjalan setiap hari."
+        },
+        {
+          topik: "Menjaga Fokus Tanpa Membakar Energi Berlebih",
+          kait: "Bekerja tanpa jeda justru membuat ketelitian menurun lebih cepat.",
+          inti: "Jeda singkat terukur membantu otak menyegarkan kembali daya tangkap.",
+          saran: "Gunakan blok fokus terarah lalu beri waktu istirahat sejenak."
+        }
+      ],
+      emosi: [
+        {
+          topik: "Mengenali Pemicu Emosi Sebelum Terbawa Suasana",
+          kait: "Emosi memuncak sering kali dipicu oleh lelah, lapar, atau tekanan tersembunyi.",
+          inti: "Memberi nama pada perasaan membantu meredakan reaksi impulsif.",
+          saran: "Tanyakan pada diri sendiri: kebutuhan apa yang sedang tidak terpenuhi?"
+        },
+        {
+          topik: "Melepaskan Hal yang Berada di Luar Kendali",
+          kait: "Memaksakan hasil yang tidak sepenuhnya di tangan kita hanya menguras tenaga.",
+          inti: "Fokus pada usaha terbaik hari ini memberi ruang lega bagi pikiran.",
+          saran: "Lepaskan beban yang tidak bisa diubah dan rawat bagian yang bisa dijalani."
+        }
+      ],
+      relasi: [
+        {
+          topik: "Batasan Sehat agar Hubungan Tetap Hangat",
+          kait: "Berkata ya untuk segalanya sering berujung kelelahan dan rasa kesal.",
+          inti: "Batasan yang jelas justru menjaga kejelasan dan rasa saling menghargai.",
+          saran: "Sampaikan kebutuhan dan batas waktumu dengan bahasa yang tenang."
+        },
+        {
+          topik: "Mendengarkan untuk Memahami, Bukan Sekadar Menjawab",
+          kait: "Dalam percakapan, sering kali lawan bicara butuh didengar sebelum diberi solusi.",
+          inti: "Perhatian penuh menciptakan rasa aman dalam komunikasi sehari-hari.",
+          saran: "Selesaikan mendengarkan dulu sebelum menyusun kalimat balasan."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. PENYIMPANAN PERSISTEN (INDEXEDDB + CADANGAN LOKAL)
+    // =========================================================================
+    const NAMA_DB = "joy_karya_mandiri_aset_v2";
+    const VERSI_DB = 2;
+    const STORE_PAKET = "paket_video";
+    const STORE_ASET = "aset_video_jadi";
+    let instanceDB = null;
+
+    let daftarPaket = [];
+    let daftarAset = [];
+    let urlThumbnail = {};
+    let urlAsetThumbnail = {};
+    let urlAsetVideo = {};
+    let tabAktif = "semua";
+    let konfirmasiHapusPaketId = null;
+    let konfirmasiHapusAsetId = null;
+
+    function bukaDatabase() {
+      if (instanceDB) return Promise.resolve(instanceDB);
+      return new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === "undefined") {
+            resolve(null);
+            return;
+          }
+          const req = indexedDB.open(NAMA_DB, VERSI_DB);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE_PAKET)) {
+              db.createObjectStore(STORE_PAKET, { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains(STORE_ASET)) {
+              db.createObjectStore(STORE_ASET, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => {
+            instanceDB = req.result;
+            resolve(instanceDB);
+          };
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function sinkronkanCadanganRingan() {
+      try {
+        const ringkasAset = daftarAset.slice(0, 50).map((a) => ({
+          id: a.id,
+          sumberPaketId: a.sumberPaketId || "",
+          judul: a.judul || "",
+          tema: a.tema || "psikologi",
+          deskripsi: a.deskripsi || "",
+          adegan: Array.isArray(a.adegan) ? a.adegan.slice(0, 12) : [],
+          statusAset: a.statusAset || "Tersimpan Aman",
+          catatanRevisi: a.catatanRevisi || "",
+          dibuatPada: a.dibuatPada || Date.now(),
+          disimpanPada: a.disimpanPada || Date.now()
+        }));
+        tulisJSON(KUNCI_PENYIMPANAN.cadanganAset, ringkasAset);
+      } catch (_) {}
+    }
+
+    async function simpanPaketKeDB(paket) {
+      const db = await bukaDatabase();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_PAKET, "readwrite");
+          tx.objectStore(STORE_PAKET).put(paket);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    async function hapusPaketDariDB(id) {
+      const db = await bukaDatabase();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_PAKET, "readwrite");
+          tx.objectStore(STORE_PAKET).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    async function ambilSemuaPaketDariDB() {
+      const db = await bukaDatabase();
+      if (!db) return [];
+      return await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_PAKET, "readonly");
+          const req = tx.objectStore(STORE_PAKET).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch (_) {
+          resolve([]);
+        }
+      });
+    }
+
+    async function simpanAsetKeDB(aset) {
+      sinkronkanCadanganRingan();
+      const db = await bukaDatabase();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_ASET, "readwrite");
+          tx.objectStore(STORE_ASET).put(aset);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    async function hapusAsetDariDB(id) {
+      const db = await bukaDatabase();
+      sinkronkanCadanganRingan();
+      if (!db) return;
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_ASET, "readwrite");
+          tx.objectStore(STORE_ASET).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    async function ambilSemuaAsetDariDB() {
+      const cadangan = bacaJSON(KUNCI_PENYIMPANAN.cadanganAset, []);
+      const petaCadangan = new Map();
+      if (Array.isArray(cadangan)) {
+        cadangan.forEach((item) => {
+          if (item && item.id) petaCadangan.set(item.id, item);
+        });
+      }
+
+      const db = await bukaDatabase();
+      let hasilDB = [];
+      if (db) {
+        hasilDB = await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_ASET, "readonly");
+            const req = tx.objectStore(STORE_ASET).getAll();
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => resolve([]);
+          } catch (_) {
+            resolve([]);
+          }
+        });
+      }
+
+      const gabungan = new Map();
+      petaCadangan.forEach((val, key) => gabungan.set(key, Object.assign({}, val)));
+      hasilDB.forEach((item) => {
+        if (!item || !item.id) return;
+        const lama = gabungan.get(item.id) || {};
+        gabungan.set(item.id, Object.assign({}, lama, item));
+      });
+
+      return Array.from(gabungan.values());
+    }
+
+    // =========================================================================
+    // 3. KANVAS KARAKTER ANIMASI & ELEMEN PENDUKUNG (BAYANGAN, LATAR KABUR, KABUR GERAK)
+    // =========================================================================
+    const kanvas = document.getElementById("cv");
+    const konteks = kanvas.getContext("2d");
+
+    let sedangBicara = false;
+    let sedangMemproses = false;
+    let mesinBerjalan = false;
+    let waktuAnimasi = 0;
+    let idFrameAnimasi = null;
+    let frameTerakhir = performance.now();
+
+    function perbaruiStatusLog(pesanHTML, isPeringatan = false) {
       const el = document.getElementById("statusLog");
       if (!el) return;
-      el.innerHTML = `Status: ${pesanHTML}`;
-      el.className = adalahError
-        ? "text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5 leading-relaxed"
-        : "text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5 leading-relaxed";
+      el.innerHTML = `<span class="${isPeringatan ? "text-amber-800 font-semibold" : "text-slate-700"}">${pesanHTML}</span>`;
       sesiAktif.pesanStatus = el.textContent || "";
       tulisJSON(KUNCI_PENYIMPANAN.sesiAktif, sesiAktif);
     }
 
-    function perbaruiLencanaMesin(teks, aktif = false) {
+    function perbaruiLencanaMesin(teks, aktif) {
       const teksEl = document.getElementById("teksStatusMesin");
       const titikEl = document.getElementById("titikMesin");
       if (teksEl) teksEl.textContent = teks;
@@ -480,726 +809,456 @@
       }
     }
 
-    // =========================================================================
-    // 2. BANK TOPIK PSIKOLOGI HARIAN (LANGSUNG JALAN TANPA API KEY)
-    // =========================================================================
-    const BANK_TOPIK = {
-      psikologi: [
-        {
-          topik: "Kenapa otak lebih sering memutar kekhawatiran saat malam hari?",
-          kait: "Ketika keramaian siang mereda, ruang sunyi membuat pikiran menyorot hal yang belum tuntas.",
-          inti: "Otak mencoba mengantisipasi masalah agar merasa aman, namun justru memicu ketegangan saat mau tidur.",
-          saran: "Tuliskan satu hal kecil untuk besok di kertas lalu tutup catatan sebelum beristirahat."
-        },
-        {
-          topik: "Mengapa kita sering menunda tugas penting padahal tahu akibatnya?",
-          kait: "Menunda sering kali bukan karena malas, melainkan cara menghindar dari rasa cemas atau takut kurang sempurna.",
-          inti: "Semakin besar bayangan tugasnya, semakin mudah kita mencari pengalihan yang terasa ringan sesaat.",
-          saran: "Mulailah cukup dua menit pertama saja tanpa menuntut hasil langsung sempurna."
-        },
-        {
-          topik: "Kenapa pujian sering lebih cepat lupa dibanding kritik?",
-          kait: "Sistem kewaspadaan manusia lebih peka terhadap ancaman agar kita tetap berhati-hati.",
-          inti: "Satu teguran bisa terasa lebih membekas daripada beberapa pujian di hari yang sama.",
-          saran: "Catat hal baik yang berjalan lancar agar sudut pandang tetap seimbang."
-        },
-        {
-          topik: "Mengapa kita mudah sejalan dengan pendapat mayoritas?",
-          kait: "Sejak lama manusia merasa aman ketika selaras dengan kelompok di sekitarnya.",
-          inti: "Terkadang kita mengiyakan bukan karena yakin penuh, tetapi agar tidak merasa terasing.",
-          saran: "Beri jeda sebentar sebelum menjawab agar suara hati sendiri sempat terdengar."
-        },
-        {
-          topik: "Kenapa membeli barang diskon sering memuaskan meski belum dipakai?",
-          kait: "Potongan harga memicu rasa untung cepat di benak kita.",
-          inti: "Keputusan impulsif sering muncul saat kita ingin mengubah suasana hati secara instan.",
-          saran: "Terapkan aturan tunggu satu hari sebelum membeli barang di luar kebutuhan utama."
-        }
-      ],
-      quotes: [
-        {
-          topik: "Tenang bukan berarti semua masalah hilang",
-          kait: "Ketenangan sering hadir saat kita berhenti memaksa hal yang belum bisa diubah hari ini.",
-          inti: "Langkah kecil yang konsisten selalu lebih kuat daripada niat besar yang tertunda.",
-          saran: "Jaga napas pelan, kerjakan bagian yang ada di depan mata, dan biarkan waktu bekerja."
-        },
-        {
-          topik: "Batas sehat adalah bentuk sayang pada diri sendiri",
-          kait: "Mengatakan cukup bukan berarti kurang peduli pada orang lain.",
-          inti: "Energi yang dijaga membuat kita hadir lebih tulus saat benar-benar dibutuhkan.",
-          saran: "Belajar berkata tidak dengan sopan pada hal yang menguras tenaga tanpa arah."
-        },
-        {
-          topik: "Tidak semua hal perlu dijawab hari ini",
-          kait: "Sebagian kebingungan akan lebih jernih setelah kepala cukup beristirahat.",
-          inti: "Keputusan yang diambil saat lelah sering kali terasa lebih berat daripada seharusnya.",
-          saran: "Beri ruang jeda sebelum menyimpulkan keadaan."
-        },
-        {
-          topik: "Kemajuan pelan tetaplah kemajuan",
-          kait: "Perubahan nyata jarang terjadi dalam satu malam.",
-          inti: "Yang penting bukan seberapa cepat melompat, melainkan tidak berhenti melangkah.",
-          saran: "Rayakan progres kecil hari ini tanpa membandingkan diri dengan orang lain."
-        },
-        {
-          topik: "Kejujuran pada diri sendiri adalah titik balik",
-          kait: "Kita baru bisa memperbaiki sesuatu saat berani melihatnya apa adanya.",
-          inti: "Menerima batas diri membuka jalan menuju cara kerja yang lebih manusiawi.",
-          saran: "Tanyakan pada diri sendiri: apa yang paling dibutuhkan saat ini?"
-        }
-      ],
-      kebiasaan: [
-        {
-          topik: "Kebiasaan kecil yang membentuk hari yang lebih tertata",
-          kait: "Rutinitas pagi tidak harus rumit untuk memberi rasa kendali.",
-          inti: "Satu kebiasaan sederhana yang diulang tiap hari jauh lebih bertahan daripada jadwal ketat yang kaku.",
-          saran: "Pilih satu kebiasaan ringan dan kaitkan dengan waktu yang sudah pasti terjadi."
-        },
-        {
-          topik: "Mengapa berpindah-pindah tugas membuat pekerjaan terasa lebih lama?",
-          kait: "Berpindah fokus memaksa otak menyesuaikan ulang konteks berkali-kali.",
-          inti: "Bekerja satu per satu menjaga ketelitian dan mengurangi rasa lelah mental.",
-          saran: "Tutup notifikasi yang tidak mendesak selama satu sesi fokus singkat."
-        },
-        {
-          topik: "Peran lingkungan terhadap kebiasaan sehari-hari",
-          kait: "Kita cenderung melakukan hal yang paling mudah dijangkau.",
-          inti: "Menata ruang kerja mempermudah langkah baik tanpa perlu memaksa diri terus-menerus.",
-          saran: "Siapkan alat kerja utama sejak malam sebelumnya."
-        },
-        {
-          topik: "Cara bangkit saat rutinitas sempat terlewat satu hari",
-          kait: "Satu hari terlewat bukan berarti seluruh proses gagal.",
-          inti: "Sikap menyalahkan diri berlebihan justru memperpanjang jeda.",
-          saran: "Kembali ke jalur pada sesi berikutnya dengan tenang."
-        },
-        {
-          topik: "Evaluasi singkat harian untuk menjaga arah",
-          kait: "Tanpa menengok ke belakang, kita mudah sibuk tanpa tahu arah.",
-          inti: "Tinjauan singkat membantu memilah mana yang perlu diteruskan dan mana yang dilepas.",
-          saran: "Luangkan lima menit di akhir hari untuk mencatat satu pelajaran utama."
-        }
-      ],
-      emosi: [
-        {
-          topik: "Kenapa emosi terasa memuncak saat tubuh kurang tidur?",
-          kait: "Kelelahan fisik menurunkan daya tahan emosi terhadap hal kecil.",
-          inti: "Kalimat biasa bisa terdengar menyinggung ketika energi tubuh sedang menipis.",
-          saran: "Cek kondisi tubuh dulu sebelum bereaksi keras atas suatu situasi."
-        },
-        {
-          topik: "Memberi nama pada rasa yang sedang dirasakan",
-          kait: "Perasaan yang tidak jelas sering terasa lebih menekan.",
-          inti: "Menyebutkan apakah ini lelah, kecewa, atau cemas membantu menata reaksi.",
-          saran: "Tarik napas dalam tiga kali sebelum menulis atau membalas pesan penting."
-        },
-        {
-          topik: "Menjeda sebelum mengambil kesimpulan saat kesal",
-          kait: "Emosi tinggi cenderung membuat sudut pandang menyempit.",
-          inti: "Menunggu beberapa jam sering mengubah cara kita membaca niat orang lain.",
-          saran: "Simpan draf balasan dulu dan baca ulang setelah suasana lebih teduh."
-        },
-        {
-          topik: "Melepas beban dari hal di luar kendali",
-          kait: "Terlalu lama memikirkan sikap orang lain hanya menghabiskan tenaga.",
-          inti: "Fokus pada respons dan langkah kita sendiri memberi ruang bernapas.",
-          saran: "Pisahkan daftar hal yang bisa diatur dari hal yang harus direlakan."
-        },
-        {
-          topik: "Ruang aman untuk memulihkan diri setelah hari berat",
-          kait: "Setiap orang butuh waktu hening untuk mengisi ulang tenaga.",
-          inti: "Istirahat berkualitas bukan membuang waktu, melainkan fondasi kerja esok hari.",
-          saran: "Berikan waktu tenang tanpa tuntutan produktivitas di penghujung hari."
-        }
-      ],
-      relasi: [
-        {
-          topik: "Tanda seseorang tidak sependapat tapi memilih diam",
-          kait: "Tidak semua persetujuan lisan mencerminkan kesamaan pandangan.",
-          inti: "Diam kadang dipilih untuk menghindari konflik atau menjaga suasana.",
-          saran: "Buka ruang bertanya dengan nada hangat agar lawan bicara merasa aman berpendapat."
-        },
-        {
-          topik: "Mendengarkan untuk memahami, bukan sekadar menunggu giliran bicara",
-          kait: "Banyak kesalahpahaman terjadi karena kita terburu-buru menyusun jawaban.",
-          inti: "Merangkum ulang inti ucapan lawan bicara menunjukkan perhatian yang nyata.",
-          saran: "Selesaikan menyimak kalimat mereka sebelum menyampaikan sudut pandang Anda."
-        },
-        {
-          topik: "Kejelasan ekspektasi mencegah rasa kecewa diam-diam",
-          kait: "Harapan yang tidak terucap sering disangka sudah dipahami bersama.",
-          inti: "Menyepakati rincian sejak awal jauh lebih ringan daripada memperbaiki kekecewaan.",
-          saran: "Pastikan kesepakatan waktu dan peran disampaikan dengan bahasa yang lugas."
-        },
-        {
-          topik: "Menjaga rasa hormat saat berbeda pendapat",
-          kait: "Berbeda cara pandang tidak selalu berarti saling menjatuhkan.",
-          inti: "Fokus pada gagasan dan solusi menjaga hubungan tetap sehat.",
-          saran: "Gunakan kalimat berbasis pengalaman pribadi daripada menghakimi."
-        },
-        {
-          topik: "Apresiasi kecil yang menguatkan kerja sama",
-          kait: "Ucapan terima kasih yang spesifik sering terasa jauh lebih bermakna.",
-          inti: "Mengakui usaha kecil membangun rasa saling percaya dalam tim maupun keluarga.",
-          saran: "Sampaikan satu apresiasi jujur kepada seseorang hari ini."
-        }
-      ]
-    };
-
-    // =========================================================================
-    // 3. STATE & PENYIMPANAN (INDEXEDDB + CADANGAN LOKAL)
-    // =========================================================================
-    const pengaturan = Object.assign({
-      tema: "psikologi",
-      targetHarian: MAX_HARIAN,
-      topikKustom: "",
-      kunciGemini: "",
-      kunciGroq: "",
-      efekBayangan: true,
-      efekLatarKabur: true,
-      efekKaburGerak: true,
-      modeOtomatisAktif: false
-    }, bacaJSON(KUNCI_PENYIMPANAN.pengaturan, {}));
-
-    let catatanHarian = Object.assign({
-      tanggal: tanggalHariIni(),
-      jumlah: 0,
-      topikTerpakai: []
-    }, bacaJSON(KUNCI_PENYIMPANAN.harian, {}));
-
-    if (catatanHarian.tanggal !== tanggalHariIni()) {
-      catatanHarian = { tanggal: tanggalHariIni(), jumlah: 0, topikTerpakai: [] };
-      tulisJSON(KUNCI_PENYIMPANAN.harian, catatanHarian);
-    }
-
-    let sesiAktif = Object.assign({
-      persen: 0,
-      labelAdegan: "Adegan 0/0",
-      labelTahap: "Animasi Aktif",
-      teksTakarir: "Siap membuat skrip & membaca narasi otomatis",
-      pesanStatus: ""
-    }, bacaJSON(KUNCI_PENYIMPANAN.sesiAktif, {}));
-
-    let daftarPaket = [];
-    let daftarAset = [];
-    let urlThumbnail = {};
-    let urlAsetThumbnail = {};
-    let urlAsetVideo = {};
-    let tabAktif = "semua";
-    let mesinBerjalan = false;
-    let sedangMemproses = false;
-    let sedangBicara = false;
-    let konfirmasiHapusAsetId = null;
-    let konfirmasiHapusPaketId = null;
-
-    let basisDataPromise = null;
-
-    function bukaDB() {
-      if (basisDataPromise) return basisDataPromise;
-      basisDataPromise = new Promise((resolve) => {
-        try {
-          if (typeof indexedDB === "undefined") {
-            resolve(null);
-            return;
-          }
-          const req = indexedDB.open("joy_karya_mandiri_studio_db", 2);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains("paket")) {
-              db.createObjectStore("paket", { keyPath: "id" });
-            }
-            if (!db.objectStoreNames.contains("aset")) {
-              db.createObjectStore("aset", { keyPath: "id" });
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => resolve(null);
-        } catch (_) {
-          resolve(null);
-        }
-      });
-      return basisDataPromise;
-    }
-
-    function serialisasiItemRingan(item) {
-      return {
-        id: item.id,
-        sumberPaketId: item.sumberPaketId || item.id,
-        tanggal: item.tanggal || tanggalHariIni(),
-        tema: item.tema || "psikologi",
-        judul: item.judul || "Video Harian",
-        deskripsi: item.deskripsi || "",
-        adegan: Array.isArray(item.adegan) ? item.adegan.slice() : [],
-        status: item.status || "menunggu",
-        statusAset: item.statusAset || "Tersimpan Aman",
-        catatanRevisi: item.catatanRevisi || "",
-        dibuatPada: item.dibuatPada || Date.now(),
-        disimpanPada: item.disimpanPada || Date.now()
-      };
-    }
-
-    function sinkronkanCadanganRingan() {
-      tulisJSON(KUNCI_PENYIMPANAN.paketCadangan, daftarPaket.slice(0, 30).map(serialisasiItemRingan));
-      tulisJSON(KUNCI_PENYIMPANAN.asetCadangan, daftarAset.slice(0, 50).map(serialisasiItemRingan));
-    }
-
-    async function simpanPaketKeDB(paket) {
-      sinkronkanCadanganRingan();
-      const db = await bukaDB();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction("paket", "readwrite");
-          tx.objectStore("paket").put(paket);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-    }
-
-    async function ambilSemuaPaketDariDB() {
-      const cadangan = bacaJSON(KUNCI_PENYIMPANAN.paketCadangan, []);
-      const db = await bukaDB();
-      if (!db) return Array.isArray(cadangan) ? cadangan : [];
-      const hasilDB = await new Promise((resolve) => {
-        try {
-          const tx = db.transaction("paket", "readonly");
-          const req = tx.objectStore("paket").getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
-        } catch (_) {
-          resolve([]);
-        }
-      });
-
-      const peta = new Map();
-      (Array.isArray(cadangan) ? cadangan : []).forEach((c) => {
-        if (c && c.id) peta.set(c.id, Object.assign({}, c));
-      });
-      hasilDB.forEach((d) => {
-        if (d && d.id) {
-          const lama = peta.get(d.id) || {};
-          peta.set(d.id, Object.assign({}, lama, d));
-        }
-      });
-      return Array.from(peta.values());
-    }
-
-    async function hapusPaketDariDB(id) {
-      const db = await bukaDB();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction("paket", "readwrite");
-          tx.objectStore("paket").delete(id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-      sinkronkanCadanganRingan();
-    }
-
-    async function simpanAsetKeDB(aset) {
-      sinkronkanCadanganRingan();
-      const db = await bukaDB();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction("aset", "readwrite");
-          tx.objectStore("aset").put(aset);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-    }
-
-    async function ambilSemuaAsetDariDB() {
-      const cadangan = bacaJSON(KUNCI_PENYIMPANAN.asetCadangan, []);
-      const db = await bukaDB();
-      if (!db) return Array.isArray(cadangan) ? cadangan : [];
-      const hasilDB = await new Promise((resolve) => {
-        try {
-          const tx = db.transaction("aset", "readonly");
-          const req = tx.objectStore("aset").getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
-        } catch (_) {
-          resolve([]);
-        }
-      });
-
-      const peta = new Map();
-      (Array.isArray(cadangan) ? cadangan : []).forEach((c) => {
-        if (c && c.id) peta.set(c.id, Object.assign({}, c));
-      });
-      hasilDB.forEach((d) => {
-        if (d && d.id) {
-          const lama = peta.get(d.id) || {};
-          peta.set(d.id, Object.assign({}, lama, d));
-        }
-      });
-      return Array.from(peta.values());
-    }
-
-    async function hapusAsetDariDB(id) {
-      const db = await bukaDB();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction("aset", "readwrite");
-          tx.objectStore("aset").delete(id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-      sinkronkanCadanganRingan();
-    }
-
-    // =========================================================================
-    // 4. LOGO KUAS TERTANAM & ANIMASI KANVAS BERKECEPATAN PENUH (REQUESTANIMATIONFRAME)
-    // =========================================================================
-    const SVG_LOGO_KUAS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-      <rect width="240" height="240" fill="#ffffff"/>
-      <g fill="none" stroke="#0b0d12" stroke-linecap="round">
-        <path d="M120 34 A86 86 0 1 0 198 86" stroke-width="17" stroke-dasharray="140 16 65 14 110 22"/>
-        <path d="M120 45 A75 75 0 1 1 56 72" stroke-width="8" stroke-dasharray="95 14 48 18 85 12" opacity="0.88"/>
-        <path d="M120 24 A96 96 0 0 1 206 146" stroke-width="4.5" stroke-dasharray="32 10 18 12 42 14" opacity="0.65"/>
-      </g>
-      <g fill="#0b0d12" stroke="#0b0d12" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M58 182 L176 52 L187 62 L69 191 Z" stroke-width="4"/>
-        <path d="M171 54 L185 38 L196 48 L183 64 Z"/>
-        <path d="M92 92 L178 158 L170 168 L84 102 Z" stroke-width="3.5"/>
-        <path d="M88 95 L75 84 L85 73 L98 85 Z"/>
-        <path d="M128 131 L148 118 L143 136 L156 146 L136 144 Z"/>
-      </g>
-    </svg>`;
-    const DATA_URI_LOGO_KUAS = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(SVG_LOGO_KUAS);
-
-    const gambarLogoKuas = new Image();
-    let logoKuasSiap = false;
-    gambarLogoKuas.onload = () => { logoKuasSiap = true; };
-    gambarLogoKuas.src = DATA_URI_LOGO_KUAS;
-
-    const imgHeaderLogo = document.getElementById("logoHeaderImg");
-    if (imgHeaderLogo) {
-      imgHeaderLogo.src = DATA_URI_LOGO_KUAS;
-    }
-
-    function gambarLencanaLogo(targetCtx, x, y, ukuran) {
-      if (!targetCtx) return;
-      targetCtx.save();
-      targetCtx.beginPath();
-      targetCtx.arc(x, y, ukuran * 0.5, 0, Math.PI * 2);
-      targetCtx.fillStyle = "rgba(255, 255, 255, 0.96)";
-      targetCtx.fill();
-      targetCtx.lineWidth = Math.max(1.5, ukuran * 0.05);
-      targetCtx.strokeStyle = "#e67e22";
-      targetCtx.stroke();
-
-      if (logoKuasSiap && gambarLogoKuas.complete && gambarLogoKuas.naturalWidth > 0) {
-        const pad = ukuran * 0.12;
-        const sisi = ukuran - pad * 2;
-        targetCtx.beginPath();
-        targetCtx.arc(x, y, sisi * 0.52, 0, Math.PI * 2);
-        targetCtx.clip();
-        targetCtx.drawImage(gambarLogoKuas, x - sisi * 0.5, y - sisi * 0.5, sisi, sisi);
-      } else {
-        targetCtx.fillStyle = "#16325b";
-        targetCtx.font = `bold ${Math.max(10, Math.round(ukuran * 0.34))}px Arial, sans-serif`;
-        targetCtx.textAlign = "center";
-        targetCtx.textBaseline = "middle";
-        targetCtx.fillText("JKM", x, y);
-      }
-      targetCtx.restore();
-    }
-
-    const kanvas = document.getElementById("cv");
-    const ctx = kanvas.getContext("2d");
-    const kanvasLatarOffscreen = document.createElement("canvas");
-    const ctxLatar = kanvasLatarOffscreen.getContext("2d");
-
-    function sesuaikanUkuranKanvas() {
-      const wadah = kanvas.parentElement;
-      const lebar = Math.max(200, (wadah ? wadah.clientWidth : 300) || 300);
-      const tinggi = Math.round((lebar * 16) / 9);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      kanvas.width = Math.round(lebar * dpr);
-      kanvas.height = Math.round(tinggi * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      kanvasLatarOffscreen.width = Math.round(lebar * dpr);
-      kanvasLatarOffscreen.height = Math.round(tinggi * dpr);
-      ctxLatar.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
     function sinkronkanSakelarEfek() {
-      const sakelarList = [
-        ["sakelarBayangan", "efekBayangan"],
-        ["sakelarLatarKabur", "efekLatarKabur"],
-        ["sakelarKaburGerak", "efekKaburGerak"]
+      const peta = [
+        ["sakelarBayangan", !!pengaturan.efek.bayangan],
+        ["sakelarLatarKabur", !!pengaturan.efek.latarKabur],
+        ["sakelarKaburGerak", !!pengaturan.efek.kaburGerak]
       ];
-      sakelarList.forEach(([id, kunci]) => {
+      peta.forEach(([id, aktif]) => {
         const el = document.getElementById(id);
-        if (el) el.setAttribute("aria-checked", pengaturan[kunci] ? "true" : "false");
+        if (el) el.setAttribute("aria-checked", aktif ? "true" : "false");
       });
     }
 
     function pasangSakelarEfek() {
-      const sakelarList = [
-        ["sakelarBayangan", "efekBayangan", "BAYANGAN"],
-        ["sakelarLatarKabur", "efekLatarKabur", "LATAR KABUR"],
-        ["sakelarKaburGerak", "efekKaburGerak", "KABUR GERAK"]
+      const daftar = [
+        ["sakelarBayangan", "bayangan", "BAYANGAN"],
+        ["sakelarLatarKabur", "latarKabur", "LATAR KABUR"],
+        ["sakelarKaburGerak", "kaburGerak", "KABUR GERAK"]
       ];
-      sakelarList.forEach(([id, kunci, label]) => {
+      daftar.forEach(([id, kunciEfek, label]) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener("click", () => {
-          pengaturan[kunci] = !pengaturan[kunci];
-          sinkronkanSakelarEfek();
+          const baru = !pengaturan.efek[kunciEfek];
+          pengaturan.efek[kunciEfek] = baru;
           tulisJSON(KUNCI_PENYIMPANAN.pengaturan, pengaturan);
-          perbaruiStatusLog(`Efek <b>${label}</b> diatur ke <b>${pengaturan[kunci] ? "AKTIF" : "MATI"}</b>.`);
+          sinkronkanSakelarEfek();
+          perbaruiStatusLog(`Efek <b>${label}</b> diubah menjadi <b>${baru ? "AKTIF" : "NONAKTIF"}</b>.`);
         });
       });
     }
 
-    function gambarLatarRamai(targetCtx, w, h, t) {
-      const langit = targetCtx.createLinearGradient(0, 0, 0, h * 0.75);
-      langit.addColorStop(0, "#1d4ed8");
-      langit.addColorStop(0.55, "#38bdf8");
-      langit.addColorStop(1, "#bae6fd");
-      targetCtx.fillStyle = langit;
-      targetCtx.fillRect(0, 0, w, h);
+    function sesuaikanUkuranKanvas() {
+      const induk = kanvas.parentElement;
+      if (!induk) return;
+      const lebar = Math.max(240, induk.clientWidth);
+      const tinggi = Math.max(420, induk.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      // Garis gerak latar saat KABUR GERAK aktif
-      if (pengaturan.efekKaburGerak) {
-        targetCtx.save();
-        targetCtx.strokeStyle = "rgba(255, 255, 255, 0.24)";
-        targetCtx.lineWidth = 2;
-        for (let i = 0; i < 6; i++) {
-          const yGaris = ((t * 140 + i * 75) % (h * 0.68)) + h * 0.08;
-          targetCtx.beginPath();
-          targetCtx.moveTo(0, yGaris);
-          targetCtx.lineTo(w, yGaris);
-          targetCtx.stroke();
-        }
-        targetCtx.restore();
+      const targetW = Math.round(lebar * dpr);
+      const targetH = Math.round(tinggi * dpr);
+      if (kanvas.width !== targetW || kanvas.height !== targetH) {
+        kanvas.width = targetW;
+        kanvas.height = targetH;
       }
-
-      // Bangunan kiri & kanan
-      targetCtx.fillStyle = "#0f766e";
-      targetCtx.fillRect(-10, h * 0.38, w * 0.24, h * 0.38);
-      targetCtx.fillStyle = "#ea580c";
-      targetCtx.fillRect(w * 0.76, h * 0.35, w * 0.28, h * 0.41);
-
-      // Lantai bawah
-      const lantai = targetCtx.createLinearGradient(0, h * 0.72, 0, h);
-      lantai.addColorStop(0, "#cbd5e1");
-      lantai.addColorStop(1, "#475569");
-      targetCtx.fillStyle = lantai;
-      targetCtx.fillRect(0, h * 0.72, w, h * 0.28);
-
-      // Elemen mengambang aktif
-      const bola = [
-        { x: w * 0.20, y: h * 0.32, r: 12, c: "#facc15", s: 1.9 },
-        { x: w * 0.80, y: h * 0.26, r: 15, c: "#fb7185", s: 1.5 },
-        { x: w * 0.84, y: h * 0.56, r: 10, c: "#4ade80", s: 2.3 },
-        { x: w * 0.16, y: h * 0.58, r: 11, c: "#c084fc", s: 2.1 }
-      ];
-
-      bola.forEach((b, idx) => {
-        const px = b.x + Math.cos(t * b.s + idx) * 12;
-        const py = b.y + Math.sin(t * b.s * 1.2 + idx) * 14;
-
-        if (pengaturan.efekBayangan) {
-          targetCtx.fillStyle = "rgba(6, 21, 36, 0.25)";
-          targetCtx.beginPath();
-          targetCtx.ellipse(px + 3, py + b.r + 7, b.r * 0.8, 3.5, 0, 0, Math.PI * 2);
-          targetCtx.fill();
-        }
-
-        if (pengaturan.efekKaburGerak) {
-          targetCtx.save();
-          targetCtx.globalAlpha = 0.28;
-          targetCtx.fillStyle = b.c;
-          targetCtx.beginPath();
-          targetCtx.arc(px - Math.cos(t * b.s + idx) * 9, py - Math.sin(t * b.s + idx) * 9, b.r * 0.85, 0, Math.PI * 2);
-          targetCtx.fill();
-          targetCtx.restore();
-        }
-
-        targetCtx.fillStyle = b.c;
-        targetCtx.strokeStyle = "#061524";
-        targetCtx.lineWidth = 2.5;
-        targetCtx.beginPath();
-        targetCtx.arc(px, py, b.r, 0, Math.PI * 2);
-        targetCtx.fill();
-        targetCtx.stroke();
-      });
     }
 
-    function gambarKarakterUtama(w, h, t) {
-      const ayunLangkah = Math.sin(t * 7.2);
-      const pantul = Math.abs(Math.cos(t * 7.2));
-      const xPusat = w * 0.5 + Math.sin(t * 1.5) * 8;
-      const yTanah = h * 0.79;
-      const yKarakter = yTanah - pantul * 8;
-
-      const iramaBicara = Math.abs(Math.sin(t * 11.5) * Math.cos(t * 5.1));
-      const bukaMulut = sedangBicara
-        ? Math.max(0.28, iramaBicara)
-        : (sedangMemproses || mesinBerjalan ? Math.max(0.12, iramaBicara * 0.75) : Math.max(0.08, iramaBicara * 0.45));
-
-      const berkedip = (t % 3.4 > 3.24 && t % 3.4 < 3.38);
-
-      // 1. BAYANGAN KARAKTER
-      if (pengaturan.efekBayangan) {
-        ctx.save();
-        const skalaBayangan = 1 - pantul * 0.16;
-        ctx.fillStyle = "rgba(6, 21, 36, 0.42)";
-        ctx.beginPath();
-        ctx.ellipse(xPusat + 6, yTanah + 6, w * 0.2 * skalaBayangan, 10 * skalaBayangan, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+    function gambarLatarPendukung(w, h, t, pakaiKaburLatar, pakaiKaburGerak) {
+      konteks.save();
+      if (pakaiKaburLatar && typeof konteks.filter === "string") {
+        konteks.filter = "blur(6px)";
       }
 
-      // 2. KABUR GERAK KARAKTER
-      if (pengaturan.efekKaburGerak) {
-        ctx.save();
-        ctx.globalAlpha = 0.22;
-        ctx.fillStyle = "#fb923c";
-        ctx.beginPath();
-        ctx.arc(xPusat - ayunLangkah * 10, yKarakter - 56, 31, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      const gradLangit = konteks.createLinearGradient(0, 0, 0, h);
+      gradLangit.addColorStop(0, "#1d4ed8");
+      gradLangit.addColorStop(0.55, "#0f294a");
+      gradLangit.addColorStop(1, "#091526");
+      konteks.fillStyle = gradLangit;
+      konteks.fillRect(0, 0, w, h);
+
+      // Grid halus agar ruang panggung terasa berdimensi & hidup
+      konteks.strokeStyle = "rgba(148, 163, 184, 0.10)";
+      konteks.lineWidth = Math.max(1, w * 0.0025);
+      const jarakGrid = w * 0.14;
+      for (let gx = jarakGrid; gx < w; gx += jarakGrid) {
+        konteks.beginPath();
+        konteks.moveTo(gx, 0);
+        konteks.lineTo(gx, h);
+        konteks.stroke();
+      }
+      for (let gy = jarakGrid * 1.4; gy < h * 0.85; gy += jarakGrid * 1.4) {
+        konteks.beginPath();
+        konteks.moveTo(0, gy);
+        konteks.lineTo(w, gy);
+        konteks.stroke();
       }
 
-      // 3. LENCANA LOGO KUAS DI SUDUT KANVAS
-      gambarLencanaLogo(ctx, 26, 26, 36);
+      // Ornamen cahaya / bokeh di latar belakang
+      const orbs = [
+        { x: w * 0.18, y: h * 0.22, r: w * 0.16, warna: "rgba(251, 191, 36, 0.22)", laju: 0.7 },
+        { x: w * 0.82, y: h * 0.28, r: w * 0.19, warna: "rgba(56, 189, 248, 0.20)", laju: 0.55 },
+        { x: w * 0.25, y: h * 0.52, r: w * 0.12, warna: "rgba(249, 115, 22, 0.18)", laju: 0.9 },
+        { x: w * 0.78, y: h * 0.56, r: w * 0.14, warna: "rgba(52, 211, 153, 0.16)", laju: 0.65 }
+      ];
 
-      // 4. TUBUH & WAJAH KARAKTER
-      ctx.save();
-      ctx.translate(xPusat, yKarakter);
-      ctx.rotate(ayunLangkah * 0.045);
+      orbs.forEach((orb, idx) => {
+        const geserX = Math.sin(t * orb.laju + idx * 1.5) * (w * 0.05);
+        const geserY = Math.cos(t * (orb.laju * 0.8) + idx) * (h * 0.025);
 
-      ctx.strokeStyle = "#061524";
-      ctx.lineWidth = 6;
-      ctx.lineCap = "round";
-      const ayunKaki = ayunLangkah * 10;
-      ctx.beginPath();
-      ctx.moveTo(-14, 24);
-      ctx.lineTo(-16 - ayunKaki, 54);
-      ctx.moveTo(14, 24);
-      ctx.lineTo(16 + ayunKaki, 54);
-      ctx.stroke();
+        if (pakaiKaburGerak) {
+          konteks.fillStyle = orb.warna.replace(/0\.\d+\)/, "0.07)");
+          konteks.beginPath();
+          konteks.ellipse(
+            orb.x + geserX - Math.cos(t * orb.laju + idx) * (w * 0.03),
+            orb.y + geserY,
+            orb.r * 1.25,
+            orb.r * 0.85,
+            0,
+            0,
+            Math.PI * 2
+          );
+          konteks.fill();
+        }
 
-      ctx.fillStyle = "#2563eb";
-      ctx.beginPath();
-      ctx.roundRect(-27 - ayunKaki, 50, 22, 11, 5);
-      ctx.roundRect(5 + ayunKaki, 50, 22, 11, 5);
-      ctx.fill();
-      ctx.stroke();
+        konteks.fillStyle = orb.warna;
+        konteks.beginPath();
+        konteks.arc(orb.x + geserX, orb.y + geserY, orb.r, 0, Math.PI * 2);
+        konteks.fill();
+      });
 
-      ctx.fillStyle = "#f97316";
-      ctx.beginPath();
-      ctx.roundRect(-28, -22, 56, 52, 14);
-      ctx.fill();
-      ctx.stroke();
+      // Elemen arsitektural / rak mini & banner sudut di latar
+      const bannerY = h * 0.13 + Math.sin(t * 1.4) * (h * 0.008);
+      konteks.fillStyle = "rgba(15, 23, 42, 0.45)";
+      konteks.beginPath();
+      konteks.roundRect(w * 0.08, bannerY, w * 0.34, h * 0.055, w * 0.025);
+      konteks.fill();
+      konteks.fillStyle = "rgba(251, 191, 36, 0.85)";
+      konteks.font = `800 ${Math.max(10, Math.round(w * 0.024))}px Inter, sans-serif`;
+      konteks.fillText("9 ADEGAN • RISET", w * 0.11, bannerY + h * 0.033);
 
-      const ayunTangan = Math.sin(t * 7.2 + Math.PI * 0.5) * 12;
-      ctx.beginPath();
-      ctx.moveTo(-28, -12);
-      ctx.lineTo(-44, 6 + ayunTangan);
-      ctx.moveTo(28, -12);
-      ctx.lineTo(44, 6 - ayunTangan);
-      ctx.stroke();
+      konteks.fillStyle = "rgba(15, 23, 42, 0.45)";
+      konteks.beginPath();
+      konteks.roundRect(w * 0.63, bannerY + h * 0.03, w * 0.29, h * 0.055, w * 0.025);
+      konteks.fill();
+      konteks.fillStyle = "rgba(125, 211, 252, 0.9)";
+      konteks.fillText("ASET AMAN", w * 0.66, bannerY + h * 0.063);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(0, -56, 33, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // Lantai panggung bergradasi
+      const lantaiY = h * 0.78;
+      const gradLantai = konteks.createLinearGradient(0, lantaiY, 0, h);
+      gradLantai.addColorStop(0, "#1e293b");
+      gradLantai.addColorStop(1, "#090d16");
+      konteks.fillStyle = gradLantai;
+      konteks.fillRect(0, lantaiY, w, h - lantaiY);
 
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath();
-      ctx.arc(0, -61, 35, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      konteks.strokeStyle = "rgba(251, 191, 36, 0.28)";
+      konteks.lineWidth = Math.max(1.5, w * 0.004);
+      konteks.beginPath();
+      konteks.moveTo(0, lantaiY);
+      konteks.lineTo(w, lantaiY);
+      konteks.stroke();
 
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.ellipse(-10, -76, 8, 5, -0.2, 0, Math.PI * 2);
-      ctx.ellipse(10, -76, 8, 5, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      konteks.restore();
+    }
 
-      if (berkedip) {
-        ctx.beginPath();
-        ctx.moveTo(-17, -56);
-        ctx.lineTo(-7, -56);
-        ctx.moveTo(7, -56);
-        ctx.lineTo(17, -56);
-        ctx.stroke();
+    function gambarElemenPendukungSekitar(w, h, t, pakaiKaburGerak) {
+      const pusatX = w * 0.5;
+      const pusatY = h * 0.47;
+
+      // Kartu / lencana informasi melayang di kiri & kanan agar adegan tidak sepi
+      const kartuKiriY = h * 0.31 + Math.sin(t * 2.1) * (h * 0.015);
+      const kartuKananY = h * 0.36 + Math.cos(t * 1.9) * (h * 0.015);
+      const kartuKiriBawahY = h * 0.59 + Math.cos(t * 2.3) * (h * 0.012);
+      const kartuKananBawahY = h * 0.63 + Math.sin(t * 1.7) * (h * 0.012);
+
+      const daftarKartu = [
+        { x: w * 0.06, y: kartuKiriY, lebar: w * 0.25, tinggi: h * 0.085, aksen: "#f59e0b", judul: "PIKIRAN", sub: "Fokus & Tenang" },
+        { x: w * 0.69, y: kartuKananY, lebar: w * 0.25, tinggi: h * 0.085, aksen: "#38bdf8", judul: "NARASI", sub: "Suara & Skrip" },
+        { x: w * 0.05, y: kartuKiriBawahY, lebar: w * 0.24, tinggi: h * 0.075, aksen: "#34d399", judul: "THUMBNAIL", sub: "Siap Pakai" },
+        { x: w * 0.71, y: kartuKananBawahY, lebar: w * 0.24, tinggi: h * 0.075, aksen: "#fb7185", judul: "PERSETUJUAN", sub: "Tinjau Owner" }
+      ];
+
+      daftarKartu.forEach((k, idx) => {
+        if (pakaiKaburGerak) {
+          konteks.save();
+          konteks.fillStyle = "rgba(255, 255, 255, 0.06)";
+          konteks.beginPath();
+          konteks.roundRect(k.x - w * 0.012, k.y + Math.sin(t * 2 + idx) * 6, k.lebar, k.tinggi, w * 0.022);
+          konteks.fill();
+          konteks.restore();
+        }
+
+        konteks.save();
+        konteks.fillStyle = "rgba(15, 23, 42, 0.78)";
+        konteks.strokeStyle = k.aksen;
+        konteks.lineWidth = Math.max(1.5, w * 0.0035);
+        konteks.beginPath();
+        konteks.roundRect(k.x, k.y, k.lebar, k.tinggi, w * 0.022);
+        konteks.fill();
+        konteks.stroke();
+
+        konteks.fillStyle = k.aksen;
+        konteks.font = `800 ${Math.max(9, Math.round(w * 0.020))}px Inter, sans-serif`;
+        konteks.fillText(k.judul, k.x + w * 0.02, k.y + k.tinggi * 0.42);
+
+        konteks.fillStyle = "#e2e8f0";
+        konteks.font = `600 ${Math.max(8, Math.round(w * 0.017))}px Inter, sans-serif`;
+        konteks.fillText(k.sub, k.x + w * 0.02, k.y + k.tinggi * 0.74);
+        konteks.restore();
+      });
+
+      // Partikel ikon kecil mengorbit di sekitar kepala karakter
+      const jariOrbitX = w * 0.34;
+      const jariOrbitY = h * 0.14;
+      const sudutDasar = t * 1.15;
+      const warnaPartikel = ["#fbbf24", "#38bdf8", "#34d399", "#f472b6", "#c084fc"];
+
+      for (let i = 0; i < 5; i++) {
+        const sudut = sudutDasar + (i * Math.PI * 2) / 5;
+        const px = pusatX + Math.cos(sudut) * jariOrbitX;
+        const py = pusatY - h * 0.05 + Math.sin(sudut) * jariOrbitY;
+        const rPartikel = Math.max(4, w * 0.013);
+
+        if (pakaiKaburGerak) {
+          konteks.fillStyle = "rgba(255, 255, 255, 0.14)";
+          konteks.beginPath();
+          konteks.arc(px - Math.cos(sudut) * (w * 0.022), py - Math.sin(sudut) * (w * 0.015), rPartikel * 1.1, 0, Math.PI * 2);
+          konteks.fill();
+        }
+
+        konteks.fillStyle = warnaPartikel[i % warnaPartikel.length];
+        konteks.beginPath();
+        konteks.arc(px, py, rPartikel, 0, Math.PI * 2);
+        konteks.fill();
+      }
+    }
+
+    function gambarFrameKarakter(dtDetik) {
+      sesuaikanUkuranKanvas();
+      waktuAnimasi += dtDetik;
+
+      const w = kanvas.width;
+      const h = kanvas.height;
+      const t = waktuAnimasi;
+
+      const pakaiBayangan = !!pengaturan.efek.bayangan;
+      const pakaiLatarKabur = !!pengaturan.efek.latarKabur;
+      const pakaiKaburGerak = !!pengaturan.efek.kaburGerak;
+
+      konteks.clearRect(0, 0, w, h);
+
+      // 1. Latar belakang kaya elemen & cahaya
+      gambarLatarPendukung(w, h, t, pakaiLatarKabur, pakaiKaburGerak);
+
+      // 2. Elemen pendukung melayang di sekitar karakter
+      gambarElemenPendukungSekitar(w, h, t, pakaiKaburGerak);
+
+      const pusatX = w * 0.5;
+      const lantaiY = h * 0.78;
+      const ayunVertikal = Math.sin(t * 3.4) * (h * 0.012);
+      const ayunMiring = Math.sin(t * 2.2) * 0.04;
+      const ayunTangan = Math.sin(t * 4.8) * (h * 0.018);
+
+      // 3. Bayangan karakter di lantai (dikontrol sakelar BAYANGAN)
+      if (pakaiBayangan) {
+        const skalaBayangan = 1 - Math.abs(Math.sin(t * 3.4)) * 0.12;
+        konteks.save();
+        konteks.fillStyle = "rgba(2, 6, 23, 0.62)";
+        konteks.beginPath();
+        konteks.ellipse(
+          pusatX + w * 0.02,
+          lantaiY + h * 0.015,
+          w * 0.24 * skalaBayangan,
+          h * 0.028 * skalaBayangan,
+          0,
+          0,
+          Math.PI * 2
+        );
+        konteks.fill();
+        konteks.restore();
+      }
+
+      // 4. Jejak gerak karakter (dikontrol sakelar KABUR GERAK)
+      if (pakaiKaburGerak) {
+        konteks.save();
+        konteks.globalAlpha = 0.22;
+        konteks.translate(pusatX - Math.sin(t * 2.2) * (w * 0.025), lantaiY + ayunVertikal * 0.6);
+        konteks.rotate(-ayunMiring * 0.7);
+        konteks.fillStyle = "#fb923c";
+        konteks.beginPath();
+        konteks.roundRect(-w * 0.15, -h * 0.24, w * 0.30, h * 0.22, w * 0.09);
+        konteks.fill();
+        konteks.restore();
+      }
+
+      // 5. Tubuh & Kepala Karakter Ekspresif
+      konteks.save();
+      konteks.translate(pusatX, lantaiY + ayunVertikal);
+      konteks.rotate(ayunMiring);
+
+      if (pakaiBayangan) {
+        konteks.shadowColor = "rgba(0, 0, 0, 0.45)";
+        konteks.shadowBlur = w * 0.03;
+        konteks.shadowOffsetY = h * 0.012;
+      }
+
+      // Kaki karakter
+      const ayunKaki = Math.sin(t * 4.2) * (h * 0.01);
+      konteks.fillStyle = "#1e293b";
+      konteks.strokeStyle = "#0f172a";
+      konteks.lineWidth = Math.max(2, w * 0.006);
+      konteks.beginPath();
+      konteks.roundRect(-w * 0.11, -h * 0.045 + ayunKaki, w * 0.075, h * 0.055, w * 0.02);
+      konteks.roundRect(w * 0.035, -h * 0.045 - ayunKaki, w * 0.075, h * 0.055, w * 0.02);
+      konteks.fill();
+      konteks.stroke();
+
+      // Sepatu aksen terang
+      konteks.fillStyle = "#38bdf8";
+      konteks.beginPath();
+      konteks.roundRect(-w * 0.12, -h * 0.01 + ayunKaki, w * 0.095, h * 0.026, w * 0.015);
+      konteks.roundRect(w * 0.025, -h * 0.01 - ayunKaki, w * 0.095, h * 0.026, w * 0.015);
+      konteks.fill();
+
+      // Badan / rompi oranye
+      const gradBadan = konteks.createLinearGradient(0, -h * 0.25, 0, -h * 0.03);
+      gradBadan.addColorStop(0, "#fb923c");
+      gradBadan.addColorStop(1, "#ea580c");
+      konteks.fillStyle = gradBadan;
+      konteks.beginPath();
+      konteks.roundRect(-w * 0.16, -h * 0.24, w * 0.32, h * 0.21, w * 0.09);
+      konteks.fill();
+      konteks.stroke();
+
+      // Garis saku rompi
+      konteks.strokeStyle = "#ffffff";
+      konteks.lineWidth = Math.max(1.5, w * 0.004);
+      konteks.beginPath();
+      konteks.moveTo(0, -h * 0.22);
+      konteks.lineTo(0, -h * 0.05);
+      konteks.stroke();
+
+      // Lengan kiri & kanan bergerak ekspresif
+      konteks.strokeStyle = "#0f172a";
+      konteks.lineWidth = Math.max(4, w * 0.024);
+      konteks.lineCap = "round";
+
+      konteks.beginPath();
+      konteks.moveTo(-w * 0.15, -h * 0.19);
+      konteks.quadraticCurveTo(-w * 0.25, -h * 0.16 + ayunTangan, -w * 0.23, -h * 0.09 + ayunTangan);
+      konteks.stroke();
+
+      konteks.beginPath();
+      konteks.moveTo(w * 0.15, -h * 0.19);
+      konteks.quadraticCurveTo(w * 0.25, -h * 0.17 - ayunTangan, w * 0.24, -h * 0.11 - ayunTangan);
+      konteks.stroke();
+
+      // Tangan bulat
+      konteks.fillStyle = "#fde68a";
+      konteks.beginPath();
+      konteks.arc(-w * 0.23, -h * 0.09 + ayunTangan, w * 0.032, 0, Math.PI * 2);
+      konteks.arc(w * 0.24, -h * 0.11 - ayunTangan, w * 0.032, 0, Math.PI * 2);
+      konteks.fill();
+      konteks.stroke();
+
+      // Kepala karakter
+      const kepalaY = -h * 0.34 + Math.sin(t * 5.2) * (h * 0.006);
+      const radiusKepala = w * 0.175;
+      konteks.fillStyle = "#ffffff";
+      konteks.lineWidth = Math.max(2.5, w * 0.007);
+      konteks.beginPath();
+      konteks.arc(0, kepalaY, radiusKepala, 0, Math.PI * 2);
+      konteks.fill();
+      konteks.stroke();
+
+      // Topi / helm bergaya
+      konteks.fillStyle = "#10b981";
+      konteks.beginPath();
+      konteks.arc(0, kepalaY - radiusKepala * 0.12, radiusKepala * 1.03, Math.PI * 1.05, Math.PI * 1.95);
+      konteks.closePath();
+      konteks.fill();
+      konteks.stroke();
+
+      // Mata berkedip berkala
+      const sedangKedip = Math.sin(t * 2.7) > 0.965;
+      const jarakMataX = radiusKepala * 0.42;
+      const mataY = kepalaY + radiusKepala * 0.04;
+
+      if (sedangKedip) {
+        konteks.strokeStyle = "#0f172a";
+        konteks.lineWidth = Math.max(2, w * 0.006);
+        konteks.beginPath();
+        konteks.moveTo(-jarakMataX - w * 0.025, mataY);
+        konteks.lineTo(-jarakMataX + w * 0.025, mataY);
+        konteks.moveTo(jarakMataX - w * 0.025, mataY);
+        konteks.lineTo(jarakMataX + w * 0.025, mataY);
+        konteks.stroke();
       } else {
-        ctx.fillStyle = "#061524";
-        ctx.beginPath();
-        ctx.arc(-12, -56, 5, 0, Math.PI * 2);
-        ctx.arc(12, -56, 5, 0, Math.PI * 2);
-        ctx.fill();
+        konteks.fillStyle = "#0f172a";
+        konteks.beginPath();
+        konteks.arc(-jarakMataX, mataY, w * 0.023, 0, Math.PI * 2);
+        konteks.arc(jarakMataX, mataY, w * 0.023, 0, Math.PI * 2);
+        konteks.fill();
+
+        konteks.fillStyle = "#ffffff";
+        konteks.beginPath();
+        konteks.arc(-jarakMataX + w * 0.007, mataY - w * 0.007, w * 0.008, 0, Math.PI * 2);
+        konteks.arc(jarakMataX + w * 0.007, mataY - w * 0.007, w * 0.008, 0, Math.PI * 2);
+        konteks.fill();
       }
 
-      const tinggiMulut = 4 + bukaMulut * 12;
-      const lebarMulut = 7 + bukaMulut * 5;
-      ctx.fillStyle = "#be123c";
-      ctx.beginPath();
-      ctx.ellipse(0, -40, lebarMulut, tinggiMulut, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // Mulut berbicara sinkron dengan pembacaan skrip
+      const bukaMulut = sedangBicara
+        ? 0.25 + Math.abs(Math.sin(t * 15)) * 0.75
+        : 0.12 + Math.abs(Math.sin(t * 2.5)) * 0.14;
+      const mulutY = kepalaY + radiusKepala * 0.45;
+      const lebarMulut = w * (0.045 + bukaMulut * 0.03);
+      const tinggiMulut = h * (0.012 + bukaMulut * 0.026);
 
-      ctx.restore();
+      konteks.fillStyle = "#e11d48";
+      konteks.beginPath();
+      konteks.ellipse(0, mulutY, lebarMulut, tinggiMulut, 0, 0, Math.PI * 2);
+      konteks.fill();
+      konteks.stroke();
+
+      konteks.restore();
+
+      // 6. Logo lingkaran kuas di sudut kanan atas kanvas
+      const ukuranLogoKanvas = Math.max(44, Math.min(72, Math.round(w * 0.15)));
+      gambarLencanaLogo(
+        konteks,
+        w - ukuranLogoKanvas * 0.68,
+        ukuranLogoKanvas * 0.68,
+        ukuranLogoKanvas
+      );
     }
 
     function mulaiLoopAnimasiAman() {
-      const awal = performance.now();
+      if (idFrameAnimasi) return;
+      frameTerakhir = performance.now();
+
       function langkah(sekarang) {
+        const dt = Math.min(0.1, Math.max(0.001, (sekarang - frameTerakhir) / 1000));
+        frameTerakhir = sekarang;
         try {
-          const t = (sekarang - awal) / 1000;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = Math.max(1, kanvas.width / dpr);
-          const h = Math.max(1, kanvas.height / dpr);
-
-          gambarLatarRamai(ctxLatar, w, h, t);
-          ctx.clearRect(0, 0, w, h);
-
-          if (pengaturan.efekLatarKabur) {
-            ctx.save();
-            ctx.filter = "blur(5px)";
-            ctx.drawImage(kanvasLatarOffscreen, 0, 0, w, h);
-            ctx.restore();
-          } else {
-            ctx.drawImage(kanvasLatarOffscreen, 0, 0, w, h);
-          }
-
-          gambarKarakterUtama(w, h, t);
+          gambarFrameKarakter(dt);
         } catch (_) {}
-        requestAnimationFrame(langkah);
+        idFrameAnimasi = requestAnimationFrame(langkah);
       }
-      requestAnimationFrame(langkah);
+
+      idFrameAnimasi = requestAnimationFrame(langkah);
     }
 
     // =========================================================================
-    // 5. PENGUJIAN API (GEMINI & GROQ) DENGAN TIMEOUT AMAN
+    // 4. PENGUJIAN API (GEMINI & GROQ) DENGAN CACHE MODEL & FALLBACK ANDAL
     // =========================================================================
-    async function fetchDenganBatasWaktu(url, opsi, batasMs = 9000) {
+    const MODEL_GEMINI_BAWAAN = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+    let cacheModelGeminiMemori = bacaJSON(KUNCI_PENYIMPANAN.cacheModelGemini, null);
+
+    function sidikKunciSederhana(kunci) {
+      const s = String(kunci || "").trim();
+      if (!s) return "";
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return `${s.length}_${(h >>> 0).toString(16)}`;
+    }
+
+    async function fetchDenganBatasWaktu(url, opsi, batasMs = 8000) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = controller ? setTimeout(() => {
         try { controller.abort(); } catch (_) {}
@@ -1213,43 +1272,93 @@
       }
     }
 
-    async function ujiKunciGemini(kunci) {
+    async function temukanDaftarModelGemini(kunci, paksaSegarkan = false) {
       const bersih = (kunci || "").trim();
-      if (!bersih) {
-        return {
-          status: "Kosong",
-          ok: false,
-          detail: "Kunci API Gemini belum diisi (opsional; sistem tetap bisa memakai mode lokal atau Groq)."
-        };
+      if (!bersih) return MODEL_GEMINI_BAWAAN.slice();
+
+      const sidik = sidikKunciSederhana(bersih);
+      if (!paksaSegarkan && cacheModelGeminiMemori && cacheModelGeminiMemori.sidik === sidik && Array.isArray(cacheModelGeminiMemori.daftar) && cacheModelGeminiMemori.daftar.length) {
+        return cacheModelGeminiMemori.daftar.slice();
       }
 
-      const modelUji = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", " gemini-1.5-flash "];
-      let pesanGagal = "";
+      const daftarTerurut = MODEL_GEMINI_BAWAAN.slice();
+      try {
+        const resp = await fetchDenganBatasWaktu(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(bersih)}`,
+          { method: "GET" },
+          6500
+        );
+        if (resp.ok) {
+          const data = await resp.json();
+          const models = Array.isArray(data.models) ? data.models : [];
+          const cocok = models
+            .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map((m) => String(m.name || "").replace(/^models\//, ""))
+            .filter((nama) => nama && !/embedding|imagen|veo|lyria|aqa|tts/i.test(nama));
 
-      for (const model of modelUji) {
+          cocok.sort((a, b) => {
+            const skor = (n) => {
+              let s = 0;
+              if (/2\.5-flash/i.test(n)) s += 100;
+              else if (/2\.5/i.test(n)) s += 85;
+              else if (/2\.0-flash/i.test(n)) s += 70;
+              else if (/flash/i.test(n)) s += 50;
+              if (/lite/i.test(n)) s += 10;
+              if (/exp|preview/i.test(n)) s -= 15;
+              return s;
+            };
+            return skor(b) - skor(a);
+          });
+
+          cocok.forEach((n) => {
+            if (!daftarTerurut.includes(n)) daftarTerurut.push(n);
+          });
+        }
+      } catch (_) {}
+
+      cacheModelGeminiMemori = {
+        sidik,
+        diperbaruiPada: Date.now(),
+        daftar: daftarTerurut.slice(0, 8)
+      };
+      tulisJSON(KUNCI_PENYIMPANAN.cacheModelGemini, cacheModelGeminiMemori);
+      return cacheModelGeminiMemori.daftar.slice();
+    }
+
+    function adalahGalatModelAtauKuota(teksGalat) {
+      return /not found|not supported|model.*found|quota|rate limit|resource_exhausted|404|429|permission_denied|api key/i.test(String(teksGalat || ""));
+    }
+
+    async function panggilGeminiGeneratif(kunci, isiKonten, opsiTambahan = {}, paksaSegarkanModel = false) {
+      const bersih = (kunci || "").trim();
+      if (!bersih) {
+        return { ok: false, teks: "", model: "", galat: "Kunci API Gemini kosong." };
+      }
+
+      const kandidatModel = await temukanDaftarModelGemini(bersih, paksaSegarkanModel);
+      let galatTerakhir = "Model Gemini belum merespons.";
+
+      for (const model of kandidatModel) {
         try {
+          const muatan = Object.assign({ contents: isiKonten }, opsiTambahan);
           const resp = await fetchDenganBatasWaktu(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(bersih)}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: "Balas satu kata saja: siap" }] }],
-                generationConfig: { maxOutputTokens: 16, temperature: 0.1 }
-              })
+              body: JSON.stringify(muatan)
             },
-            8500
+            7500
           );
 
           if (resp.ok) {
             const data = await resp.json();
-            const balasan = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-            const suaraSiap = typeof window.speechSynthesis !== "undefined";
-            return {
-              status: "Terhubung",
-              ok: true,
-              detail: `Model aktif: ${model} • Respons: "${balasan || "OK"}" • Suara: ${suaraSiap ? "Web Speech API Siap" : "Timer Cadangan"}`
-            };
+            const teks = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+            if (teks) {
+              return { ok: true, teks, model, galat: "" };
+            }
+            galatTerakhir = `Model ${model} mengembalikan respons kosong.`;
+            continue;
           }
 
           let infoErr = `HTTP ${resp.status}`;
@@ -1257,19 +1366,104 @@
             const errJson = await resp.json();
             if (errJson.error && errJson.error.message) infoErr = errJson.error.message;
           } catch (_) {}
-          pesanGagal = `Model ${model}: ${infoErr}`;
-          if (resp.status === 404 || resp.status === 429 || resp.status === 503) continue;
+          galatTerakhir = `Model ${model}: ${infoErr}`;
+
+          if (resp.status === 404 || resp.status === 429 || resp.status === 503 || adalahGalatModelAtauKuota(infoErr)) {
+            continue;
+          }
           break;
         } catch (err) {
-          pesanGagal = err && err.name === "AbortError" ? "Waktu uji habis (timeout)." : (err.message || "Gagal terhubung ke Gemini.");
-          break;
+          galatTerakhir = err && err.name === "AbortError"
+            ? `Model ${model}: waktu uji habis (timeout).`
+            : `Model ${model}: ${err.message || "Gagal terhubung ke Gemini."}`;
+          if (adalahGalatModelAtauKuota(galatTerakhir)) continue;
         }
       }
 
+      return { ok: false, teks: "", model: "", galat: galatTerakhir };
+    }
+
+    async function panggilGroqGeneratif(kunci, pesanList, suhu = 0.7, maxTokens = 700) {
+      const bersih = (kunci || "").trim();
+      const modelGroq = "openai/gpt-oss-120b";
+      if (!bersih) {
+        return { ok: false, teks: "", model: modelGroq, galat: `Kunci API Groq belum diisi (model: ${modelGroq}).` };
+      }
+
+      try {
+        const resp = await fetchDenganBatasWaktu(
+          "https://api.groq.com/openai/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + bersih
+            },
+            body: JSON.stringify({
+              model: modelGroq,
+              messages: pesanList,
+              max_tokens: maxTokens,
+              temperature: suhu
+            })
+          },
+          8000
+        );
+
+        if (resp.ok) {
+          const data = await resp.json();
+          const teks = (data.choices?.[0]?.message?.content || "").trim();
+          return { ok: true, teks, model: modelGroq, galat: "" };
+        }
+
+        let infoErr = `HTTP ${resp.status}`;
+        try {
+          const errJson = await resp.json();
+          if (errJson.error && errJson.error.message) infoErr = errJson.error.message;
+        } catch (_) {}
+
+        return { ok: false, teks: "", model: modelGroq, galat: `Model ${modelGroq}: ${infoErr}` };
+      } catch (err) {
+        return {
+          ok: false,
+          teks: "",
+          model: modelGroq,
+          galat: err && err.name === "AbortError"
+            ? `Model ${modelGroq}: waktu uji habis (timeout).`
+            : `Model ${modelGroq}: ${err.message || "Gagal terhubung"}`
+        };
+      }
+    }
+
+    async function ujiKunciGemini(kunci) {
+      const bersih = (kunci || "").trim();
+      if (!bersih) {
+        return {
+          status: "Kosong",
+          ok: false,
+          detail: "Kunci API Gemini belum diisi (opsional; sistem tetap memakai Groq openai/gpt-oss-120b atau mode lokal)."
+        };
+      }
+
+      const hasil = await panggilGeminiGeneratif(
+        bersih,
+        [{ parts: [{ text: "Balas satu kata saja: siap" }] }],
+        { generationConfig: { maxOutputTokens: 16, temperature: 0.1 } },
+        true
+      );
+
+      if (hasil.ok) {
+        const suaraSiap = typeof window.speechSynthesis !== "undefined";
+        return {
+          status: "Terhubung",
+          ok: true,
+          detail: `Model aktif: ${hasil.model} • Respons: "${hasil.teks}" • Suara: ${suaraSiap ? "Web Speech API Siap" : "Timer Cadangan"}`
+        };
+      }
+
       return {
-        status: "Gagal",
+        status: "Cadangan Aktif",
         ok: false,
-        detail: pesanGagal || "Kunci API Gemini tidak valid atau gagal dihubungi."
+        detail: `${hasil.galat} • Tidak menghambat produksi: otomatis dialihkan ke Groq (openai/gpt-oss-120b) & sintetis lokal.`
       };
     }
 
@@ -1284,59 +1478,32 @@
         };
       }
 
-      try {
-        const resp = await fetchDenganBatasWaktu(
-          "https://api.groq.com/openai/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + bersih
-            },
-            body: JSON.stringify({
-              model: modelGroq,
-              messages: [{ role: "user", content: "Balas satu kata saja: siap" }],
-              max_tokens: 24,
-              temperature: 0.1
-            })
-          },
-          8500
-        );
+      const hasil = await panggilGroqGeneratif(
+        bersih,
+        [{ role: "user", content: "Balas satu kata saja: siap" }],
+        0.1,
+        24
+      );
 
-        if (resp.ok) {
-          const data = await resp.json();
-          const balasan = (data.choices?.[0]?.message?.content || "").trim();
-          return {
-            status: "Terhubung",
-            ok: true,
-            detail: `Model aktif: ${modelGroq} • Respons: "${balasan || "OK"}"`
-          };
-        }
-
-        let infoErr = `HTTP ${resp.status}`;
-        try {
-          const errJson = await resp.json();
-          if (errJson.error && errJson.error.message) infoErr = errJson.error.message;
-        } catch (_) {}
-
+      if (hasil.ok) {
         return {
-          status: "Gagal",
-          ok: false,
-          detail: `Model ${modelGroq} gagal: ${infoErr}`
-        };
-      } catch (err) {
-        return {
-          status: "Gagal",
-          ok: false,
-          detail: err && err.name === "AbortError"
-            ? "Waktu uji Groq habis (timeout)."
-            : `Koneksi Groq bermasalah: ${err.message || "Gagal terhubung"}`
+          status: "Terhubung",
+          ok: true,
+          detail: `Model aktif: ${modelGroq} • Respons: "${hasil.teks || "OK"}"`
         };
       }
+
+      return {
+        status: "Cadangan Aktif",
+        ok: false,
+        detail: `${hasil.galat} • Mode sintetis lokal siap dipakai.`
+      };
     }
 
     async function jalankanPengujianAPI() {
       simpanFormPengaturan();
+      cacheModelGeminiMemori = null;
+      try { localStorage.removeItem(KUNCI_PENYIMPANAN.cacheModelGemini); } catch (_) {}
 
       const btnUji = document.getElementById("tombolUjiAPI");
       const lencana = document.getElementById("lencanaStatusUjiAPI");
@@ -1363,7 +1530,7 @@
         stGroq.textContent = "Menguji...";
       }
       if (kotakHasil) {
-        kotakHasil.textContent = "Sedang menguji koneksi API Gemini dan Groq (openai/gpt-oss-120b)...";
+        kotakHasil.textContent = "Sedang menyegarkan daftar model Gemini & menguji koneksi Groq (openai/gpt-oss-120b)...";
       }
 
       const [resGem, resGroq] = await Promise.all([
@@ -1375,7 +1542,7 @@
         stGem.textContent = resGem.status;
         stGem.className = resGem.ok
           ? "font-bold text-emerald-700"
-          : (resGem.status === "Kosong" ? "font-bold text-slate-500" : "font-bold text-rose-700");
+          : (resGem.status === "Kosong" ? "font-bold text-slate-500" : "font-bold text-amber-700");
         detGem.textContent = resGem.detail;
       }
 
@@ -1383,7 +1550,7 @@
         stGroq.textContent = resGroq.status;
         stGroq.className = resGroq.ok
           ? "font-bold text-emerald-700"
-          : (resGroq.status === "Kosong" ? "font-bold text-slate-500" : "font-bold text-rose-700");
+          : (resGroq.status === "Kosong" ? "font-bold text-slate-500" : "font-bold text-amber-700");
         detGroq.textContent = resGroq.detail;
       }
 
@@ -1396,17 +1563,15 @@
           lencana.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700";
           lencana.textContent = "Mode Lokal Siap";
         } else {
-          lencana.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
-          lencana.textContent = "Gagal / Cadangan Aktif";
+          lencana.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+          lencana.textContent = "Jalur Cadangan Aktif";
         }
       }
 
       const ringkasan = [
         `Gemini: ${resGem.status} (${resGem.detail}).`,
         `Groq: ${resGroq.status} (${resGroq.detail}).`,
-        adaYangBerhasil
-          ? "API terhubung dan siap dipakai."
-          : "Mode pembuatan otomatis lokal tetap aktif sehingga pembuatan paket tidak terhambat."
+        "Pembuatan skrip 9 adegan dan chat tetap berjalan tanpa hambatan melalui jalur utama atau cadangan."
       ].join(" ");
 
       if (kotakHasil) kotakHasil.textContent = ringkasan;
@@ -1419,7 +1584,7 @@
     }
 
     // =========================================================================
-    // 6. PEMBUATAN SKRIP, NARASI SUARA & THUMBNAIL (TIDAK PERNAH MACET)
+    // 5. PEMBUATAN SKRIP 9 ADEGAN, NARASI SUARA & THUMBNAIL (TIDAK PERNAH MACET)
     // =========================================================================
     function aturKemajuan(persen, labelAdegan, labelTahap, teksTakarir = null) {
       const aman = Math.max(0, Math.min(100, Math.round(persen)));
@@ -1465,6 +1630,30 @@
       return terpilih;
     }
 
+    function normalisasiSembilanAdegan(daftarMentah, bibit) {
+      const dasar = [
+        `Adegan 1: ${bibit.topik}.`,
+        `Adegan 2: ${bibit.kait}`,
+        `Adegan 3: Mengapa hal ini sering muncul tanpa kita sadari?`,
+        `Adegan 4: ${bibit.inti}`,
+        `Adegan 5: Tekanan sering membuat respon menjadi terlalu terburu-buru.`,
+        `Adegan 6: Memberi jeda sejenak membantu menjernihkan sudut pandang.`,
+        `Adegan 7: ${bibit.saran}`,
+        `Adegan 8: Langkah kecil yang konsisten jauh lebih ringan dijalani.`,
+        `Adegan 9: Simpan ringkasan ini dan bagikan bila terasa bermanfaat.`
+      ];
+
+      const bersih = (Array.isArray(daftarMentah) ? daftarMentah : [])
+        .map((baris) => String(baris || "").trim())
+        .filter(Boolean)
+        .slice(0, JUMLAH_ADEGAN_DEFAULT);
+
+      while (bersih.length < JUMLAH_ADEGAN_DEFAULT) {
+        bersih.push(dasar[bersih.length]);
+      }
+      return bersih;
+    }
+
     async function buatSkripOtomatis(tema, topikKustom) {
       const bibit = pilihTopikOtomatis(tema, topikKustom);
       const gemKey = (pengaturan.kunciGemini || "").trim();
@@ -1472,82 +1661,58 @@
 
       const skripLokal = {
         judul: bibit.topik,
-        adegan: [
-          `Adegan 1: ${bibit.topik}.`,
-          `Adegan 2: ${bibit.kait}`,
-          `Adegan 3: ${bibit.inti}`,
-          `Adegan 4: ${bibit.saran}`
-        ],
-        deskripsi: `${bibit.topik} — ${bibit.inti} Saran praktis: ${bibit.saran} #psikologi #refleksiharian #joykaryamandiri`
+        adegan: normalisasiSembilanAdegan([], bibit),
+        deskripsi: `${bibit.topik} — ${bibit.inti} Saran praktis: ${bibit.saran} #psikologi #9adegan #refleksiharian #joykaryamandiri`
       };
 
       const perintah = `Buat paket konten singkat bahasa Indonesia bertema "${tema}" dengan ide dasar: "${bibit.topik}".
+Wajib berisi tepat 9 adegan berurutan dari pembuka, penjelasan, contoh/refleksi, hingga penutup praktis.
 Balas HANYA JSON valid:
-{"judul":"judul singkat maksimal 70 huruf","adegan":["kalimat adegan 1","kalimat adegan 2","kalimat adegan 3","kalimat adegan 4"],"deskripsi":"deskripsi singkat dan tagar"}`;
+{"judul":"judul singkat maksimal 70 huruf","adegan":["adegan 1","adegan 2","adegan 3","adegan 4","adegan 5","adegan 6","adegan 7","adegan 8","adegan 9"],"deskripsi":"deskripsi singkat dan tagar"}`;
 
       if (gemKey) {
-        try {
-          const resp = await fetchDenganBatasWaktu(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: perintah }] }],
-                generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-              })
-            },
-            7000
-          );
-          if (resp.ok) {
-            const data = await resp.json();
-            const teks = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
-            const bersih = teks.replace(/```json|```/gi, "").trim();
-            const parsed = JSON.parse(bersih);
-            if (parsed.judul && Array.isArray(parsed.adegan) && parsed.adegan.length >= 2) {
-              return {
-                judul: String(parsed.judul).slice(0, 80),
-                adegan: parsed.adegan.map((a) => String(a).trim()).filter(Boolean),
-                deskripsi: String(parsed.deskripsi || skripLokal.deskripsi).slice(0, 450)
-              };
-            }
-          }
-        } catch (_) {}
-      }
-
-      if (groqKey) {
-        try {
-          const resp = await fetchDenganBatasWaktu(
-            "https://api.groq.com/openai/v1/chat/completions",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + groqKey
-              },
-              body: JSON.stringify({
-                model: "openai/gpt-oss-120b",
-                messages: [{ role: "user", content: perintah }],
-                temperature: 0.7
-              })
-            },
-            7000
-          );
-          if (resp.ok) {
-            const data = await resp.json();
-            const teks = data.choices?.[0]?.message?.content || "";
-            const bersih = teks.replace(/```json|```/gi, "").trim();
+        const hasilGem = await panggilGeminiGeneratif(
+          gemKey,
+          [{ parts: [{ text: perintah }] }],
+          { generationConfig: { responseMimeType: "application/json", temperature: 0.7 } }
+        );
+        if (hasilGem.ok && hasilGem.teks) {
+          try {
+            const bersih = hasilGem.teks.replace(/```json|```/gi, "").trim();
             const match = bersih.match(/\{[\s\S]*\}/);
             const parsed = JSON.parse(match ? match[0] : bersih);
             if (parsed.judul && Array.isArray(parsed.adegan) && parsed.adegan.length >= 2) {
               return {
                 judul: String(parsed.judul).slice(0, 80),
-                adegan: parsed.adegan.map((a) => String(a).trim()).filter(Boolean),
+                adegan: normalisasiSembilanAdegan(parsed.adegan, bibit),
                 deskripsi: String(parsed.deskripsi || skripLokal.deskripsi).slice(0, 450)
               };
             }
-          }
-        } catch (_) {}
+          } catch (_) {}
+        }
+      }
+
+      if (groqKey) {
+        const hasilGroq = await panggilGroqGeneratif(
+          groqKey,
+          [{ role: "user", content: perintah }],
+          0.7,
+          800
+        );
+        if (hasilGroq.ok && hasilGroq.teks) {
+          try {
+            const bersih = hasilGroq.teks.replace(/```json|```/gi, "").trim();
+            const match = bersih.match(/\{[\s\S]*\}/);
+            const parsed = JSON.parse(match ? match[0] : bersih);
+            if (parsed.judul && Array.isArray(parsed.adegan) && parsed.adegan.length >= 2) {
+              return {
+                judul: String(parsed.judul).slice(0, 80),
+                adegan: normalisasiSembilanAdegan(parsed.adegan, bibit),
+                deskripsi: String(parsed.deskripsi || skripLokal.deskripsi).slice(0, 450)
+              };
+            }
+          } catch (_) {}
+        }
       }
 
       return skripLokal;
@@ -1563,7 +1728,7 @@ Balas HANYA JSON valid:
     function bacakanKalimat(teks) {
       return new Promise((resolve) => {
         const kalimat = String(teks || "").trim();
-        const durasiAlami = Math.min(2600, Math.max(1100, kalimat.length * 42));
+        const durasiAlami = Math.min(2200, Math.max(950, kalimat.length * 36));
 
         if (!kalimat || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
           sedangBicara = true;
@@ -1578,7 +1743,7 @@ Balas HANYA JSON valid:
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(kalimat);
           utter.lang = "id-ID";
-          utter.rate = 1.05;
+          utter.rate = 1.08;
           utter.pitch = 1.0;
 
           let selesai = false;
@@ -1588,7 +1753,7 @@ Balas HANYA JSON valid:
               sedangBicara = false;
               resolve();
             }
-          }, durasiAlami + 1200);
+          }, durasiAlami + 1000);
 
           utter.onstart = () => { sedangBicara = true; };
           utter.onend = () => {
@@ -1621,18 +1786,24 @@ Balas HANYA JSON valid:
     }
 
     async function bacaSeluruhSkrip(skrip, onPerAdegan) {
-      const daftar = skrip.adegan || [];
+      const daftar = normalisasiSembilanAdegan(skrip.adegan, {
+        topik: skrip.judul || "Topik Harian",
+        kait: "Memahami dinamika pikiran sehari-hari.",
+        inti: "Fokus pada langkah kecil yang konsisten.",
+        saran: "Beri jeda sejenak sebelum mengambil keputusan."
+      });
+
       for (let i = 0; i < daftar.length; i++) {
         const baris = daftar[i];
         aturKemajuan(
-          35 + ((i + 1) / Math.max(1, daftar.length)) * 35,
+          30 + ((i + 1) / daftar.length) * 45,
           `Adegan ${i + 1}/${daftar.length}`,
           "2. Membaca Skrip",
           baris
         );
         if (onPerAdegan) onPerAdegan(i, daftar.length, baris);
         await bacakanKalimat(baris);
-        await new Promise((r) => setTimeout(r, 150));
+        await new Promise((r) => setTimeout(r, 120));
       }
     }
 
@@ -1644,57 +1815,120 @@ Balas HANYA JSON valid:
         const tCtx = tKanvas.getContext("2d");
 
         const grad = tCtx.createLinearGradient(0, 0, 0, 1280);
-        grad.addColorStop(0, "#16325b");
-        grad.addColorStop(0.6, "#1e293b");
-        grad.addColorStop(1, "#0f172a");
+        grad.addColorStop(0, "#1d4ed8");
+        grad.addColorStop(0.55, "#16325b");
+        grad.addColorStop(1, "#091526");
         tCtx.fillStyle = grad;
         tCtx.fillRect(0, 0, 720, 1280);
 
-        tCtx.fillStyle = "rgba(230, 126, 34, 0.22)";
+        // Dekorasi lingkaran cahaya & grid latar thumbnail
+        tCtx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        tCtx.lineWidth = 2;
+        for (let gx = 120; gx < 720; gx += 120) {
+          tCtx.beginPath();
+          tCtx.moveTo(gx, 0);
+          tCtx.lineTo(gx, 1280);
+          tCtx.stroke();
+        }
+
+        tCtx.fillStyle = "rgba(230, 126, 34, 0.24)";
         tCtx.beginPath();
-        tCtx.arc(360, 560, 250, 0, Math.PI * 2);
+        tCtx.arc(360, 620, 270, 0, Math.PI * 2);
+        tCtx.fill();
+
+        tCtx.fillStyle = "rgba(56, 189, 248, 0.18)";
+        tCtx.beginPath();
+        tCtx.arc(140, 480, 120, 0, Math.PI * 2);
+        tCtx.arc(585, 520, 130, 0, Math.PI * 2);
+        tCtx.fill();
+
+        // Kartu pendukung kiri & kanan di thumbnail
+        tCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        tCtx.strokeStyle = "#fbbf24";
+        tCtx.lineWidth = 3;
+        tCtx.beginPath();
+        tCtx.roundRect(42, 470, 185, 92, 18);
+        tCtx.fill();
+        tCtx.stroke();
+
+        tCtx.fillStyle = "#fbbf24";
+        tCtx.font = "bold 20px Arial, sans-serif";
+        tCtx.textAlign = "left";
+        tCtx.fillText("9 ADEGAN", 62, 508);
+        tCtx.fillStyle = "#e2e8f0";
+        tCtx.font = "bold 17px Arial, sans-serif";
+        tCtx.fillText("Skrip & Narasi", 62, 538);
+
+        tCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        tCtx.strokeStyle = "#38bdf8";
+        tCtx.beginPath();
+        tCtx.roundRect(493, 470, 185, 92, 18);
+        tCtx.fill();
+        tCtx.stroke();
+
+        tCtx.fillStyle = "#38bdf8";
+        tCtx.font = "bold 20px Arial, sans-serif";
+        tCtx.fillText("ASET AMAN", 513, 508);
+        tCtx.fillStyle = "#e2e8f0";
+        tCtx.font = "bold 17px Arial, sans-serif";
+        tCtx.fillText("Siap Dibagikan", 513, 538);
+
+        // Karakter tengah
+        tCtx.fillStyle = "rgba(2, 6, 23, 0.55)";
+        tCtx.beginPath();
+        tCtx.ellipse(360, 915, 175, 28, 0, 0, Math.PI * 2);
         tCtx.fill();
 
         tCtx.fillStyle = "#f97316";
         tCtx.beginPath();
-        tCtx.roundRect(296, 650, 128, 170, 36);
+        tCtx.roundRect(284, 710, 152, 195, 44);
         tCtx.fill();
 
         tCtx.fillStyle = "#ffffff";
         tCtx.beginPath();
-        tCtx.arc(360, 585, 68, 0, Math.PI * 2);
+        tCtx.arc(360, 625, 84, 0, Math.PI * 2);
         tCtx.fill();
+        tCtx.lineWidth = 5;
+        tCtx.strokeStyle = "#0f172a";
+        tCtx.stroke();
 
         tCtx.fillStyle = "#10b981";
         tCtx.beginPath();
-        tCtx.arc(360, 575, 72, Math.PI, 0);
+        tCtx.arc(360, 614, 87, Math.PI, 0);
         tCtx.closePath();
         tCtx.fill();
+        tCtx.stroke();
 
         tCtx.fillStyle = "#0f172a";
         tCtx.beginPath();
-        tCtx.arc(336, 590, 8, 0, Math.PI * 2);
-        tCtx.arc(384, 590, 8, 0, Math.PI * 2);
+        tCtx.arc(330, 632, 9, 0, Math.PI * 2);
+        tCtx.arc(390, 632, 9, 0, Math.PI * 2);
         tCtx.fill();
+
+        tCtx.strokeStyle = "#e11d48";
+        tCtx.lineWidth = 5;
+        tCtx.beginPath();
+        tCtx.arc(360, 662, 18, 0.15 * Math.PI, 0.85 * Math.PI);
+        tCtx.stroke();
 
         tCtx.fillStyle = "#e67e22";
         tCtx.beginPath();
-        tCtx.roundRect(140, 90, 440, 52, 26);
+        tCtx.roundRect(120, 84, 480, 52, 26);
         tCtx.fill();
 
         tCtx.fillStyle = "#ffffff";
         tCtx.font = "bold 22px Arial, sans-serif";
         tCtx.textAlign = "center";
         tCtx.textBaseline = "middle";
-        tCtx.fillText(`JOY KARYA MANDIRI • ${String(tema || "PSIKOLOGI").toUpperCase()}`, 360, 116);
+        tCtx.fillText(`JOY KARYA MANDIRI • ${String(tema || "PSIKOLOGI").toUpperCase()} • 9 ADEGAN`, 360, 110);
 
-        tCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        tCtx.fillStyle = "rgba(15, 23, 42, 0.86)";
         tCtx.beginPath();
-        tCtx.roundRect(50, 180, 620, 230, 24);
+        tCtx.roundRect(48, 172, 624, 236, 24);
         tCtx.fill();
 
         tCtx.fillStyle = "#ffffff";
-        tCtx.font = "bold 44px Arial, sans-serif";
+        tCtx.font = "bold 42px Arial, sans-serif";
         const kata = String(judul || "Topik Harian").split(/\s+/);
         let baris = "";
         const barisList = [];
@@ -1710,14 +1944,14 @@ Balas HANYA JSON valid:
         if (baris) barisList.push(baris);
 
         barisList.slice(0, 4).forEach((ln, idx) => {
-          tCtx.fillText(ln, 360, 235 + idx * 52);
+          tCtx.fillText(ln, 360, 224 + idx * 50);
         });
 
         tCtx.fillStyle = "#fbbf24";
         tCtx.font = "bold 26px Arial, sans-serif";
-        tCtx.fillText("THUMBNAIL OTOMATIS • SIAP TINJAU", 360, 1160);
+        tCtx.fillText("THUMBNAIL OTOMATIS • 9 ADEGAN SIAP TINJAU", 360, 1165);
 
-        gambarLencanaLogo(tCtx, 635, 116, 78);
+        gambarLencanaLogo(tCtx, 635, 110, 76);
 
         return await new Promise((resolve) => {
           try {
@@ -1732,7 +1966,7 @@ Balas HANYA JSON valid:
     }
 
     // =========================================================================
-    // 7. EKSEKUSI OTOMATIS HARIAN, PERSETUJUAN & ASET VIDEO JADI
+    // 6. EKSEKUSI OTOMATIS HARIAN, PERSETUJUAN & ASET VIDEO JADI
     // =========================================================================
     function batasTargetHariIni() {
       return Math.max(1, Math.min(MAX_HARIAN, Number(pengaturan.targetHarian) || MAX_HARIAN));
@@ -1757,7 +1991,7 @@ Balas HANYA JSON valid:
         judul: paket.judul,
         tema: paket.tema || pengaturan.tema || "psikologi",
         deskripsi: paket.deskripsi || "",
-        adegan: Array.isArray(paket.adegan) ? paket.adegan.slice() : [],
+        adegan: Array.isArray(paket.adegan) ? paket.adegan.slice(0, JUMLAH_ADEGAN_DEFAULT) : [],
         thumbnailBlob: paket.thumbnailBlob instanceof Blob ? paket.thumbnailBlob : null,
         videoBlob: paket.videoBlob instanceof Blob ? paket.videoBlob : null,
         statusAset: sumberStatus,
@@ -1790,21 +2024,21 @@ Balas HANYA JSON valid:
       sedangMemproses = true;
 
       try {
-        aturKemajuan(15, "Adegan 1/4", "1. Menulis Skrip");
-        perbaruiStatusLog("Sedang menyusun skrip otomatis...");
+        aturKemajuan(12, `Adegan 1/${JUMLAH_ADEGAN_DEFAULT}`, "1. Menulis 9 Adegan");
+        perbaruiStatusLog("Sedang menyusun skrip 9 adegan otomatis...");
         const skrip = await buatSkripOtomatis(
           pengaturan.tema,
           catatanRevisi ? `${pengaturan.topikKustom} (Revisi: ${catatanRevisi})` : pengaturan.topikKustom
         );
 
-        aturKemajuan(35, "Adegan 1/4", "2. Membaca Skrip");
-        perbaruiStatusLog(`Membacakan skrip: <b>${bersihkanHTML(skrip.judul)}</b>...`);
+        aturKemajuan(30, `Adegan 1/${JUMLAH_ADEGAN_DEFAULT}`, "2. Membaca Skrip");
+        perbaruiStatusLog(`Membacakan skrip 9 adegan: <b>${bersihkanHTML(skrip.judul)}</b>...`);
 
         await bacaSeluruhSkrip(skrip, (indeks, total, baris) => {
           perbaruiStatusLog(`Membacakan adegan ${indeks + 1}/${total}: "${bersihkanHTML(baris)}"`);
         });
 
-        aturKemajuan(82, "Selesai Baca", "3. Membuat Thumbnail");
+        aturKemajuan(85, "Selesai Baca", "3. Membuat Thumbnail");
         perbaruiStatusLog("Menyiapkan judul, deskripsi, dan thumbnail otomatis...");
         const blobThumb = await buatThumbnailOtomatis(skrip.judul, pengaturan.tema);
 
@@ -1835,7 +2069,7 @@ Balas HANYA JSON valid:
         perbaruiRingkasan();
         buatUlangURLThumbnail();
         renderSemuaPaket();
-        perbaruiStatusLog(`Paket selesai dibuat &amp; tersimpan di Aset: <b>${bersihkanHTML(paketBaru.judul)}</b>.`);
+        perbaruiStatusLog(`Paket 9 adegan selesai &amp; tersimpan di Aset: <b>${bersihkanHTML(paketBaru.judul)}</b>.`);
       } catch (err) {
         perbaruiStatusLog(`Catatan proses: ${bersihkanHTML(err && err.message ? err.message : "Diproses aman")}`, true);
       } finally {
@@ -1875,7 +2109,7 @@ Balas HANYA JSON valid:
         if (!mesinBerjalan) break;
         if (catatanHarian.jumlah < target) {
           perbaruiStatusLog(`Lanjut ke paket berikutnya (${catatanHarian.jumlah}/${target} selesai)...`);
-          await new Promise((r) => setTimeout(r, 500));
+          await new Promise((r) => setTimeout(r, 450));
         }
       }
 
@@ -1884,7 +2118,7 @@ Balas HANYA JSON valid:
       tulisJSON(KUNCI_PENYIMPANAN.pengaturan, pengaturan);
       document.getElementById("tombolOtomatis").textContent = "Jalankan Otomatis";
       perbaruiLencanaMesin(`Selesai (${catatanHarian.jumlah}/${target})`, false);
-      perbaruiStatusLog(`Siklus otomatis selesai: <b>${catatanHarian.jumlah}/${target}</b> paket dibuat &amp; masuk Aset Video Jadi.`);
+      perbaruiStatusLog(`Siklus otomatis selesai: <b>${catatanHarian.jumlah}/${target}</b> paket (9 adegan/paket) masuk Aset Video Jadi.`);
     }
 
     function buatUlangURLThumbnail() {
@@ -1992,7 +2226,7 @@ Balas HANYA JSON valid:
             <article class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50/60 flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 ${labelBadgeStatus(pkt.status)}
-                <span class="text-[11px] font-semibold text-slate-500">Tema: ${bersihkanHTML(pkt.tema)}</span>
+                <span class="text-[11px] font-semibold text-slate-500">Tema: ${bersihkanHTML(pkt.tema)} &bull; ${(pkt.adegan || []).length} Adegan</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
@@ -2017,7 +2251,7 @@ Balas HANYA JSON valid:
                   </div>
 
                   <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700">
-                    <div class="font-bold text-[#16325b] mb-1">Skrip &amp; Narasi</div>
+                    <div class="font-bold text-[#16325b] mb-1">Skrip &amp; Narasi (${(pkt.adegan || []).length} Adegan)</div>
                     <ul class="list-disc pl-4 space-y-1">${daftarAdeganHTML}</ul>
                   </div>
 
@@ -2154,7 +2388,7 @@ Balas HANYA JSON valid:
     }
 
     // =========================================================================
-    // 8. ASET VIDEO JADI: INFO DETAIL + BAGIKAN + UNDUH + HAPUS (OWNER)
+    // 7. ASET VIDEO JADI: INFO DETAIL + BAGIKAN + UNDUH + HAPUS (OWNER)
     // =========================================================================
     function formatTanggalIndo(ms) {
       try {
@@ -2221,7 +2455,7 @@ Balas HANYA JSON valid:
       const ringkasanBagikan = [
         `${aset.judul} — JOY KARYA MANDIRI`,
         aset.deskripsi || "",
-        ...(aset.adegan || []).slice(0, 2)
+        ...(aset.adegan || []).slice(0, 3)
       ].filter(Boolean).join("\n\n");
 
       try {
@@ -2322,7 +2556,7 @@ Balas HANYA JSON valid:
                   </div>
 
                   <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700">
-                    <div class="font-bold text-[#16325b] mb-1">Rincian Skrip &amp; Narasi</div>
+                    <div class="font-bold text-[#16325b] mb-1">Rincian Skrip &amp; Narasi (${(aset.adegan || []).length} Adegan)</div>
                     <ul class="list-disc pl-4 space-y-1">${daftarSkripHTML || "<li>-</li>"}</ul>
                   </div>
                 </div>
@@ -2418,7 +2652,7 @@ Balas HANYA JSON valid:
     }
 
     // =========================================================================
-    // 9. ASISTEN CHAT AGENCY AI (INSTAN & ANDAL)
+    // 8. ASISTEN CHAT AGENCY AI (INSTAN & ANDAL)
     // =========================================================================
     let riwayatObrolan = bacaJSON(KUNCI_PENYIMPANAN.obrolan, []);
     if (!Array.isArray(riwayatObrolan)) riwayatObrolan = [];
@@ -2427,7 +2661,7 @@ Balas HANYA JSON valid:
       const kotak = document.getElementById("kotakObrolan");
       if (!kotak) return;
       if (!riwayatObrolan.length) {
-        kotak.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700"><b>Asisten JOY KARYA MANDIRI:</b> Halo! Minta ide topik psikologi harian, cek status data tersimpan, atau kirim arahan topik untuk diproses otomatis.</div>`;
+        kotak.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700"><b>Asisten JOY KARYA MANDIRI:</b> Halo! Minta ide topik psikologi harian (9 adegan otomatis), cek status data tersimpan, atau kirim arahan topik untuk diproses otomatis.</div>`;
         return;
       }
       kotak.innerHTML = riwayatObrolan
@@ -2450,12 +2684,12 @@ Balas HANYA JSON valid:
       const ditolak = daftarPaket.filter((p) => p.status === "ditolak").length;
 
       if (/status|data|jumlah|berapa|hari ini|disetujui|menunggu|aset/i.test(pesan)) {
-        return `Data tersimpan hari ini (${catatanHarian.tanggal}): dibuat ${catatanHarian.jumlah}/${target}, total paket ${daftarPaket.length}, aset tersimpan ${daftarAset.length}, menunggu tinjau ${menunggu}, disetujui ${disetujui}, ditolak ${ditolak}. Tema aktif: ${pengaturan.tema}.`;
+        return `Data tersimpan hari ini (${catatanHarian.tanggal}): dibuat ${catatanHarian.jumlah}/${target} (masing-masing ${JUMLAH_ADEGAN_DEFAULT} adegan), total paket ${daftarPaket.length}, aset tersimpan ${daftarAset.length}, menunggu tinjau ${menunggu}, disetujui ${disetujui}, ditolak ${ditolak}. Tema aktif: ${pengaturan.tema}.`;
       }
 
       const bank = BANK_TOPIK[pengaturan.tema] || BANK_TOPIK.psikologi;
       const saranTopik = bank[catatanHarian.jumlah % bank.length].topik;
-      return `Untuk tema "${pengaturan.tema}", ide relevan berikutnya: "${saranTopik}". Anda bisa klik "Jadikan Topik Otomatis" lalu tekan "Buat 1 Paket Sekarang".`;
+      return `Untuk tema "${pengaturan.tema}" (format ${JUMLAH_ADEGAN_DEFAULT} adegan), ide relevan berikutnya: "${saranTopik}". Anda bisa klik "Jadikan Topik Otomatis" lalu tekan "Buat 1 Paket Sekarang".`;
     }
 
     async function kirimPesanObrolan() {
@@ -2470,27 +2704,21 @@ Balas HANYA JSON valid:
 
       let balasan = buatJawabanFaktual(teks);
       const gemKey = (pengaturan.kunciGemini || "").trim();
+      const groqKey = (pengaturan.kunciGroq || "").trim();
+      const ringkasanData = `Dibuat hari ini: ${catatanHarian.jumlah}/${batasTargetHariIni()}, Format: ${JUMLAH_ADEGAN_DEFAULT} adegan, Disetujui: ${daftarPaket.filter((p) => p.status === "disetujui").length}, Menunggu: ${daftarPaket.filter((p) => p.status === "menunggu" || p.status === "revisi").length}, Aset: ${daftarAset.length}, Tema: ${pengaturan.tema}.`;
+      const promptChat = `Jawab singkat dan berbahasa Indonesia berdasarkan data berikut: ${ringkasanData}. Pertanyaan: ${teks}`;
 
       if (gemKey) {
-        try {
-          const ringkasanData = `Dibuat hari ini: ${catatanHarian.jumlah}/${batasTargetHariIni()}, Disetujui: ${daftarPaket.filter((p) => p.status === "disetujui").length}, Menunggu: ${daftarPaket.filter((p) => p.status === "menunggu" || p.status === "revisi").length}, Aset: ${daftarAset.length}, Tema: ${pengaturan.tema}.`;
-          const resp = await fetchDenganBatasWaktu(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: `Jawab singkat dan berbahasa Indonesia berdasarkan data berikut: ${ringkasanData}. Pertanyaan: ${teks}` }] }]
-              })
-            },
-            6500
-          );
-          if (resp.ok) {
-            const json = await resp.json();
-            const out = (json.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-            if (out) balasan = out;
-          }
-        } catch (_) {}
+        const hasilGem = await panggilGeminiGeneratif(gemKey, [{ parts: [{ text: promptChat }] }]);
+        if (hasilGem.ok && hasilGem.teks) {
+          balasan = hasilGem.teks;
+        } else if (groqKey) {
+          const hasilGroq = await panggilGroqGeneratif(groqKey, [{ role: "user", content: promptChat }], 0.6, 350);
+          if (hasilGroq.ok && hasilGroq.teks) balasan = hasilGroq.teks;
+        }
+      } else if (groqKey) {
+        const hasilGroq = await panggilGroqGeneratif(groqKey, [{ role: "user", content: promptChat }], 0.6, 350);
+        if (hasilGroq.ok && hasilGroq.teks) balasan = hasilGroq.teks;
       }
 
       riwayatObrolan.push({ peran: "assistant", teks: balasan });
@@ -2499,7 +2727,7 @@ Balas HANYA JSON valid:
     }
 
     // =========================================================================
-    // 10. INISIALISASI LANGSUNG & AMAN
+    // 9. INISIALISASI LANGSUNG & AMAN
     // =========================================================================
     function muatFormPengaturan() {
       document.getElementById("pilihTema").value = pengaturan.tema || "psikologi";
@@ -2513,6 +2741,7 @@ Balas HANYA JSON valid:
     function simpanFormPengaturan() {
       pengaturan.tema = document.getElementById("pilihTema").value || "psikologi";
       pengaturan.targetHarian = Math.max(1, Math.min(MAX_HARIAN, Number(document.getElementById("inputTargetHari").value) || MAX_HARIAN));
+      pengaturan.jumlahAdegan = JUMLAH_ADEGAN_DEFAULT;
       pengaturan.topikKustom = (document.getElementById("inputTopikKustom").value || "").trim();
       pengaturan.kunciGemini = (document.getElementById("inputKunciGemini").value || "").trim();
       pengaturan.kunciGroq = (document.getElementById("inputKunciGroq").value || "").trim();
@@ -2545,11 +2774,12 @@ Balas HANYA JSON valid:
       document.getElementById("tombolBacaUlang").addEventListener("click", async () => {
         const sumber = daftarPaket[0] || daftarAset[0] || {
           judul: "Topik Psikologi Harian",
-          adegan: [
-            "Adegan 1: Kenapa otak lebih sering memutar kekhawatiran saat malam hari?",
-            "Adegan 2: Ketika keramaian siang mereda, pikiran menyorot hal yang belum tuntas.",
-            "Adegan 3: Catat langkah kecil untuk besok lalu beri jeda istirahat."
-          ]
+          adegan: normalisasiSembilanAdegan([], {
+            topik: "Kenapa Otak Lebih Sering Cemas Saat Malam Hari?",
+            kait: "Siang hari penuh distraksi, sementara malam hari terasa lebih sunyi.",
+            inti: "Pikiran sering mengulang hal yang belum selesai saat suasana tenang.",
+            saran: "Catat langkah kecil untuk besok lalu beri jeda istirahat."
+          })
         };
         await bacaSeluruhSkrip(sumber, (idx, tot, baris) => {
           perbaruiStatusLog(`Membacakan: "${bersihkanHTML(baris)}"`);
@@ -2589,14 +2819,13 @@ Balas HANYA JSON valid:
         sesuaikanUkuranKanvas();
         window.addEventListener("resize", sesuaikanUkuranKanvas);
 
-        // Jalankan loop animasi sejak awal agar karakter langsung hidup
         mulaiLoopAnimasiAman();
 
         aturKemajuan(
           sesiAktif.persen || 0,
-          sesiAktif.labelAdegan || "Adegan 0/0",
+          sesiAktif.labelAdegan || `Adegan 0/${JUMLAH_ADEGAN_DEFAULT}`,
           sesiAktif.labelTahap || "Animasi Aktif",
-          sesiAktif.teksTakarir || "Siap membuat skrip & membaca narasi otomatis"
+          sesiAktif.teksTakarir || "Siap membuat skrip 9 adegan & membaca narasi otomatis"
         );
         if (sesiAktif.pesanStatus) {
           perbaruiStatusLog(bersihkanHTML(sesiAktif.pesanStatus));
