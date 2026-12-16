@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="kantor.webmanifest"><meta name="theme-color" content="#0b2a4a"><link rel="apple-touch-icon" href="icon-192.png">
-<title>Kantor Joy Karya Mandiri</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a4a"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Kantor Joy Corporation</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px/1.55 system-ui,sans-serif;background:#eaf4fc;color:#0b2a4a}
@@ -38,7 +38,7 @@ textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;bo
 .profile{margin-top:10px;text-align:center}.profile h3{font-size:1.05rem;margin-bottom:4px}.profile p{margin-top:8px}
 .boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.boxes button{background:#fff;color:#0b2a4a;border:2px solid #0b2a4a;padding:14px 2px;font-size:.85rem}
 #lock{position:fixed;inset:0;z-index:9;background:#0b2a4a;display:grid;place-items:center;padding:20px}
-#lock.login-bg{background:linear-gradient(rgba(11,42,74,.52),rgba(11,42,74,.65)),url("1000073093.jpg") center/cover no-repeat}
+#lock.login-bg{background:linear-gradient(rgba(11,42,74,.48),rgba(11,42,74,.62)),url("1000073093.jpg") center/cover no-repeat}
 #lock[hidden]{display:none}
 #lockForm{background:rgba(255,255,255,.95);border-radius:16px;padding:20px;width:min(340px,100%);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .tg{width:100%;display:flex;align-items:center;gap:10px;background:none;color:#0b2a4a;text-align:left;padding:4px 0;font-size:1rem}.tg span:nth-child(2){flex:1}
@@ -76,7 +76,7 @@ textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;bo
   <div class="card profile">
     <h3>Profil Kantor</h3>
     <p><i>“Ubah uang menjadi aset, bangun ekosistem digital yang membuat uang bekerja untuk Anda”</i></p>
-    <p>Joy Karya Mandiri adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
+    <p>Joy Corporation adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
     <p><b>Founder:</b> Joy (Ade Kurnia Sandy)<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
   </div>
 </div>
@@ -366,11 +366,12 @@ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new T
 let done=null,opened=false;
 function unlock(login){
 if(done)done(false);
-$("lockTitle").textContent=login?"Masuk Kantor":"Bagian terkunci";
-$("lock").classList.toggle("login-bg",Boolean(login));
-$("lockForgot").hidden=!login;
-$("lockCancel").hidden=Boolean(login);
-$("lockCancel").style.display=login?"none":"";
+const isLogin=Boolean(login);
+$("lockTitle").textContent=isLogin?"Masuk Kantor":"Bagian terkunci";
+$("lock").classList.toggle("login-bg",isLogin);
+$("lockForgot").hidden=!isLogin;
+$("lockCancel").hidden=isLogin;
+$("lockCancel").style.display=isLogin?"none":"";
 $("lockPin").value=$("lockNote").textContent="";
 $("lock").hidden=false;
 setTimeout(()=>$("lockPin").focus(),50);
