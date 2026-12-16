@@ -62,7 +62,7 @@ textarea,input{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-ra
   <h3>Profil Kantor</h3>
   <p><i>“Ubah uang menjadi aset, bangun ekosistem digital yang membuat uang bekerja untuk Anda”</i></p>
   <p>Joy Karya Mandiri adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
-  <p><b>Founder:</b> Ade Kurnia Sandy<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
+  <p><b>Founder:</b> Joy (Ade Kurnia Sandy)<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
 </div></div>
 <div id="chat" hidden>
 <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="who"></b><button class="alt" id="clear">Hapus chat</button></div>
@@ -91,12 +91,12 @@ textarea,input{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-ra
 </main>
 <script>
 const TEAM=[
-["dir","🧭","Direktur","Menyusun prioritas dan membagi pekerjaan",{agency:"Joy Executive Agency",inFrom:"Founder & Riset",outTo:"Marketing & Keuangan"}],
-["mkt","📣","Marketing","Konten, promosi, dan penawaran",{agency:"Joy Growth Agency",inFrom:"Riset & Web dan Desain",outTo:"Layanan Pelanggan"}],
-["web","💻","Web dan Desain","Website, aplikasi, dan tampilan",{agency:"Joy Studio Agency",inFrom:"Direktur & Riset",outTo:"Marketing"}],
-["cs","🎧","Layanan Pelanggan","Balasan chat dan penanganan keluhan",{agency:"Joy Care Agency",inFrom:"Marketing & Keuangan",outTo:"Keuangan & Direktur"}],
-["fin","🧾","Keuangan","Anggaran, harga, dan catatan biaya",{agency:"Joy Ledger Agency",inFrom:"Direktur & Layanan Pelanggan",outTo:"Marketing & Web dan Desain"}],
-["rst","🔎","Riset","Ide produk dan analisis pasar",{agency:"Joy Insight Agency",inFrom:"Founder & Layanan Pelanggan",outTo:"Direktur, Web dan Desain & Marketing"}]];
+["dir","🧭","Direktur","Menyusun prioritas dan membagi pekerjaan",{agency:"Whisky",inFrom:"Founder Joy & Riset (soju)",outTo:"Marketing (wine) & Keuangan (rum)"}],
+["mkt","📣","Marketing","Konten, promosi, dan penawaran",{agency:"wine",inFrom:"Riset (soju) & Web dan Desain (vodka)",outTo:"Layanan Pelanggan (tequila)"}],
+["web","💻","Web dan Desain","Website, aplikasi, dan tampilan",{agency:"vodka",inFrom:"Direktur (Whisky) & Riset (soju)",outTo:"Marketing (wine)"}],
+["cs","🎧","Layanan Pelanggan","Balasan chat dan penanganan keluhan",{agency:"tequila",inFrom:"Marketing (wine) & Keuangan (rum)",outTo:"Keuangan (rum) & Direktur (Whisky)"}],
+["fin","🧾","Keuangan","Anggaran, harga, dan catatan biaya",{agency:"rum",inFrom:"Direktur (Whisky) & Layanan Pelanggan (tequila)",outTo:"Marketing (wine) & Web dan Desain (vodka)"}],
+["rst","🔎","Riset","Ide produk dan analisis pasar",{agency:"soju",inFrom:"Founder Joy & Layanan Pelanggan (tequila)",outTo:"Direktur (Whisky), Web dan Desain (vodka) & Marketing (wine)"}]];
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("kantor_"+k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem("kantor_"+k,JSON.stringify(v))}catch{alert("Penyimpanan penuh")}};
@@ -153,7 +153,7 @@ touch();
 function drawRooms(){
 $("rooms").replaceChildren(...TEAM.map(t=>{
 const b=el("button","room"),n=tasks.filter(x=>x.to===t[0]).length;
-const fl=el("small","flow",t[4].agency+" · "+t[4].inFrom+" ➔ "+t[4].outTo);
+const fl=el("small","flow","Agency: "+t[4].agency+" · "+t[4].inFrom+" ➔ "+t[4].outTo);
 b.append(el("i","",t[1]),el("b","",t[2]),el("small","",t[3]+(n?" · "+n+" tugas":"")),fl);
 b.onclick=()=>{now=t;show("chat");drawChat()};return b}));
 }
@@ -172,7 +172,7 @@ const target=findByName(targetName)||TEAM[0];
 now=target;
 show("chat");
 drawChat();
-$("text").value=`[Estafet dari ${sourceTask.name} - ${sourceTask.title}]\nTindak lanjuti hasil berikut sesuai peran ${target[2]}:\n${sourceTask.result.slice(0,900)}`;
+$("text").value=`[Estafet dari ${sourceTask.name} - ${sourceTask.title}]\nTindak lanjuti hasil berikut sesuai peran ${target[2]} (${target[4].agency}):\n${sourceTask.result.slice(0,900)}`;
 addLog(sourceTask.name,target[2],"Menyiapkan estafet tugas: "+sourceTask.title.slice(0,45));
 $("text").focus();
 }
@@ -183,7 +183,7 @@ d.onclick=()=>{tasks.splice(i,1);store("tasks",tasks);drawTasks()};
 s.onclick=()=>navigator.clipboard.writeText(t.result).then(()=>s.textContent="Tersalin");
 const r=el("div","row");r.append(s,d);
 const match=TEAM.find(x=>x[2]!==t.name&&new RegExp("\\b"+x[2]+"\\b","i").test(t.result));
-const nextDiv=match||findByName((findByName(t.name)?.[4]?.outTo||"").split(",")[0].split("&")[0].trim())||TEAM[0];
+const nextDiv=match||findByName((findByName(t.name)?.[4]?.outTo||"").split("(")[0].split(",")[0].split("&")[0].trim())||TEAM[0];
 if(nextDiv&&nextDiv[2]!==t.name){
 const rel=el("button","on","Estafet ke "+nextDiv[2]);
 rel.onclick=()=>relayTask(t,nextDiv[2]);
@@ -226,7 +226,7 @@ throw Error(errs.join(" | ")||"Kunci API belum diisi");
 async function ask(worker,history){
 const ag=worker[4];
 const otherTasks=tasks.filter(t=>t.to!==worker[0]&&t.to!=="auto").slice(0,5).map(t=>`- [${t.name}] ${t.title}: ${t.result.slice(0,200).replace(/\n/g," ")}...`).join("\n");
-const sys=`Anda ${worker[2]} (${ag.agency}) di Joy Karya Mandiri, usaha jasa digital di Jakarta Barat. Tugas Anda: ${worker[3]}. Input alur: ${ag.inFrom}. Estafet alur: ${ag.outTo}. Owner: Ade Kurnia Sandy.
+const sys=`Anda ${worker[2]} (Agency: ${ag.agency}) di Joy Karya Mandiri, usaha jasa digital di Jakarta Barat. Tugas Anda: ${worker[3]}. Input alur: ${ag.inFrom}. Estafet alur: ${ag.outTo}. Founder / Owner: Joy (Ade Kurnia Sandy).
 Aturan: bahasa Indonesia sederhana; proaktif; jujur sesuai fakta; solusi konkret dan efisien; jangan menebak, tanyakan jika data kurang; tetap tenang saat dikritik.
 Anda bekerja dalam satu tim terpadu antar-agency. Rujuk hasil kerja divisi lain berikut agar saling berkaitan:
 ${otherTasks||"(belum ada tugas divisi lain)"}
@@ -247,17 +247,17 @@ busy=true;$("send").disabled=$("task").disabled=$("chain").disabled=true;
 const h=chats[w[0]]||(chats[w[0]]=[]);
 const msg={role:"user",text:(isTask?"TUGAS: ":"")+q};
 h.push(msg);if(!customPrompt)$("text").value="";drawChat();$("log").append(el("div","msg","Sedang mengetik..."));
-addLog("Founder",w[2],(isTask?"Beri tugas: ":"Chat: ")+q.slice(0,55)+(q.length>55?"...":""));
+addLog("Founder Joy",w[2]+" ("+w[4].agency+")",(isTask?"Beri tugas: ":"Chat: ")+q.slice(0,55)+(q.length>55?"...":""));
 try{
 const a=await ask(w,h.slice(-19));
 h.push({role:"model",text:a});store("chats",chats);
-const nextDiv=TEAM.find(t=>t[0]!==w[0]&&new RegExp("\\b"+t[2]+"\\b","i").test(a))||findByName(w[4].outTo.split(",")[0].split("&")[0].trim());
+const nextDiv=TEAM.find(t=>t[0]!==w[0]&&new RegExp("\\b"+t[2]+"\\b","i").test(a))||findByName(w[4].outTo.split("(")[0].split(",")[0].split("&")[0].trim());
 if(isTask){
 tasks.unshift({to:w[0],name:w[2],title:q.slice(0,60),result:a,date:new Date().toLocaleString("id-ID")});
 store("tasks",tasks);
-addLog(w[2],nextDiv?nextDiv[2]:"Direktur","Selesai tugas & siap estafet"+(nextDiv?" ke "+nextDiv[2]:""));
+addLog(w[2]+" ("+w[4].agency+")",nextDiv?nextDiv[2]+" ("+nextDiv[4].agency+")":"Whisky","Selesai tugas & siap estafet"+(nextDiv?" ke "+nextDiv[2]:""));
 }else{
-addLog(w[2],nextDiv?nextDiv[2]:"Founder","Merespons diskusi"+(nextDiv?" · terkait "+nextDiv[2]:""));
+addLog(w[2]+" ("+w[4].agency+")",nextDiv?nextDiv[2]+" ("+nextDiv[4].agency+")":"Founder Joy","Merespons diskusi"+(nextDiv?" · terkait "+nextDiv[2]:""));
 }
 }catch(e){h.splice(h.indexOf(msg),1);if(!customPrompt)$("text").value=q;alert("Gagal: "+e.message)}
 busy=false;$("send").disabled=$("task").disabled=$("chain").disabled=false;
@@ -273,11 +273,11 @@ send(true,"[ALUR ESTAFET LINTAS DIVISI] "+base);
 };
 $("clear").onclick=()=>{if(!busy&&confirm("Hapus chat ini?")){delete chats[now[0]];store("chats",chats);drawChat()}};
 ["key","model","memo"].forEach(k=>$(k).value=cfg[k]);
-$("save").onclick=()=>{cfg={...cfg,auto:$("auto").checked,gkey:$("gkey").value.trim(),gmodel:$("gmodel").value.trim()||"openai/gpt-oss-120b",first:$("first").value,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",memo:$("memo").value.trim()};store("cfg",cfg);$("saved").textContent="Tersimpan";addLog("Founder","Semua Agency","Memperbarui peraturan & catatan kantor")};
+$("save").onclick=()=>{cfg={...cfg,auto:$("auto").checked,gkey:$("gkey").value.trim(),gmodel:$("gmodel").value.trim()||"openai/gpt-oss-120b",first:$("first").value,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",memo:$("memo").value.trim()};store("cfg",cfg);$("saved").textContent="Tersimpan";addLog("Founder Joy","Semua Agency","Memperbarui peraturan & catatan kantor")};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open("kantor_aset",1);r.onupgradeneeded=()=>r.result.createObjectStore("a",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function db(mode,fn){const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
-const addAsset=async x=>{try{await db("readwrite",o=>o.add(x));$("assetMsg").textContent="Tersimpan: "+x.name;addLog("Joy Studio Agency","Joy Growth Agency","Aset siap pakai: "+x.name)}catch{alert("Gagal menyimpan. Penyimpanan HP mungkin penuh.")}};
+const addAsset=async x=>{try{await db("readwrite",o=>o.add(x));$("assetMsg").textContent="Tersimpan: "+x.name;addLog("vodka","wine","Aset siap pakai: "+x.name)}catch{alert("Gagal menyimpan. Penyimpanan HP mungkin penuh.")}};
 let assetOn=false;
 function applyMode(){const b=$("assetMode");b.className="tg"+(assetOn?" live":"");b.innerHTML='<span class="dot"></span><span>Aset: '+(assetOn?"ON, tampil unduh dan hapus":"OFF, simpan produk")+'</span><b>'+(assetOn?"ON":"OFF")+'</b>';$("assetForm").hidden=assetOn;$("list").hidden=!assetOn}
 $("assetMode").onclick=()=>{assetOn=!assetOn;applyMode();if(assetOn)drawAssets()};
@@ -299,8 +299,8 @@ d.onclick=()=>{if(confirm("Hapus data ini?")){arr.splice(i,1);store(key,arr);dra
 const drawP=()=>list("pList",prods,"prods",(x,c,r)=>{const b=el("button","","Salin untuk WhatsApp");b.onclick=()=>navigator.clipboard.writeText(`*${x.n}*\n${x.p}\n${x.d}\n\nJoy Karya Mandiri`).then(()=>b.textContent="Tersalin");c.append(el("b","",x.n),el("p","",x.p),el("p","",x.d));r.append(b)},drawP);
 const drawC=()=>list("cList",custs,"custs",(x,c,r)=>{const a=el("a","","Chat WhatsApp");a.href="https://wa.me/"+x.w.replace(/\D/g,"").replace(/^0/,"62");a.target="_blank";a.rel="noopener";c.append(el("b","",x.n),el("p","",x.w),el("p","",x.d));if(x.w)r.append(a)},drawC);
 function add(ids,arr,key,keys,draw){const v=ids.map(i=>$(i).value.trim());if(!v[0])return alert("Nama wajib diisi");arr.unshift(Object.fromEntries(keys.map((k,i)=>[k,v[i]])));store(key,arr);ids.forEach(i=>$(i).value="");draw();
-if(key==="prods")addLog("Joy Ledger Agency","Joy Growth Agency","Layanan katalog baru: "+v[0]);
-if(key==="custs")addLog("Joy Growth Agency","Joy Care Agency","Prospek/pelanggan baru: "+v[0]);
+if(key==="prods")addLog("rum","wine","Layanan katalog baru: "+v[0]);
+if(key==="custs")addLog("wine","tequila","Prospek/pelanggan baru: "+v[0]);
 }
 $("pAdd").onclick=()=>add(["pName","pPrice","pDesc"],prods,"prods",["n","p","d"],drawP);
 $("cAdd").onclick=()=>add(["cName","cWa","cNeed"],custs,"custs",["n","w","d"],drawC);
@@ -328,7 +328,7 @@ const MEMO=`PERATURAN KANTOR
 5. Kemampuan tim ditingkatkan dari pelajaran pekerjaan sebelumnya.
 6. PIN dan kata sandi tidak boleh ditampilkan atau dibagikan di mana pun.
 7. Tidak menawarkan investasi atau menjanjikan keuntungan.
-8. Keputusan harga, pembayaran, dan pengiriman ada di Owner.`;
+8. Keputusan harga, pembayaran, dan pengiriman ada di Owner Joy.`;
 if(!cfg.memo){cfg.memo=MEMO;$("memo").value=MEMO;store("cfg",cfg)}
 $("auto").checked=cfg.auto!==false;
 $("gkey").value=cfg.gkey||"";$("gmodel").value=cfg.gmodel||"openai/gpt-oss-120b";$("first").value=cfg.first||"gemini";
@@ -338,7 +338,7 @@ store("last",Date.now());
 try{const recent=tasks.filter(t=>t.to!=="auto").slice(0,5).map(t=>t.name+": "+t.title+"\n"+t.result.slice(0,500)).join("\n\n");
 const a=await ask(TEAM[0],[{role:"user",text:"Tinjau pekerjaan berikut. Tulis maksimal 5 pelajaran singkat agar tim bekerja lebih baik dan lebih aman. Jangan menghapus apa pun.\n\n"+recent}]);
 cfg.learn=a.slice(0,1500);store("cfg",cfg);tasks.unshift({to:"auto",name:"Direktur",title:"Optimalisasi otomatis",result:a,date:new Date().toLocaleString("id-ID")});store("tasks",tasks);
-addLog("Joy Executive Agency","Semua Agency","Optimalisasi otomatis selesai & sinkronisasi pelajaran kerja");
+addLog("Whisky","Semua Agency","Optimalisasi otomatis selesai & sinkronisasi pelajaran kerja");
 }catch{}
 }
 setInterval(optimize,60000);
@@ -384,7 +384,7 @@ opened=true;
 touch();
 optimize();
 }else{
-unlock(true).then(()=>{opened=true;addLog("Joy Executive Agency","Semua Agency","Kantor dibuka & alur kerja lintas divisi aktif");optimize()});
+unlock(true).then(()=>{opened=true;addLog("Whisky","Semua Agency","Kantor dibuka oleh Founder Joy · alur agency aktif");optimize()});
 }
 </script>
 </body>
