@@ -1,2871 +1,357 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JOY KARYA MANDIRI Studio Otomatis</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      margin: 0;
-    }
-
-    /* Sakelar efek visual di bawah kanvas */
-    .sakelar-efek {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 9999px;
-      background-color: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      font-size: 12px;
-      font-weight: 800;
-      color: #0f172a;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
-    }
-
-    .sakelar-efek:hover {
-      border-color: #16325b;
-    }
-
-    .sakelar-jalur {
-      position: relative;
-      width: 34px;
-      height: 18px;
-      border-radius: 9999px;
-      background-color: #cbd5e1;
-      transition: background-color 0.18s ease;
-      flex-shrink: 0;
-    }
-
-    .sakelar-efek[aria-checked="true"] {
-      border-color: #16a34a;
-      background-color: #f0fdf4;
-    }
-
-    .sakelar-efek[aria-checked="true"] .sakelar-jalur {
-      background-color: #16a34a;
-    }
-
-    .sakelar-kenop {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background-color: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-      transition: transform 0.18s ease;
-    }
-
-    .sakelar-efek[aria-checked="true"] .sakelar-kenop {
-      transform: translateX(16px);
-    }
-
-    .takarir-tegas {
-      font-weight: 900;
-      text-shadow:
-        -2px -2px 0 #061524,
-         2px -2px 0 #061524,
-        -2px  2px 0 #061524,
-         2px  2px 0 #061524,
-         0px  3px 0 #061524;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="kantor.webmanifest"><meta name="theme-color" content="#0b2a4a"><link rel="apple-touch-icon" href="kantor-192.png">
+<title>Kantor Joy Karya Mandiri</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.55 system-ui,sans-serif;background:#eaf4fc;color:#0b2a4a}
+header{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#0b2a4a;padding:10px 16px;border-bottom:3px solid #0b2a4a}header img{width:44px;height:44px;object-fit:contain}header b{font-size:1.15rem}header i{font-size:.85rem;color:#4a6078}
+main{max-width:720px;margin:auto;padding:14px;touch-action:pan-y}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:700 .9rem system-ui;border:0;border-radius:10px;padding:10px 14px;background:#0b2a4a;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#0b2a4a;border:1px solid #9cc9e8}
+button.on{background:#0369a1;color:#fff}
+button:disabled{opacity:.5}
+.office{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0b2a4a;padding:6px;border-radius:14px}
+.room{background:#fff;color:#0b2a4a;text-align:left;border-radius:8px;min-height:128px;font-weight:400}
+.room i{font-style:normal;font-size:2rem;display:block}
+.room b{display:block}.room small{color:#4a6078}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
+.msg{white-space:pre-wrap;word-break:break-word;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;max-width:90%}
+.me{background:#0369a1;color:#fff;margin-left:auto}
+textarea,input{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-radius:10px;padding:10px;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.actlog{margin-top:14px}
+.acthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.acthead b{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.acthead button{padding:5px 10px;font-size:.78rem}
+.actlist{display:flex;flex-direction:column;gap:6px;font-size:.83rem}
+.actitem{background:#eaf4fc;border-left:3px solid #0369a1;padding:6px 9px;border-radius:6px;line-height:1.4;animation:fadeIn .35s ease}
+.actitem small{color:#4a6078;display:block;font-size:.74rem}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.profile{margin-top:10px;text-align:center}.profile h3{font-size:1.05rem;margin-bottom:4px}.profile p{margin-top:8px}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.boxes button{background:#fff;color:#0b2a4a;border:2px solid #0b2a4a;padding:14px 2px;font-size:.85rem}nav{flex-wrap:wrap}
+#lock{position:fixed;inset:0;z-index:9;background:#0b2a4a;display:grid;place-items:center;padding:20px}#lock[hidden]{display:none}#lockForm{background:#fff;border-radius:16px;padding:20px;width:min(340px,100%);text-align:center}
+.tg{width:100%;display:flex;align-items:center;gap:10px;background:none;color:#0b2a4a;text-align:left;padding:4px 0;font-size:1rem}.tg span:nth-child(2){flex:1}
+.dot{width:14px;height:14px;border-radius:50%;background:#9aa9b8;flex:none}.live .dot{background:#16a34a;animation:bl 1s infinite}@keyframes bl{50%{opacity:.15}}
+.card .card{background:#eaf4fc}.modbody{margin-top:10px}
+[hidden]{display:none!important}
+</style>
 </head>
-<body class="min-h-screen pb-16">
-
-  <!-- Kepala Aplikasi -->
-  <header class="bg-[#16325b] text-white border-b-4 border-[#e67e22] px-4 py-3.5 sticky top-0 z-20 shadow-sm">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-white text-[#0f172a] p-1 flex items-center justify-center shadow-sm overflow-hidden shrink-0 border border-white/30">
-          <img id="logoHeaderImg" alt="Logo JOY KARYA MANDIRI" class="w-full h-full object-contain" />
-        </div>
-        <div>
-          <div class="font-extrabold text-base sm:text-lg leading-tight tracking-tight">
-            JOY KARYA MANDIRI Studio Otomatis
-          </div>
-          <div class="text-xs text-slate-200">
-            Alur otomatis: tulis skrip &rarr; baca narasi &rarr; judul, deskripsi &amp; thumbnail &rarr; persetujuan &rarr; aset tersimpan aman
-          </div>
-        </div>
-      </div>
-
-      <span id="lencanaMesin" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-emerald-200 border border-white/20">
-        <span id="titikMesin" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="teksStatusMesin">Mesin Siap</span>
-      </span>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-4 pt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-    <!-- Kolom Kiri: Kanvas Karakter Animasi, Sakelar Efek di Bawahnya & Kontrol Otomatis -->
-    <section class="lg:col-span-5 flex flex-col gap-4">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-[#16325b]">Panggung Karakter &amp; Pembacaan Skrip</h2>
-          <span id="labelTahap" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16325b]">
-            Animasi Aktif
-          </span>
-        </div>
-
-        <!-- Kanvas Bersih Tanpa Sakelar di Atas Video -->
-        <div class="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-[#0f1830] border-2 border-[#16325b]">
-          <canvas id="cv" class="block w-full h-full"></canvas>
-
-          <!-- Takarir Skrip yang Sedang Dibacakan -->
-          <div class="absolute bottom-5 inset-x-3 pointer-events-none text-center z-10">
-            <div id="takarirLayar" class="takarir-tegas text-base sm:text-lg text-white leading-snug">
-              Siap membuat skrip &amp; membaca narasi otomatis
-            </div>
-          </div>
-        </div>
-
-        <!-- Bilah Kemajuan Proses Otomatis -->
-        <div>
-          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
-            <span id="teksKemajuan">Kemajuan proses: 0%</span>
-            <span id="teksAdegan">Adegan 0/0</span>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-            <div id="bilahKemajuan" class="h-full bg-[#e67e22] transition-all duration-150" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <!-- Sakelar Efek Visual Ditempatkan Rapi di Bawah Kanvas -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-            Efek Visual Karakter &amp; Latar
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="sakelarBayangan" role="switch" aria-checked="true" class="sakelar-efek">
-              <span class="sakelar-jalur"><span class="sakelar-kenop"></span></span>
-              <span>BAYANGAN</span>
-            </button>
-
-            <button type="button" id="sakelarLatarKabur" role="switch" aria-checked="true" class="sakelar-efek">
-              <span class="sakelar-jalur"><span class="sakelar-kenop"></span></span>
-              <span>LATAR KABUR</span>
-            </button>
-
-            <button type="button" id="sakelarKaburGerak" role="switch" aria-checked="true" class="sakelar-efek">
-              <span class="sakelar-jalur"><span class="sakelar-kenop"></span></span>
-              <span>KABUR GERAK</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Tombol Utama Jalankan Otomatis (Tanpa Rekam Video) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" id="tombolOtomatis" class="py-2.5 px-3 rounded-xl bg-[#e67e22] hover:bg-[#cf6d17] text-white font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm">
-            Jalankan Otomatis
-          </button>
-          <button type="button" id="tombolSatuPaket" class="py-2.5 px-3 rounded-xl bg-[#16325b] hover:bg-[#1e437a] text-white font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-sm">
-            Buat 1 Paket Sekarang
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="tombolBacaUlang" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-[#16325b] border border-slate-300 font-bold text-xs transition cursor-pointer">
-            Baca Skrip Aktif
-          </button>
-          <button type="button" id="tombolStopBaca" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-rose-700 border border-rose-200 font-bold text-xs transition cursor-pointer">
-            Hentikan Suara
-          </button>
-        </div>
-
-        <div id="statusLog" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 leading-relaxed">
-          Status: Siap. Tekan <b>Jalankan Otomatis</b> atau <b>Buat 1 Paket Sekarang</b> untuk langsung menjalankan alur skrip, narasi, judul, deskripsi, dan thumbnail.
-        </div>
-      </div>
-    </section>
-
-    <!-- Kolom Kanan: Pengaturan Harian, Pengujian API, Persetujuan, Aset & Chat -->
-    <section class="lg:col-span-7 flex flex-col gap-5">
-
-      <!-- Ringkasan & Pengaturan Produksi Otomatis Harian -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-[#16325b]">Pengaturan Produksi Otomatis Harian</h2>
-          <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-            9 Adegan &bull; Tanpa Rekam Video
-          </span>
-        </div>
-
-        <!-- 3 Kotak Ringkasan -->
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="rounded-xl bg-slate-100 p-3">
-            <div id="angkaHariIni" class="text-lg font-black text-[#16325b]">0/5</div>
-            <div class="text-[11px] text-slate-600 font-medium">Dibuat Hari Ini</div>
-          </div>
-          <div class="rounded-xl bg-amber-50 p-3 border border-amber-200/70">
-            <div id="angkaMenunggu" class="text-lg font-black text-amber-800">0</div>
-            <div class="text-[11px] text-amber-700 font-medium">Menunggu Tinjau</div>
-          </div>
-          <div class="rounded-xl bg-emerald-50 p-3 border border-emerald-200/70">
-            <div id="angkaDisetujui" class="text-lg font-black text-emerald-800">0</div>
-            <div class="text-[11px] text-emerald-700 font-medium">Disetujui</div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="pilihTema" class="block text-xs font-bold text-[#16325b] mb-1">Tema Harian</label>
-            <select id="pilihTema" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="psikologi">Psikologi Sehari-hari</option>
-              <option value="quotes">Kutipan &amp; Refleksi Hidup</option>
-              <option value="kebiasaan">Kebiasaan &amp; Fokus</option>
-              <option value="emosi">Mengelola Emosi &amp; Overthinking</option>
-              <option value="relasi">Komunikasi &amp; Hubungan</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="inputTargetHari" class="block text-xs font-bold text-[#16325b] mb-1">Target Video per Hari (Maks. 5)</label>
-            <input id="inputTargetHari" type="number" min="1" max="5" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-          </div>
-        </div>
-
-        <div>
-          <label for="inputTopikKustom" class="block text-xs font-bold text-[#16325b] mb-1">Topik / Arahan Khusus (Opsional)</label>
-          <input id="inputTopikKustom" type="text" maxlength="140" placeholder="Kosongkan agar otomatis bervariasi 5 topik berbeda tiap hari..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="inputKunciGemini" class="block text-xs font-bold text-[#16325b] mb-1">Kunci API Gemini (Opsional)</label>
-            <input id="inputKunciGemini" type="password" placeholder="AIza..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-          </div>
-          <div>
-            <label for="inputKunciGroq" class="block text-xs font-bold text-[#16325b] mb-1">Kunci API Groq (Opsional)</label>
-            <input id="inputKunciGroq" type="password" placeholder="gsk_..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="tombolSimpanPengaturan" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer transition">
-              Simpan Pengaturan
-            </button>
-            <button type="button" id="tombolUjiAPI" class="px-4 py-2 rounded-xl bg-[#16325b] hover:bg-[#1e437a] text-white text-xs font-bold cursor-pointer transition">
-              Uji API Sekarang
-            </button>
-          </div>
-          <span id="pesanSimpan" class="text-xs font-semibold text-emerald-700"></span>
-        </div>
-
-        <!-- Panel Pengujian API -->
-        <div id="panelPengujianAPI" class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-[#16325b]">Pengujian API (Gemini &amp; Groq)</div>
-              <div class="text-[11px] text-slate-600">
-                Uji koneksi kunci API Gemini (teks &amp; suara narasi) serta Groq (<code>openai/gpt-oss-120b</code>).
-              </div>
-            </div>
-            <span id="lencanaStatusUjiAPI" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
-              Belum Diuji
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-[#16325b]">Gemini API (Teks &amp; Suara)</span>
-                <span id="statusUjiGemini" class="font-bold text-slate-500">Menunggu uji</span>
-              </div>
-              <div id="detailUjiGemini" class="text-[11px] text-slate-600">
-                Periksa kunci Gemini untuk penulisan skrip &amp; pembacaan suara.
-              </div>
-            </div>
-
-            <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-[#16325b]">Groq API (openai/gpt-oss-120b)</span>
-                <span id="statusUjiGroq" class="font-bold text-slate-500">Menunggu uji</span>
-              </div>
-              <div id="detailUjiGroq" class="text-[11px] text-slate-600">
-                Periksa kunci Groq (gsk_...) dengan model openai/gpt-oss-120b.
-              </div>
-            </div>
-          </div>
-
-          <div id="hasilUjiAPI" class="text-xs text-slate-700 bg-white border border-slate-200 rounded-xl p-2.5 leading-relaxed">
-            Masukkan kunci API Gemini atau Groq di atas, lalu tekan <b>Uji API Sekarang</b> untuk memeriksa status koneksi secara langsung.
-          </div>
-        </div>
-      </div>
-
-      <!-- Gerbang Persetujuan: Judul, Deskripsi, Skrip & Thumbnail Otomatis -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-[#16325b]">Gerbang Persetujuan (Judul, Deskripsi &amp; Thumbnail Otomatis)</h2>
-          <div id="daftarTabFilter" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <div id="daftarPaket" class="flex flex-col gap-3">
-          <div class="text-xs text-slate-500 py-4 text-center">
-            Belum ada paket yang dibuat. Tekan <b>Jalankan Otomatis</b> atau <b>Buat 1 Paket Sekarang</b>.
-          </div>
-        </div>
-      </div>
-
-      <!-- Bagian Aset Video Jadi: Tersimpan Aman Sampai Dihapus Owner -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-extrabold text-[#16325b]">Aset Video Jadi (Tersimpan Aman Sampai Dihapus Owner)</h2>
-            <p class="text-[11px] text-slate-500">
-              Data aset tersimpan otomatis di penyimpanan lokal browser &amp; tidak terhapus saat halaman di-refresh.
-            </p>
-          </div>
-          <span id="jumlahAsetLencana" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-[#16325b]">
-            0 Aset
-          </span>
-        </div>
-
-        <div id="daftarAsetVideo" class="flex flex-col gap-3">
-          <div class="text-xs text-slate-500 py-4 text-center">
-            Belum ada aset video jadi. Paket yang dibuat atau disetujui akan tersimpan otomatis di sini.
-          </div>
-        </div>
-      </div>
-
-      <!-- Asisten Chat Agency AI -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-[#16325b]">Asisten Chat Agency AI</h2>
-          <button type="button" id="tombolPakaiIdeChat" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#16325b] text-xs font-bold cursor-pointer transition">
-            Jadikan Topik Otomatis
-          </button>
-        </div>
-
-        <div id="kotakObrolan" class="max-h-56 overflow-y-auto flex flex-col gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-          <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700">
-            <b>Asisten JOY KARYA MANDIRI:</b> Halo! Minta ide topik psikologi harian (9 adegan otomatis), cek status data tersimpan, atau kirim arahan topik untuk diproses otomatis.
-          </div>
-        </div>
-
-        <div class="flex gap-2">
-          <input id="inputObrolan" type="text" placeholder="Ketik pesan atau minta status data..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-          <button type="button" id="tombolKirimObrolan" class="px-4 py-2 rounded-xl bg-[#16325b] hover:bg-[#1e437a] text-white text-xs font-bold cursor-pointer transition">
-            Kirim
-          </button>
-        </div>
-      </div>
-
-    </section>
-  </main>
-
-  <script>
-    // =========================================================================
-    // 1. KONFIGURASI, PENYIMPANAN AMAN & LOGO LINGKARAN KUAS (TERTANAM)
-    // =========================================================================
-    const MAX_HARIAN = 5;
-    const JUMLAH_ADEGAN_DEFAULT = 9;
-    const KUNCI_PENYIMPANAN = {
-      pengaturan: "jkm_v2_pengaturan",
-      harian: "jkm_v2_harian",
-      obrolan: "jkm_v2_obrolan",
-      sesiAktif: "jkm_v2_sesi_aktif",
-      cadanganAset: "jkm_v2_cadangan_aset",
-      cacheModelGemini: "jkm_v2_gemini_models"
-    };
-
-    const LOGO_KUAS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
-      <rect width="240" height="240" fill="#ffffff"/>
-      <g fill="#0a0a0a" stroke="#0a0a0a" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 124 34 C 74 32, 36 68, 35 118 C 34 156, 56 188, 92 199 C 128 210, 170 194, 189 160 C 202 136, 203 105, 191 80 L 182 85 C 191 107, 190 134, 178 154 C 161 183, 125 196, 95 186 C 65 176, 47 148, 48 117 C 49 75, 81 45, 123 47 Z"/>
-        <path d="M 106 39 L 138 35 L 116 44 Z"/>
-        <path d="M 186 154 L 195 130 L 177 166 Z"/>
-        <path d="M 54 166 L 74 188 L 46 175 Z"/>
-        <path d="M 183 36 C 188 32, 196 34, 197 41 C 198 47, 192 53, 186 58 L 76 174 C 66 184, 54 191, 41 196 L 58 181 L 175 52 Z"/>
-        <path d="M 176 46 L 194 33 L 191 52 Z"/>
-        <path d="M 94 114 C 102 106, 114 109, 121 116 L 188 175 C 193 180, 194 188, 188 192 C 182 196, 174 193, 168 187 L 103 128 Z"/>
-        <path d="M 174 182 L 195 191 L 178 193 Z"/>
-        <path d="M 134 148 L 122 146 L 139 156 L 137 165 L 151 159 Z"/>
-      </g>
-    </svg>`;
-
-    const URL_LOGO_KUAS = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO_KUAS_SVG);
-
-    const elemenLogoImg = document.getElementById("logoHeaderImg");
-    if (elemenLogoImg) {
-      elemenLogoImg.src = URL_LOGO_KUAS;
-    }
-
-    const gambarLogoKanvas = new Image();
-    let logoKanvasSiap = false;
-    gambarLogoKanvas.onload = () => { logoKanvasSiap = true; };
-    gambarLogoKanvas.src = URL_LOGO_KUAS;
-
-    function gambarLencanaLogo(konteks, x, y, ukuran = 52) {
-      const jari = ukuran / 2;
-      konteks.save();
-      konteks.beginPath();
-      konteks.arc(x, y, jari, 0, Math.PI * 2);
-      konteks.fillStyle = "#ffffff";
-      konteks.fill();
-      konteks.lineWidth = Math.max(2, ukuran * 0.045);
-      konteks.strokeStyle = "rgba(255, 255, 255, 0.9)";
-      konteks.stroke();
-      konteks.clip();
-
-      if (logoKanvasSiap && gambarLogoKanvas.complete && gambarLogoKanvas.naturalWidth > 0) {
-        const dalam = ukuran * 0.88;
-        konteks.drawImage(gambarLogoKanvas, x - dalam / 2, y - dalam / 2, dalam, dalam);
-      } else {
-        konteks.strokeStyle = "#0f172a";
-        konteks.lineWidth = Math.max(2, ukuran * 0.08);
-        konteks.beginPath();
-        konteks.arc(x, y, jari * 0.62, 0, Math.PI * 1.85);
-        konteks.stroke();
-      }
-      konteks.restore();
-    }
-
-    function tanggalHariIni() {
-      const sekarang = new Date();
-      const thn = sekarang.getFullYear();
-      const bln = String(sekarang.getMonth() + 1).padStart(2, "0");
-      const tgl = String(sekarang.getDate()).padStart(2, "0");
-      return `${thn}-${bln}-${tgl}`;
-    }
-
-    function bacaJSON(kunci, bawaan) {
-      try {
-        const raw = localStorage.getItem(kunci);
-        if (!raw) return bawaan;
-        return JSON.parse(raw);
-      } catch (_) {
-        return bawaan;
-      }
-    }
-
-    function tulisJSON(kunci, nilai) {
-      try {
-        localStorage.setItem(kunci, JSON.stringify(nilai));
-      } catch (_) {}
-    }
-
-    function bersihkanHTML(teks) {
-      return String(teks ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    const pengaturanBawaan = {
-      tema: "psikologi",
-      targetHarian: MAX_HARIAN,
-      jumlahAdegan: JUMLAH_ADEGAN_DEFAULT,
-      topikKustom: "",
-      kunciGemini: "",
-      kunciGroq: "",
-      modeOtomatisAktif: false,
-      efek: {
-        bayangan: true,
-        latarKabur: true,
-        kaburGerak: true
-      }
-    };
-
-    const pengaturan = Object.assign({}, pengaturanBawaan, bacaJSON(KUNCI_PENYIMPANAN.pengaturan, {}));
-    pengaturan.efek = Object.assign({}, pengaturanBawaan.efek, (bacaJSON(KUNCI_PENYIMPANAN.pengaturan, {}) || {}).efek || {});
-    pengaturan.jumlahAdegan = JUMLAH_ADEGAN_DEFAULT;
-
-    let catatanHarian = bacaJSON(KUNCI_PENYIMPANAN.harian, null);
-    if (!catatanHarian || catatanHarian.tanggal !== tanggalHariIni()) {
-      catatanHarian = {
-        tanggal: tanggalHariIni(),
-        jumlah: 0,
-        topikTerpakai: []
-      };
-      tulisJSON(KUNCI_PENYIMPANAN.harian, catatanHarian);
-    }
-
-    let sesiAktif = bacaJSON(KUNCI_PENYIMPANAN.sesiAktif, {
-      persen: 0,
-      labelAdegan: `Adegan 0/${JUMLAH_ADEGAN_DEFAULT}`,
-      labelTahap: "Animasi Aktif",
-      teksTakarir: "Siap membuat skrip 9 adegan & membaca narasi otomatis",
-      pesanStatus: ""
-    });
-
-    const BANK_TOPIK = {
-      psikologi: [
-        {
-          topik: "Kenapa Otak Lebih Sering Cemas Saat Malam Hari?",
-          kait: "Siang hari penuh distraksi, sementara malam hari membuat pikiran terasa sunyi dan terbuka.",
-          inti: "Saat rangsangan luar menurun, otak memutar ulang skenario yang belum selesai.",
-          saran: "Tuliskan tiga hal kecil untuk besok agar pikiran tidak terus berputar."
-        },
-        {
-          topik: "Mengapa Kita Sering Menunda Tugas Penting?",
-          kait: "Menunda sering kali bukan soal malas, melainkan upaya menghindari rasa tidak nyaman.",
-          inti: "Tugas besar terasa berat saat dibayangkan sekaligus dalam satu tarikan napas.",
-          saran: "Mulailah dari langkah lima menit pertama tanpa menuntut kesempurnaan."
-        },
-        {
-          topik: "Efek Kelelahan Keputusan Setelah Seharian Beraktivitas",
-          kait: "Setiap pilihan kecil memakai energi mental yang sama seperti keputusan besar.",
-          inti: "Menjelang sore, kesabaran dan fokus mudah turun bila energi mental terkuras.",
-          saran: "Sederhanakan pilihan rutin harian agar fokus tersimpan untuk hal utama."
-        },
-        {
-          topik: "Mengapa Pujian Sering Cepat Dilupakan daripada Kritik?",
-          kait: "Satu komentar negatif sering membekas lebih lama daripada sepuluh pujian.",
-          inti: "Otak manusia lebih sensitif terhadap potensi ancaman atau kehilangan.",
-          saran: "Beri jeda sebelum bereaksi agar kritik tidak berubah menjadi label diri."
-        },
-        {
-          topik: "Cara Menenangkan Pikiran Saat Merasa Kewalahan",
-          kait: "Ketika terlalu banyak hal menumpuk, fokus terpecah ke segala arah sekaligus.",
-          inti: "Menyusun urutan prioritas membantu mengembalikan rasa kendali secara bertahap.",
-          saran: "Pilih satu prioritas utama saat ini dan lepaskan beban yang belum mendesak."
-        }
-      ],
-      quotes: [
-        {
-          topik: "Tenang Bukan Berarti Tanpa Masalah",
-          kait: "Ketenangan sejati hadir saat kita tetap bisa melangkah di tengah gelombang.",
-          inti: "Keadaan luar tidak selalu bisa diatur, tetapi respon kita selalu bisa dipilih.",
-          saran: "Tarik napas pelan dan pilih respon yang paling bijak untuk hari ini."
-        },
-        {
-          topik: "Konsistensi Kecil Mengalahkan Semangat Sesaat",
-          kait: "Ledakan semangat sering cepat padam jika tidak diiringi kebiasaan ringan.",
-          inti: "Kemajuan kecil yang diulang tiap hari jauh lebih kuat daripada lonjakan sesaat.",
-          saran: "Jaga langkah ringanmu hari ini agar esok jauh lebih mudah."
-        }
-      ],
-      kebiasaan: [
-        {
-          topik: "Aturan Langkah Kecil untuk Kebiasaan Baru",
-          kait: "Kebiasaan baru sering gagal karena target awalnya terlalu tinggi.",
-          inti: "Otak lebih mudah menerima perubahan bertahap yang terasa aman dilakukan.",
-          saran: "Kaitkan kebiasaan baru dengan rutinitas yang sudah berjalan setiap hari."
-        },
-        {
-          topik: "Menjaga Fokus Tanpa Membakar Energi Berlebih",
-          kait: "Bekerja tanpa jeda justru membuat ketelitian menurun lebih cepat.",
-          inti: "Jeda singkat terukur membantu otak menyegarkan kembali daya tangkap.",
-          saran: "Gunakan blok fokus terarah lalu beri waktu istirahat sejenak."
-        }
-      ],
-      emosi: [
-        {
-          topik: "Mengenali Pemicu Emosi Sebelum Terbawa Suasana",
-          kait: "Emosi memuncak sering kali dipicu oleh lelah, lapar, atau tekanan tersembunyi.",
-          inti: "Memberi nama pada perasaan membantu meredakan reaksi impulsif.",
-          saran: "Tanyakan pada diri sendiri: kebutuhan apa yang sedang tidak terpenuhi?"
-        },
-        {
-          topik: "Melepaskan Hal yang Berada di Luar Kendali",
-          kait: "Memaksakan hasil yang tidak sepenuhnya di tangan kita hanya menguras tenaga.",
-          inti: "Fokus pada usaha terbaik hari ini memberi ruang lega bagi pikiran.",
-          saran: "Lepaskan beban yang tidak bisa diubah dan rawat bagian yang bisa dijalani."
-        }
-      ],
-      relasi: [
-        {
-          topik: "Batasan Sehat agar Hubungan Tetap Hangat",
-          kait: "Berkata ya untuk segalanya sering berujung kelelahan dan rasa kesal.",
-          inti: "Batasan yang jelas justru menjaga kejelasan dan rasa saling menghargai.",
-          saran: "Sampaikan kebutuhan dan batas waktumu dengan bahasa yang tenang."
-        },
-        {
-          topik: "Mendengarkan untuk Memahami, Bukan Sekadar Menjawab",
-          kait: "Dalam percakapan, sering kali lawan bicara butuh didengar sebelum diberi solusi.",
-          inti: "Perhatian penuh menciptakan rasa aman dalam komunikasi sehari-hari.",
-          saran: "Selesaikan mendengarkan dulu sebelum menyusun kalimat balasan."
-        }
-      ]
-    };
-
-    // =========================================================================
-    // 2. PENYIMPANAN PERSISTEN (INDEXEDDB + CADANGAN LOKAL)
-    // =========================================================================
-    const NAMA_DB = "joy_karya_mandiri_aset_v2";
-    const VERSI_DB = 2;
-    const STORE_PAKET = "paket_video";
-    const STORE_ASET = "aset_video_jadi";
-    let instanceDB = null;
-
-    let daftarPaket = [];
-    let daftarAset = [];
-    let urlThumbnail = {};
-    let urlAsetThumbnail = {};
-    let urlAsetVideo = {};
-    let tabAktif = "semua";
-    let konfirmasiHapusPaketId = null;
-    let konfirmasiHapusAsetId = null;
-
-    function bukaDatabase() {
-      if (instanceDB) return Promise.resolve(instanceDB);
-      return new Promise((resolve) => {
-        try {
-          if (typeof indexedDB === "undefined") {
-            resolve(null);
-            return;
-          }
-          const req = indexedDB.open(NAMA_DB, VERSI_DB);
-          req.onupgradeneeded = (ev) => {
-            const db = ev.target.result;
-            if (!db.objectStoreNames.contains(STORE_PAKET)) {
-              db.createObjectStore(STORE_PAKET, { keyPath: "id" });
-            }
-            if (!db.objectStoreNames.contains(STORE_ASET)) {
-              db.createObjectStore(STORE_ASET, { keyPath: "id" });
-            }
-          };
-          req.onsuccess = () => {
-            instanceDB = req.result;
-            resolve(instanceDB);
-          };
-          req.onerror = () => resolve(null);
-        } catch (_) {
-          resolve(null);
-        }
-      });
-    }
-
-    function sinkronkanCadanganRingan() {
-      try {
-        const ringkasAset = daftarAset.slice(0, 50).map((a) => ({
-          id: a.id,
-          sumberPaketId: a.sumberPaketId || "",
-          judul: a.judul || "",
-          tema: a.tema || "psikologi",
-          deskripsi: a.deskripsi || "",
-          adegan: Array.isArray(a.adegan) ? a.adegan.slice(0, 12) : [],
-          statusAset: a.statusAset || "Tersimpan Aman",
-          catatanRevisi: a.catatanRevisi || "",
-          dibuatPada: a.dibuatPada || Date.now(),
-          disimpanPada: a.disimpanPada || Date.now()
-        }));
-        tulisJSON(KUNCI_PENYIMPANAN.cadanganAset, ringkasAset);
-      } catch (_) {}
-    }
-
-    async function simpanPaketKeDB(paket) {
-      const db = await bukaDatabase();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_PAKET, "readwrite");
-          tx.objectStore(STORE_PAKET).put(paket);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-    }
-
-    async function hapusPaketDariDB(id) {
-      const db = await bukaDatabase();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_PAKET, "readwrite");
-          tx.objectStore(STORE_PAKET).delete(id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-    }
-
-    async function ambilSemuaPaketDariDB() {
-      const db = await bukaDatabase();
-      if (!db) return [];
-      return await new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_PAKET, "readonly");
-          const req = tx.objectStore(STORE_PAKET).getAll();
-          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-          req.onerror = () => resolve([]);
-        } catch (_) {
-          resolve([]);
-        }
-      });
-    }
-
-    async function simpanAsetKeDB(aset) {
-      sinkronkanCadanganRingan();
-      const db = await bukaDatabase();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_ASET, "readwrite");
-          tx.objectStore(STORE_ASET).put(aset);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-    }
-
-    async function hapusAsetDariDB(id) {
-      const db = await bukaDatabase();
-      sinkronkanCadanganRingan();
-      if (!db) return;
-      await new Promise((resolve) => {
-        try {
-          const tx = db.transaction(STORE_ASET, "readwrite");
-          tx.objectStore(STORE_ASET).delete(id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => resolve();
-        } catch (_) {
-          resolve();
-        }
-      });
-    }
-
-    async function ambilSemuaAsetDariDB() {
-      const cadangan = bacaJSON(KUNCI_PENYIMPANAN.cadanganAset, []);
-      const petaCadangan = new Map();
-      if (Array.isArray(cadangan)) {
-        cadangan.forEach((item) => {
-          if (item && item.id) petaCadangan.set(item.id, item);
-        });
-      }
-
-      const db = await bukaDatabase();
-      let hasilDB = [];
-      if (db) {
-        hasilDB = await new Promise((resolve) => {
-          try {
-            const tx = db.transaction(STORE_ASET, "readonly");
-            const req = tx.objectStore(STORE_ASET).getAll();
-            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-            req.onerror = () => resolve([]);
-          } catch (_) {
-            resolve([]);
-          }
-        });
-      }
-
-      const gabungan = new Map();
-      petaCadangan.forEach((val, key) => gabungan.set(key, Object.assign({}, val)));
-      hasilDB.forEach((item) => {
-        if (!item || !item.id) return;
-        const lama = gabungan.get(item.id) || {};
-        gabungan.set(item.id, Object.assign({}, lama, item));
-      });
-
-      return Array.from(gabungan.values());
-    }
-
-    // =========================================================================
-    // 3. KANVAS KARAKTER ANIMASI & ELEMEN PENDUKUNG (BAYANGAN, LATAR KABUR, KABUR GERAK)
-    // =========================================================================
-    const kanvas = document.getElementById("cv");
-    const konteks = kanvas.getContext("2d");
-
-    let sedangBicara = false;
-    let sedangMemproses = false;
-    let mesinBerjalan = false;
-    let waktuAnimasi = 0;
-    let idFrameAnimasi = null;
-    let frameTerakhir = performance.now();
-
-    function perbaruiStatusLog(pesanHTML, isPeringatan = false) {
-      const el = document.getElementById("statusLog");
-      if (!el) return;
-      el.innerHTML = `<span class="${isPeringatan ? "text-amber-800 font-semibold" : "text-slate-700"}">${pesanHTML}</span>`;
-      sesiAktif.pesanStatus = el.textContent || "";
-      tulisJSON(KUNCI_PENYIMPANAN.sesiAktif, sesiAktif);
-    }
-
-    function perbaruiLencanaMesin(teks, aktif) {
-      const teksEl = document.getElementById("teksStatusMesin");
-      const titikEl = document.getElementById("titikMesin");
-      if (teksEl) teksEl.textContent = teks;
-      if (titikEl) {
-        titikEl.className = aktif
-          ? "w-2 h-2 rounded-full bg-amber-400 animate-ping"
-          : "w-2 h-2 rounded-full bg-emerald-400";
-      }
-    }
-
-    function sinkronkanSakelarEfek() {
-      const peta = [
-        ["sakelarBayangan", !!pengaturan.efek.bayangan],
-        ["sakelarLatarKabur", !!pengaturan.efek.latarKabur],
-        ["sakelarKaburGerak", !!pengaturan.efek.kaburGerak]
-      ];
-      peta.forEach(([id, aktif]) => {
-        const el = document.getElementById(id);
-        if (el) el.setAttribute("aria-checked", aktif ? "true" : "false");
-      });
-    }
-
-    function pasangSakelarEfek() {
-      const daftar = [
-        ["sakelarBayangan", "bayangan", "BAYANGAN"],
-        ["sakelarLatarKabur", "latarKabur", "LATAR KABUR"],
-        ["sakelarKaburGerak", "kaburGerak", "KABUR GERAK"]
-      ];
-      daftar.forEach(([id, kunciEfek, label]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener("click", () => {
-          const baru = !pengaturan.efek[kunciEfek];
-          pengaturan.efek[kunciEfek] = baru;
-          tulisJSON(KUNCI_PENYIMPANAN.pengaturan, pengaturan);
-          sinkronkanSakelarEfek();
-          perbaruiStatusLog(`Efek <b>${label}</b> diubah menjadi <b>${baru ? "AKTIF" : "NONAKTIF"}</b>.`);
-        });
-      });
-    }
-
-    function sesuaikanUkuranKanvas() {
-      const induk = kanvas.parentElement;
-      if (!induk) return;
-      const lebar = Math.max(240, induk.clientWidth);
-      const tinggi = Math.max(420, induk.clientHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      const targetW = Math.round(lebar * dpr);
-      const targetH = Math.round(tinggi * dpr);
-      if (kanvas.width !== targetW || kanvas.height !== targetH) {
-        kanvas.width = targetW;
-        kanvas.height = targetH;
-      }
-    }
-
-    function gambarLatarPendukung(w, h, t, pakaiKaburLatar, pakaiKaburGerak) {
-      konteks.save();
-      if (pakaiKaburLatar && typeof konteks.filter === "string") {
-        konteks.filter = "blur(6px)";
-      }
-
-      const gradLangit = konteks.createLinearGradient(0, 0, 0, h);
-      gradLangit.addColorStop(0, "#1d4ed8");
-      gradLangit.addColorStop(0.55, "#0f294a");
-      gradLangit.addColorStop(1, "#091526");
-      konteks.fillStyle = gradLangit;
-      konteks.fillRect(0, 0, w, h);
-
-      // Grid halus agar ruang panggung terasa berdimensi & hidup
-      konteks.strokeStyle = "rgba(148, 163, 184, 0.10)";
-      konteks.lineWidth = Math.max(1, w * 0.0025);
-      const jarakGrid = w * 0.14;
-      for (let gx = jarakGrid; gx < w; gx += jarakGrid) {
-        konteks.beginPath();
-        konteks.moveTo(gx, 0);
-        konteks.lineTo(gx, h);
-        konteks.stroke();
-      }
-      for (let gy = jarakGrid * 1.4; gy < h * 0.85; gy += jarakGrid * 1.4) {
-        konteks.beginPath();
-        konteks.moveTo(0, gy);
-        konteks.lineTo(w, gy);
-        konteks.stroke();
-      }
-
-      // Ornamen cahaya / bokeh di latar belakang
-      const orbs = [
-        { x: w * 0.18, y: h * 0.22, r: w * 0.16, warna: "rgba(251, 191, 36, 0.22)", laju: 0.7 },
-        { x: w * 0.82, y: h * 0.28, r: w * 0.19, warna: "rgba(56, 189, 248, 0.20)", laju: 0.55 },
-        { x: w * 0.25, y: h * 0.52, r: w * 0.12, warna: "rgba(249, 115, 22, 0.18)", laju: 0.9 },
-        { x: w * 0.78, y: h * 0.56, r: w * 0.14, warna: "rgba(52, 211, 153, 0.16)", laju: 0.65 }
-      ];
-
-      orbs.forEach((orb, idx) => {
-        const geserX = Math.sin(t * orb.laju + idx * 1.5) * (w * 0.05);
-        const geserY = Math.cos(t * (orb.laju * 0.8) + idx) * (h * 0.025);
-
-        if (pakaiKaburGerak) {
-          konteks.fillStyle = orb.warna.replace(/0\.\d+\)/, "0.07)");
-          konteks.beginPath();
-          konteks.ellipse(
-            orb.x + geserX - Math.cos(t * orb.laju + idx) * (w * 0.03),
-            orb.y + geserY,
-            orb.r * 1.25,
-            orb.r * 0.85,
-            0,
-            0,
-            Math.PI * 2
-          );
-          konteks.fill();
-        }
-
-        konteks.fillStyle = orb.warna;
-        konteks.beginPath();
-        konteks.arc(orb.x + geserX, orb.y + geserY, orb.r, 0, Math.PI * 2);
-        konteks.fill();
-      });
-
-      // Elemen arsitektural / rak mini & banner sudut di latar
-      const bannerY = h * 0.13 + Math.sin(t * 1.4) * (h * 0.008);
-      konteks.fillStyle = "rgba(15, 23, 42, 0.45)";
-      konteks.beginPath();
-      konteks.roundRect(w * 0.08, bannerY, w * 0.34, h * 0.055, w * 0.025);
-      konteks.fill();
-      konteks.fillStyle = "rgba(251, 191, 36, 0.85)";
-      konteks.font = `800 ${Math.max(10, Math.round(w * 0.024))}px Inter, sans-serif`;
-      konteks.fillText("9 ADEGAN • RISET", w * 0.11, bannerY + h * 0.033);
-
-      konteks.fillStyle = "rgba(15, 23, 42, 0.45)";
-      konteks.beginPath();
-      konteks.roundRect(w * 0.63, bannerY + h * 0.03, w * 0.29, h * 0.055, w * 0.025);
-      konteks.fill();
-      konteks.fillStyle = "rgba(125, 211, 252, 0.9)";
-      konteks.fillText("ASET AMAN", w * 0.66, bannerY + h * 0.063);
-
-      // Lantai panggung bergradasi
-      const lantaiY = h * 0.78;
-      const gradLantai = konteks.createLinearGradient(0, lantaiY, 0, h);
-      gradLantai.addColorStop(0, "#1e293b");
-      gradLantai.addColorStop(1, "#090d16");
-      konteks.fillStyle = gradLantai;
-      konteks.fillRect(0, lantaiY, w, h - lantaiY);
-
-      konteks.strokeStyle = "rgba(251, 191, 36, 0.28)";
-      konteks.lineWidth = Math.max(1.5, w * 0.004);
-      konteks.beginPath();
-      konteks.moveTo(0, lantaiY);
-      konteks.lineTo(w, lantaiY);
-      konteks.stroke();
-
-      konteks.restore();
-    }
-
-    function gambarElemenPendukungSekitar(w, h, t, pakaiKaburGerak) {
-      const pusatX = w * 0.5;
-      const pusatY = h * 0.47;
-
-      // Kartu / lencana informasi melayang di kiri & kanan agar adegan tidak sepi
-      const kartuKiriY = h * 0.31 + Math.sin(t * 2.1) * (h * 0.015);
-      const kartuKananY = h * 0.36 + Math.cos(t * 1.9) * (h * 0.015);
-      const kartuKiriBawahY = h * 0.59 + Math.cos(t * 2.3) * (h * 0.012);
-      const kartuKananBawahY = h * 0.63 + Math.sin(t * 1.7) * (h * 0.012);
-
-      const daftarKartu = [
-        { x: w * 0.06, y: kartuKiriY, lebar: w * 0.25, tinggi: h * 0.085, aksen: "#f59e0b", judul: "PIKIRAN", sub: "Fokus & Tenang" },
-        { x: w * 0.69, y: kartuKananY, lebar: w * 0.25, tinggi: h * 0.085, aksen: "#38bdf8", judul: "NARASI", sub: "Suara & Skrip" },
-        { x: w * 0.05, y: kartuKiriBawahY, lebar: w * 0.24, tinggi: h * 0.075, aksen: "#34d399", judul: "THUMBNAIL", sub: "Siap Pakai" },
-        { x: w * 0.71, y: kartuKananBawahY, lebar: w * 0.24, tinggi: h * 0.075, aksen: "#fb7185", judul: "PERSETUJUAN", sub: "Tinjau Owner" }
-      ];
-
-      daftarKartu.forEach((k, idx) => {
-        if (pakaiKaburGerak) {
-          konteks.save();
-          konteks.fillStyle = "rgba(255, 255, 255, 0.06)";
-          konteks.beginPath();
-          konteks.roundRect(k.x - w * 0.012, k.y + Math.sin(t * 2 + idx) * 6, k.lebar, k.tinggi, w * 0.022);
-          konteks.fill();
-          konteks.restore();
-        }
-
-        konteks.save();
-        konteks.fillStyle = "rgba(15, 23, 42, 0.78)";
-        konteks.strokeStyle = k.aksen;
-        konteks.lineWidth = Math.max(1.5, w * 0.0035);
-        konteks.beginPath();
-        konteks.roundRect(k.x, k.y, k.lebar, k.tinggi, w * 0.022);
-        konteks.fill();
-        konteks.stroke();
-
-        konteks.fillStyle = k.aksen;
-        konteks.font = `800 ${Math.max(9, Math.round(w * 0.020))}px Inter, sans-serif`;
-        konteks.fillText(k.judul, k.x + w * 0.02, k.y + k.tinggi * 0.42);
-
-        konteks.fillStyle = "#e2e8f0";
-        konteks.font = `600 ${Math.max(8, Math.round(w * 0.017))}px Inter, sans-serif`;
-        konteks.fillText(k.sub, k.x + w * 0.02, k.y + k.tinggi * 0.74);
-        konteks.restore();
-      });
-
-      // Partikel ikon kecil mengorbit di sekitar kepala karakter
-      const jariOrbitX = w * 0.34;
-      const jariOrbitY = h * 0.14;
-      const sudutDasar = t * 1.15;
-      const warnaPartikel = ["#fbbf24", "#38bdf8", "#34d399", "#f472b6", "#c084fc"];
-
-      for (let i = 0; i < 5; i++) {
-        const sudut = sudutDasar + (i * Math.PI * 2) / 5;
-        const px = pusatX + Math.cos(sudut) * jariOrbitX;
-        const py = pusatY - h * 0.05 + Math.sin(sudut) * jariOrbitY;
-        const rPartikel = Math.max(4, w * 0.013);
-
-        if (pakaiKaburGerak) {
-          konteks.fillStyle = "rgba(255, 255, 255, 0.14)";
-          konteks.beginPath();
-          konteks.arc(px - Math.cos(sudut) * (w * 0.022), py - Math.sin(sudut) * (w * 0.015), rPartikel * 1.1, 0, Math.PI * 2);
-          konteks.fill();
-        }
-
-        konteks.fillStyle = warnaPartikel[i % warnaPartikel.length];
-        konteks.beginPath();
-        konteks.arc(px, py, rPartikel, 0, Math.PI * 2);
-        konteks.fill();
-      }
-    }
-
-    function gambarFrameKarakter(dtDetik) {
-      sesuaikanUkuranKanvas();
-      waktuAnimasi += dtDetik;
-
-      const w = kanvas.width;
-      const h = kanvas.height;
-      const t = waktuAnimasi;
-
-      const pakaiBayangan = !!pengaturan.efek.bayangan;
-      const pakaiLatarKabur = !!pengaturan.efek.latarKabur;
-      const pakaiKaburGerak = !!pengaturan.efek.kaburGerak;
-
-      konteks.clearRect(0, 0, w, h);
-
-      // 1. Latar belakang kaya elemen & cahaya
-      gambarLatarPendukung(w, h, t, pakaiLatarKabur, pakaiKaburGerak);
-
-      // 2. Elemen pendukung melayang di sekitar karakter
-      gambarElemenPendukungSekitar(w, h, t, pakaiKaburGerak);
-
-      const pusatX = w * 0.5;
-      const lantaiY = h * 0.78;
-      const ayunVertikal = Math.sin(t * 3.4) * (h * 0.012);
-      const ayunMiring = Math.sin(t * 2.2) * 0.04;
-      const ayunTangan = Math.sin(t * 4.8) * (h * 0.018);
-
-      // 3. Bayangan karakter di lantai (dikontrol sakelar BAYANGAN)
-      if (pakaiBayangan) {
-        const skalaBayangan = 1 - Math.abs(Math.sin(t * 3.4)) * 0.12;
-        konteks.save();
-        konteks.fillStyle = "rgba(2, 6, 23, 0.62)";
-        konteks.beginPath();
-        konteks.ellipse(
-          pusatX + w * 0.02,
-          lantaiY + h * 0.015,
-          w * 0.24 * skalaBayangan,
-          h * 0.028 * skalaBayangan,
-          0,
-          0,
-          Math.PI * 2
-        );
-        konteks.fill();
-        konteks.restore();
-      }
-
-      // 4. Jejak gerak karakter (dikontrol sakelar KABUR GERAK)
-      if (pakaiKaburGerak) {
-        konteks.save();
-        konteks.globalAlpha = 0.22;
-        konteks.translate(pusatX - Math.sin(t * 2.2) * (w * 0.025), lantaiY + ayunVertikal * 0.6);
-        konteks.rotate(-ayunMiring * 0.7);
-        konteks.fillStyle = "#fb923c";
-        konteks.beginPath();
-        konteks.roundRect(-w * 0.15, -h * 0.24, w * 0.30, h * 0.22, w * 0.09);
-        konteks.fill();
-        konteks.restore();
-      }
-
-      // 5. Tubuh & Kepala Karakter Ekspresif
-      konteks.save();
-      konteks.translate(pusatX, lantaiY + ayunVertikal);
-      konteks.rotate(ayunMiring);
-
-      if (pakaiBayangan) {
-        konteks.shadowColor = "rgba(0, 0, 0, 0.45)";
-        konteks.shadowBlur = w * 0.03;
-        konteks.shadowOffsetY = h * 0.012;
-      }
-
-      // Kaki karakter
-      const ayunKaki = Math.sin(t * 4.2) * (h * 0.01);
-      konteks.fillStyle = "#1e293b";
-      konteks.strokeStyle = "#0f172a";
-      konteks.lineWidth = Math.max(2, w * 0.006);
-      konteks.beginPath();
-      konteks.roundRect(-w * 0.11, -h * 0.045 + ayunKaki, w * 0.075, h * 0.055, w * 0.02);
-      konteks.roundRect(w * 0.035, -h * 0.045 - ayunKaki, w * 0.075, h * 0.055, w * 0.02);
-      konteks.fill();
-      konteks.stroke();
-
-      // Sepatu aksen terang
-      konteks.fillStyle = "#38bdf8";
-      konteks.beginPath();
-      konteks.roundRect(-w * 0.12, -h * 0.01 + ayunKaki, w * 0.095, h * 0.026, w * 0.015);
-      konteks.roundRect(w * 0.025, -h * 0.01 - ayunKaki, w * 0.095, h * 0.026, w * 0.015);
-      konteks.fill();
-
-      // Badan / rompi oranye
-      const gradBadan = konteks.createLinearGradient(0, -h * 0.25, 0, -h * 0.03);
-      gradBadan.addColorStop(0, "#fb923c");
-      gradBadan.addColorStop(1, "#ea580c");
-      konteks.fillStyle = gradBadan;
-      konteks.beginPath();
-      konteks.roundRect(-w * 0.16, -h * 0.24, w * 0.32, h * 0.21, w * 0.09);
-      konteks.fill();
-      konteks.stroke();
-
-      // Garis saku rompi
-      konteks.strokeStyle = "#ffffff";
-      konteks.lineWidth = Math.max(1.5, w * 0.004);
-      konteks.beginPath();
-      konteks.moveTo(0, -h * 0.22);
-      konteks.lineTo(0, -h * 0.05);
-      konteks.stroke();
-
-      // Lengan kiri & kanan bergerak ekspresif
-      konteks.strokeStyle = "#0f172a";
-      konteks.lineWidth = Math.max(4, w * 0.024);
-      konteks.lineCap = "round";
-
-      konteks.beginPath();
-      konteks.moveTo(-w * 0.15, -h * 0.19);
-      konteks.quadraticCurveTo(-w * 0.25, -h * 0.16 + ayunTangan, -w * 0.23, -h * 0.09 + ayunTangan);
-      konteks.stroke();
-
-      konteks.beginPath();
-      konteks.moveTo(w * 0.15, -h * 0.19);
-      konteks.quadraticCurveTo(w * 0.25, -h * 0.17 - ayunTangan, w * 0.24, -h * 0.11 - ayunTangan);
-      konteks.stroke();
-
-      // Tangan bulat
-      konteks.fillStyle = "#fde68a";
-      konteks.beginPath();
-      konteks.arc(-w * 0.23, -h * 0.09 + ayunTangan, w * 0.032, 0, Math.PI * 2);
-      konteks.arc(w * 0.24, -h * 0.11 - ayunTangan, w * 0.032, 0, Math.PI * 2);
-      konteks.fill();
-      konteks.stroke();
-
-      // Kepala karakter
-      const kepalaY = -h * 0.34 + Math.sin(t * 5.2) * (h * 0.006);
-      const radiusKepala = w * 0.175;
-      konteks.fillStyle = "#ffffff";
-      konteks.lineWidth = Math.max(2.5, w * 0.007);
-      konteks.beginPath();
-      konteks.arc(0, kepalaY, radiusKepala, 0, Math.PI * 2);
-      konteks.fill();
-      konteks.stroke();
-
-      // Topi / helm bergaya
-      konteks.fillStyle = "#10b981";
-      konteks.beginPath();
-      konteks.arc(0, kepalaY - radiusKepala * 0.12, radiusKepala * 1.03, Math.PI * 1.05, Math.PI * 1.95);
-      konteks.closePath();
-      konteks.fill();
-      konteks.stroke();
-
-      // Mata berkedip berkala
-      const sedangKedip = Math.sin(t * 2.7) > 0.965;
-      const jarakMataX = radiusKepala * 0.42;
-      const mataY = kepalaY + radiusKepala * 0.04;
-
-      if (sedangKedip) {
-        konteks.strokeStyle = "#0f172a";
-        konteks.lineWidth = Math.max(2, w * 0.006);
-        konteks.beginPath();
-        konteks.moveTo(-jarakMataX - w * 0.025, mataY);
-        konteks.lineTo(-jarakMataX + w * 0.025, mataY);
-        konteks.moveTo(jarakMataX - w * 0.025, mataY);
-        konteks.lineTo(jarakMataX + w * 0.025, mataY);
-        konteks.stroke();
-      } else {
-        konteks.fillStyle = "#0f172a";
-        konteks.beginPath();
-        konteks.arc(-jarakMataX, mataY, w * 0.023, 0, Math.PI * 2);
-        konteks.arc(jarakMataX, mataY, w * 0.023, 0, Math.PI * 2);
-        konteks.fill();
-
-        konteks.fillStyle = "#ffffff";
-        konteks.beginPath();
-        konteks.arc(-jarakMataX + w * 0.007, mataY - w * 0.007, w * 0.008, 0, Math.PI * 2);
-        konteks.arc(jarakMataX + w * 0.007, mataY - w * 0.007, w * 0.008, 0, Math.PI * 2);
-        konteks.fill();
-      }
-
-      // Mulut berbicara sinkron dengan pembacaan skrip
-      const bukaMulut = sedangBicara
-        ? 0.25 + Math.abs(Math.sin(t * 15)) * 0.75
-        : 0.12 + Math.abs(Math.sin(t * 2.5)) * 0.14;
-      const mulutY = kepalaY + radiusKepala * 0.45;
-      const lebarMulut = w * (0.045 + bukaMulut * 0.03);
-      const tinggiMulut = h * (0.012 + bukaMulut * 0.026);
-
-      konteks.fillStyle = "#e11d48";
-      konteks.beginPath();
-      konteks.ellipse(0, mulutY, lebarMulut, tinggiMulut, 0, 0, Math.PI * 2);
-      konteks.fill();
-      konteks.stroke();
-
-      konteks.restore();
-
-      // 6. Logo lingkaran kuas di sudut kanan atas kanvas
-      const ukuranLogoKanvas = Math.max(44, Math.min(72, Math.round(w * 0.15)));
-      gambarLencanaLogo(
-        konteks,
-        w - ukuranLogoKanvas * 0.68,
-        ukuranLogoKanvas * 0.68,
-        ukuranLogoKanvas
-      );
-    }
-
-    function mulaiLoopAnimasiAman() {
-      if (idFrameAnimasi) return;
-      frameTerakhir = performance.now();
-
-      function langkah(sekarang) {
-        const dt = Math.min(0.1, Math.max(0.001, (sekarang - frameTerakhir) / 1000));
-        frameTerakhir = sekarang;
-        try {
-          gambarFrameKarakter(dt);
-        } catch (_) {}
-        idFrameAnimasi = requestAnimationFrame(langkah);
-      }
-
-      idFrameAnimasi = requestAnimationFrame(langkah);
-    }
-
-    // =========================================================================
-    // 4. PENGUJIAN API (GEMINI & GROQ) DENGAN CACHE MODEL & FALLBACK ANDAL
-    // =========================================================================
-    const MODEL_GEMINI_BAWAAN = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-    let cacheModelGeminiMemori = bacaJSON(KUNCI_PENYIMPANAN.cacheModelGemini, null);
-
-    function sidikKunciSederhana(kunci) {
-      const s = String(kunci || "").trim();
-      if (!s) return "";
-      let h = 2166136261;
-      for (let i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return `${s.length}_${(h >>> 0).toString(16)}`;
-    }
-
-    async function fetchDenganBatasWaktu(url, opsi, batasMs = 8000) {
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => {
-        try { controller.abort(); } catch (_) {}
-      }, batasMs) : null;
-
-      try {
-        const gabungan = Object.assign({}, opsi, controller ? { signal: controller.signal } : {});
-        return await fetch(url, gabungan);
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
-    }
-
-    async function temukanDaftarModelGemini(kunci, paksaSegarkan = false) {
-      const bersih = (kunci || "").trim();
-      if (!bersih) return MODEL_GEMINI_BAWAAN.slice();
-
-      const sidik = sidikKunciSederhana(bersih);
-      if (!paksaSegarkan && cacheModelGeminiMemori && cacheModelGeminiMemori.sidik === sidik && Array.isArray(cacheModelGeminiMemori.daftar) && cacheModelGeminiMemori.daftar.length) {
-        return cacheModelGeminiMemori.daftar.slice();
-      }
-
-      const daftarTerurut = MODEL_GEMINI_BAWAAN.slice();
-      try {
-        const resp = await fetchDenganBatasWaktu(
-          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(bersih)}`,
-          { method: "GET" },
-          6500
-        );
-        if (resp.ok) {
-          const data = await resp.json();
-          const models = Array.isArray(data.models) ? data.models : [];
-          const cocok = models
-            .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
-            .map((m) => String(m.name || "").replace(/^models\//, ""))
-            .filter((nama) => nama && !/embedding|imagen|veo|lyria|aqa|tts/i.test(nama));
-
-          cocok.sort((a, b) => {
-            const skor = (n) => {
-              let s = 0;
-              if (/2\.5-flash/i.test(n)) s += 100;
-              else if (/2\.5/i.test(n)) s += 85;
-              else if (/2\.0-flash/i.test(n)) s += 70;
-              else if (/flash/i.test(n)) s += 50;
-              if (/lite/i.test(n)) s += 10;
-              if (/exp|preview/i.test(n)) s -= 15;
-              return s;
-            };
-            return skor(b) - skor(a);
-          });
-
-          cocok.forEach((n) => {
-            if (!daftarTerurut.includes(n)) daftarTerurut.push(n);
-          });
-        }
-      } catch (_) {}
-
-      cacheModelGeminiMemori = {
-        sidik,
-        diperbaruiPada: Date.now(),
-        daftar: daftarTerurut.slice(0, 8)
-      };
-      tulisJSON(KUNCI_PENYIMPANAN.cacheModelGemini, cacheModelGeminiMemori);
-      return cacheModelGeminiMemori.daftar.slice();
-    }
-
-    function adalahGalatModelAtauKuota(teksGalat) {
-      return /not found|not supported|model.*found|quota|rate limit|resource_exhausted|404|429|permission_denied|api key/i.test(String(teksGalat || ""));
-    }
-
-    async function panggilGeminiGeneratif(kunci, isiKonten, opsiTambahan = {}, paksaSegarkanModel = false) {
-      const bersih = (kunci || "").trim();
-      if (!bersih) {
-        return { ok: false, teks: "", model: "", galat: "Kunci API Gemini kosong." };
-      }
-
-      const kandidatModel = await temukanDaftarModelGemini(bersih, paksaSegarkanModel);
-      let galatTerakhir = "Model Gemini belum merespons.";
-
-      for (const model of kandidatModel) {
-        try {
-          const muatan = Object.assign({ contents: isiKonten }, opsiTambahan);
-          const resp = await fetchDenganBatasWaktu(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(bersih)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(muatan)
-            },
-            7500
-          );
-
-          if (resp.ok) {
-            const data = await resp.json();
-            const teks = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-            if (teks) {
-              return { ok: true, teks, model, galat: "" };
-            }
-            galatTerakhir = `Model ${model} mengembalikan respons kosong.`;
-            continue;
-          }
-
-          let infoErr = `HTTP ${resp.status}`;
-          try {
-            const errJson = await resp.json();
-            if (errJson.error && errJson.error.message) infoErr = errJson.error.message;
-          } catch (_) {}
-          galatTerakhir = `Model ${model}: ${infoErr}`;
-
-          if (resp.status === 404 || resp.status === 429 || resp.status === 503 || adalahGalatModelAtauKuota(infoErr)) {
-            continue;
-          }
-          break;
-        } catch (err) {
-          galatTerakhir = err && err.name === "AbortError"
-            ? `Model ${model}: waktu uji habis (timeout).`
-            : `Model ${model}: ${err.message || "Gagal terhubung ke Gemini."}`;
-          if (adalahGalatModelAtauKuota(galatTerakhir)) continue;
-        }
-      }
-
-      return { ok: false, teks: "", model: "", galat: galatTerakhir };
-    }
-
-    async function panggilGroqGeneratif(kunci, pesanList, suhu = 0.7, maxTokens = 700) {
-      const bersih = (kunci || "").trim();
-      const modelGroq = "openai/gpt-oss-120b";
-      if (!bersih) {
-        return { ok: false, teks: "", model: modelGroq, galat: `Kunci API Groq belum diisi (model: ${modelGroq}).` };
-      }
-
-      try {
-        const resp = await fetchDenganBatasWaktu(
-          "https://api.groq.com/openai/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + bersih
-            },
-            body: JSON.stringify({
-              model: modelGroq,
-              messages: pesanList,
-              max_tokens: maxTokens,
-              temperature: suhu
-            })
-          },
-          8000
-        );
-
-        if (resp.ok) {
-          const data = await resp.json();
-          const teks = (data.choices?.[0]?.message?.content || "").trim();
-          return { ok: true, teks, model: modelGroq, galat: "" };
-        }
-
-        let infoErr = `HTTP ${resp.status}`;
-        try {
-          const errJson = await resp.json();
-          if (errJson.error && errJson.error.message) infoErr = errJson.error.message;
-        } catch (_) {}
-
-        return { ok: false, teks: "", model: modelGroq, galat: `Model ${modelGroq}: ${infoErr}` };
-      } catch (err) {
-        return {
-          ok: false,
-          teks: "",
-          model: modelGroq,
-          galat: err && err.name === "AbortError"
-            ? `Model ${modelGroq}: waktu uji habis (timeout).`
-            : `Model ${modelGroq}: ${err.message || "Gagal terhubung"}`
-        };
-      }
-    }
-
-    async function ujiKunciGemini(kunci) {
-      const bersih = (kunci || "").trim();
-      if (!bersih) {
-        return {
-          status: "Kosong",
-          ok: false,
-          detail: "Kunci API Gemini belum diisi (opsional; sistem tetap memakai Groq openai/gpt-oss-120b atau mode lokal)."
-        };
-      }
-
-      const hasil = await panggilGeminiGeneratif(
-        bersih,
-        [{ parts: [{ text: "Balas satu kata saja: siap" }] }],
-        { generationConfig: { maxOutputTokens: 16, temperature: 0.1 } },
-        true
-      );
-
-      if (hasil.ok) {
-        const suaraSiap = typeof window.speechSynthesis !== "undefined";
-        return {
-          status: "Terhubung",
-          ok: true,
-          detail: `Model aktif: ${hasil.model} • Respons: "${hasil.teks}" • Suara: ${suaraSiap ? "Web Speech API Siap" : "Timer Cadangan"}`
-        };
-      }
-
-      return {
-        status: "Cadangan Aktif",
-        ok: false,
-        detail: `${hasil.galat} • Tidak menghambat produksi: otomatis dialihkan ke Groq (openai/gpt-oss-120b) & sintetis lokal.`
-      };
-    }
-
-    async function ujiKunciGroq(kunci) {
-      const bersih = (kunci || "").trim();
-      const modelGroq = "openai/gpt-oss-120b";
-      if (!bersih) {
-        return {
-          status: "Kosong",
-          ok: false,
-          detail: `Kunci API Groq belum diisi (model target: ${modelGroq}).`
-        };
-      }
-
-      const hasil = await panggilGroqGeneratif(
-        bersih,
-        [{ role: "user", content: "Balas satu kata saja: siap" }],
-        0.1,
-        24
-      );
-
-      if (hasil.ok) {
-        return {
-          status: "Terhubung",
-          ok: true,
-          detail: `Model aktif: ${modelGroq} • Respons: "${hasil.teks || "OK"}"`
-        };
-      }
-
-      return {
-        status: "Cadangan Aktif",
-        ok: false,
-        detail: `${hasil.galat} • Mode sintetis lokal siap dipakai.`
-      };
-    }
-
-    async function jalankanPengujianAPI() {
-      simpanFormPengaturan();
-      cacheModelGeminiMemori = null;
-      try { localStorage.removeItem(KUNCI_PENYIMPANAN.cacheModelGemini); } catch (_) {}
-
-      const btnUji = document.getElementById("tombolUjiAPI");
-      const lencana = document.getElementById("lencanaStatusUjiAPI");
-      const stGem = document.getElementById("statusUjiGemini");
-      const detGem = document.getElementById("detailUjiGemini");
-      const stGroq = document.getElementById("statusUjiGroq");
-      const detGroq = document.getElementById("detailUjiGroq");
-      const kotakHasil = document.getElementById("hasilUjiAPI");
-
-      if (btnUji) {
-        btnUji.disabled = true;
-        btnUji.textContent = "Menguji API...";
-      }
-      if (lencana) {
-        lencana.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
-        lencana.textContent = "Sedang Menguji...";
-      }
-      if (stGem) {
-        stGem.className = "font-bold text-amber-700";
-        stGem.textContent = "Menguji...";
-      }
-      if (stGroq) {
-        stGroq.className = "font-bold text-amber-700";
-        stGroq.textContent = "Menguji...";
-      }
-      if (kotakHasil) {
-        kotakHasil.textContent = "Sedang menyegarkan daftar model Gemini & menguji koneksi Groq (openai/gpt-oss-120b)...";
-      }
-
-      const [resGem, resGroq] = await Promise.all([
-        ujiKunciGemini(pengaturan.kunciGemini),
-        ujiKunciGroq(pengaturan.kunciGroq)
-      ]);
-
-      if (stGem && detGem) {
-        stGem.textContent = resGem.status;
-        stGem.className = resGem.ok
-          ? "font-bold text-emerald-700"
-          : (resGem.status === "Kosong" ? "font-bold text-slate-500" : "font-bold text-amber-700");
-        detGem.textContent = resGem.detail;
-      }
-
-      if (stGroq && detGroq) {
-        stGroq.textContent = resGroq.status;
-        stGroq.className = resGroq.ok
-          ? "font-bold text-emerald-700"
-          : (resGroq.status === "Kosong" ? "font-bold text-slate-500" : "font-bold text-amber-700");
-        detGroq.textContent = resGroq.detail;
-      }
-
-      const adaYangBerhasil = resGem.ok || resGroq.ok;
-      if (lencana) {
-        if (adaYangBerhasil) {
-          lencana.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
-          lencana.textContent = resGem.ok && resGroq.ok ? "Gemini & Groq Siap" : "API Aktif";
-        } else if (!pengaturan.kunciGemini && !pengaturan.kunciGroq) {
-          lencana.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700";
-          lencana.textContent = "Mode Lokal Siap";
-        } else {
-          lencana.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
-          lencana.textContent = "Jalur Cadangan Aktif";
-        }
-      }
-
-      const ringkasan = [
-        `Gemini: ${resGem.status} (${resGem.detail}).`,
-        `Groq: ${resGroq.status} (${resGroq.detail}).`,
-        "Pembuatan skrip 9 adegan dan chat tetap berjalan tanpa hambatan melalui jalur utama atau cadangan."
-      ].join(" ");
-
-      if (kotakHasil) kotakHasil.textContent = ringkasan;
-      perbaruiStatusLog(`Uji API selesai: Gemini = <b>${bersihkanHTML(resGem.status)}</b>, Groq = <b>${bersihkanHTML(resGroq.status)}</b>.`);
-
-      if (btnUji) {
-        btnUji.disabled = false;
-        btnUji.textContent = "Uji API Sekarang";
-      }
-    }
-
-    // =========================================================================
-    // 5. PEMBUATAN SKRIP 9 ADEGAN, NARASI SUARA & THUMBNAIL (TIDAK PERNAH MACET)
-    // =========================================================================
-    function aturKemajuan(persen, labelAdegan, labelTahap, teksTakarir = null) {
-      const aman = Math.max(0, Math.min(100, Math.round(persen)));
-      document.getElementById("bilahKemajuan").style.width = aman + "%";
-      document.getElementById("teksKemajuan").textContent = `Kemajuan proses: ${aman}%`;
-      if (labelAdegan) document.getElementById("teksAdegan").textContent = labelAdegan;
-      if (labelTahap) document.getElementById("labelTahap").textContent = labelTahap;
-
-      const takarirSaatIni = teksTakarir !== null
-        ? teksTakarir
-        : document.getElementById("takarirLayar").textContent;
-      document.getElementById("takarirLayar").textContent = takarirSaatIni;
-
-      sesiAktif = {
-        persen: aman,
-        labelAdegan: labelAdegan || document.getElementById("teksAdegan").textContent,
-        labelTahap: labelTahap || document.getElementById("labelTahap").textContent,
-        teksTakarir: takarirSaatIni,
-        pesanStatus: document.getElementById("statusLog").textContent || ""
-      };
-      tulisJSON(KUNCI_PENYIMPANAN.sesiAktif, sesiAktif);
-    }
-
-    function pilihTopikOtomatis(tema, topikKustom) {
-      if (topikKustom && topikKustom.trim()) {
-        const dasar = topikKustom.trim();
-        const variasi = catatanHarian.jumlah + 1;
-        return {
-          topik: variasi > 1 ? `${dasar} (Bagian ${variasi})` : dasar,
-          kait: `Banyak orang mengalami dinamika serupa terkait ${dasar.toLowerCase()} dalam kehidupan sehari-hari.`,
-          inti: `Pola pikir dan reaksi spontan sering menentukan bagaimana kita menyikapi ${dasar.toLowerCase()}.`,
-          saran: `Ambil satu langkah kecil yang paling mudah diterapkan hari ini agar lebih tenang dan terarah.`
-        };
-      }
-
-      const bank = BANK_TOPIK[tema] || BANK_TOPIK.psikologi;
-      const belumTerpakai = bank.filter((item) => !catatanHarian.topikTerpakai.includes(item.topik));
-      const sumber = belumTerpakai.length ? belumTerpakai : bank;
-      const terpilih = sumber[catatanHarian.jumlah % sumber.length];
-
-      catatanHarian.topikTerpakai.push(terpilih.topik);
-      tulisJSON(KUNCI_PENYIMPANAN.harian, catatanHarian);
-      return terpilih;
-    }
-
-    function normalisasiSembilanAdegan(daftarMentah, bibit) {
-      const dasar = [
-        `Adegan 1: ${bibit.topik}.`,
-        `Adegan 2: ${bibit.kait}`,
-        `Adegan 3: Mengapa hal ini sering muncul tanpa kita sadari?`,
-        `Adegan 4: ${bibit.inti}`,
-        `Adegan 5: Tekanan sering membuat respon menjadi terlalu terburu-buru.`,
-        `Adegan 6: Memberi jeda sejenak membantu menjernihkan sudut pandang.`,
-        `Adegan 7: ${bibit.saran}`,
-        `Adegan 8: Langkah kecil yang konsisten jauh lebih ringan dijalani.`,
-        `Adegan 9: Simpan ringkasan ini dan bagikan bila terasa bermanfaat.`
-      ];
-
-      const bersih = (Array.isArray(daftarMentah) ? daftarMentah : [])
-        .map((baris) => String(baris || "").trim())
-        .filter(Boolean)
-        .slice(0, JUMLAH_ADEGAN_DEFAULT);
-
-      while (bersih.length < JUMLAH_ADEGAN_DEFAULT) {
-        bersih.push(dasar[bersih.length]);
-      }
-      return bersih;
-    }
-
-    async function buatSkripOtomatis(tema, topikKustom) {
-      const bibit = pilihTopikOtomatis(tema, topikKustom);
-      const gemKey = (pengaturan.kunciGemini || "").trim();
-      const groqKey = (pengaturan.kunciGroq || "").trim();
-
-      const skripLokal = {
-        judul: bibit.topik,
-        adegan: normalisasiSembilanAdegan([], bibit),
-        deskripsi: `${bibit.topik} — ${bibit.inti} Saran praktis: ${bibit.saran} #psikologi #9adegan #refleksiharian #joykaryamandiri`
-      };
-
-      const perintah = `Buat paket konten singkat bahasa Indonesia bertema "${tema}" dengan ide dasar: "${bibit.topik}".
-Wajib berisi tepat 9 adegan berurutan dari pembuka, penjelasan, contoh/refleksi, hingga penutup praktis.
-Balas HANYA JSON valid:
-{"judul":"judul singkat maksimal 70 huruf","adegan":["adegan 1","adegan 2","adegan 3","adegan 4","adegan 5","adegan 6","adegan 7","adegan 8","adegan 9"],"deskripsi":"deskripsi singkat dan tagar"}`;
-
-      if (gemKey) {
-        const hasilGem = await panggilGeminiGeneratif(
-          gemKey,
-          [{ parts: [{ text: perintah }] }],
-          { generationConfig: { responseMimeType: "application/json", temperature: 0.7 } }
-        );
-        if (hasilGem.ok && hasilGem.teks) {
-          try {
-            const bersih = hasilGem.teks.replace(/```json|```/gi, "").trim();
-            const match = bersih.match(/\{[\s\S]*\}/);
-            const parsed = JSON.parse(match ? match[0] : bersih);
-            if (parsed.judul && Array.isArray(parsed.adegan) && parsed.adegan.length >= 2) {
-              return {
-                judul: String(parsed.judul).slice(0, 80),
-                adegan: normalisasiSembilanAdegan(parsed.adegan, bibit),
-                deskripsi: String(parsed.deskripsi || skripLokal.deskripsi).slice(0, 450)
-              };
-            }
-          } catch (_) {}
-        }
-      }
-
-      if (groqKey) {
-        const hasilGroq = await panggilGroqGeneratif(
-          groqKey,
-          [{ role: "user", content: perintah }],
-          0.7,
-          800
-        );
-        if (hasilGroq.ok && hasilGroq.teks) {
-          try {
-            const bersih = hasilGroq.teks.replace(/```json|```/gi, "").trim();
-            const match = bersih.match(/\{[\s\S]*\}/);
-            const parsed = JSON.parse(match ? match[0] : bersih);
-            if (parsed.judul && Array.isArray(parsed.adegan) && parsed.adegan.length >= 2) {
-              return {
-                judul: String(parsed.judul).slice(0, 80),
-                adegan: normalisasiSembilanAdegan(parsed.adegan, bibit),
-                deskripsi: String(parsed.deskripsi || skripLokal.deskripsi).slice(0, 450)
-              };
-            }
-          } catch (_) {}
-        }
-      }
-
-      return skripLokal;
-    }
-
-    function hentikanSuaraNarasi() {
-      sedangBicara = false;
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch (_) {}
-      }
-    }
-
-    function bacakanKalimat(teks) {
-      return new Promise((resolve) => {
-        const kalimat = String(teks || "").trim();
-        const durasiAlami = Math.min(2200, Math.max(950, kalimat.length * 36));
-
-        if (!kalimat || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-          sedangBicara = true;
-          setTimeout(() => {
-            sedangBicara = false;
-            resolve();
-          }, durasiAlami);
-          return;
-        }
-
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(kalimat);
-          utter.lang = "id-ID";
-          utter.rate = 1.08;
-          utter.pitch = 1.0;
-
-          let selesai = false;
-          const timerCadangan = setTimeout(() => {
-            if (!selesai) {
-              selesai = true;
-              sedangBicara = false;
-              resolve();
-            }
-          }, durasiAlami + 1000);
-
-          utter.onstart = () => { sedangBicara = true; };
-          utter.onend = () => {
-            if (!selesai) {
-              selesai = true;
-              clearTimeout(timerCadangan);
-              sedangBicara = false;
-              resolve();
-            }
-          };
-          utter.onerror = () => {
-            if (!selesai) {
-              selesai = true;
-              clearTimeout(timerCadangan);
-              sedangBicara = false;
-              resolve();
-            }
-          };
-
-          sedangBicara = true;
-          window.speechSynthesis.speak(utter);
-        } catch (_) {
-          sedangBicara = true;
-          setTimeout(() => {
-            sedangBicara = false;
-            resolve();
-          }, durasiAlami);
-        }
-      });
-    }
-
-    async function bacaSeluruhSkrip(skrip, onPerAdegan) {
-      const daftar = normalisasiSembilanAdegan(skrip.adegan, {
-        topik: skrip.judul || "Topik Harian",
-        kait: "Memahami dinamika pikiran sehari-hari.",
-        inti: "Fokus pada langkah kecil yang konsisten.",
-        saran: "Beri jeda sejenak sebelum mengambil keputusan."
-      });
-
-      for (let i = 0; i < daftar.length; i++) {
-        const baris = daftar[i];
-        aturKemajuan(
-          30 + ((i + 1) / daftar.length) * 45,
-          `Adegan ${i + 1}/${daftar.length}`,
-          "2. Membaca Skrip",
-          baris
-        );
-        if (onPerAdegan) onPerAdegan(i, daftar.length, baris);
-        await bacakanKalimat(baris);
-        await new Promise((r) => setTimeout(r, 120));
-      }
-    }
-
-    async function buatThumbnailOtomatis(judul, tema) {
-      try {
-        const tKanvas = document.createElement("canvas");
-        tKanvas.width = 720;
-        tKanvas.height = 1280;
-        const tCtx = tKanvas.getContext("2d");
-
-        const grad = tCtx.createLinearGradient(0, 0, 0, 1280);
-        grad.addColorStop(0, "#1d4ed8");
-        grad.addColorStop(0.55, "#16325b");
-        grad.addColorStop(1, "#091526");
-        tCtx.fillStyle = grad;
-        tCtx.fillRect(0, 0, 720, 1280);
-
-        // Dekorasi lingkaran cahaya & grid latar thumbnail
-        tCtx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-        tCtx.lineWidth = 2;
-        for (let gx = 120; gx < 720; gx += 120) {
-          tCtx.beginPath();
-          tCtx.moveTo(gx, 0);
-          tCtx.lineTo(gx, 1280);
-          tCtx.stroke();
-        }
-
-        tCtx.fillStyle = "rgba(230, 126, 34, 0.24)";
-        tCtx.beginPath();
-        tCtx.arc(360, 620, 270, 0, Math.PI * 2);
-        tCtx.fill();
-
-        tCtx.fillStyle = "rgba(56, 189, 248, 0.18)";
-        tCtx.beginPath();
-        tCtx.arc(140, 480, 120, 0, Math.PI * 2);
-        tCtx.arc(585, 520, 130, 0, Math.PI * 2);
-        tCtx.fill();
-
-        // Kartu pendukung kiri & kanan di thumbnail
-        tCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        tCtx.strokeStyle = "#fbbf24";
-        tCtx.lineWidth = 3;
-        tCtx.beginPath();
-        tCtx.roundRect(42, 470, 185, 92, 18);
-        tCtx.fill();
-        tCtx.stroke();
-
-        tCtx.fillStyle = "#fbbf24";
-        tCtx.font = "bold 20px Arial, sans-serif";
-        tCtx.textAlign = "left";
-        tCtx.fillText("9 ADEGAN", 62, 508);
-        tCtx.fillStyle = "#e2e8f0";
-        tCtx.font = "bold 17px Arial, sans-serif";
-        tCtx.fillText("Skrip & Narasi", 62, 538);
-
-        tCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        tCtx.strokeStyle = "#38bdf8";
-        tCtx.beginPath();
-        tCtx.roundRect(493, 470, 185, 92, 18);
-        tCtx.fill();
-        tCtx.stroke();
-
-        tCtx.fillStyle = "#38bdf8";
-        tCtx.font = "bold 20px Arial, sans-serif";
-        tCtx.fillText("ASET AMAN", 513, 508);
-        tCtx.fillStyle = "#e2e8f0";
-        tCtx.font = "bold 17px Arial, sans-serif";
-        tCtx.fillText("Siap Dibagikan", 513, 538);
-
-        // Karakter tengah
-        tCtx.fillStyle = "rgba(2, 6, 23, 0.55)";
-        tCtx.beginPath();
-        tCtx.ellipse(360, 915, 175, 28, 0, 0, Math.PI * 2);
-        tCtx.fill();
-
-        tCtx.fillStyle = "#f97316";
-        tCtx.beginPath();
-        tCtx.roundRect(284, 710, 152, 195, 44);
-        tCtx.fill();
-
-        tCtx.fillStyle = "#ffffff";
-        tCtx.beginPath();
-        tCtx.arc(360, 625, 84, 0, Math.PI * 2);
-        tCtx.fill();
-        tCtx.lineWidth = 5;
-        tCtx.strokeStyle = "#0f172a";
-        tCtx.stroke();
-
-        tCtx.fillStyle = "#10b981";
-        tCtx.beginPath();
-        tCtx.arc(360, 614, 87, Math.PI, 0);
-        tCtx.closePath();
-        tCtx.fill();
-        tCtx.stroke();
-
-        tCtx.fillStyle = "#0f172a";
-        tCtx.beginPath();
-        tCtx.arc(330, 632, 9, 0, Math.PI * 2);
-        tCtx.arc(390, 632, 9, 0, Math.PI * 2);
-        tCtx.fill();
-
-        tCtx.strokeStyle = "#e11d48";
-        tCtx.lineWidth = 5;
-        tCtx.beginPath();
-        tCtx.arc(360, 662, 18, 0.15 * Math.PI, 0.85 * Math.PI);
-        tCtx.stroke();
-
-        tCtx.fillStyle = "#e67e22";
-        tCtx.beginPath();
-        tCtx.roundRect(120, 84, 480, 52, 26);
-        tCtx.fill();
-
-        tCtx.fillStyle = "#ffffff";
-        tCtx.font = "bold 22px Arial, sans-serif";
-        tCtx.textAlign = "center";
-        tCtx.textBaseline = "middle";
-        tCtx.fillText(`JOY KARYA MANDIRI • ${String(tema || "PSIKOLOGI").toUpperCase()} • 9 ADEGAN`, 360, 110);
-
-        tCtx.fillStyle = "rgba(15, 23, 42, 0.86)";
-        tCtx.beginPath();
-        tCtx.roundRect(48, 172, 624, 236, 24);
-        tCtx.fill();
-
-        tCtx.fillStyle = "#ffffff";
-        tCtx.font = "bold 42px Arial, sans-serif";
-        const kata = String(judul || "Topik Harian").split(/\s+/);
-        let baris = "";
-        const barisList = [];
-        kata.forEach((k) => {
-          const coba = baris ? `${baris} ${k}` : k;
-          if (tCtx.measureText(coba).width > 560 && baris) {
-            barisList.push(baris);
-            baris = k;
-          } else {
-            baris = coba;
-          }
-        });
-        if (baris) barisList.push(baris);
-
-        barisList.slice(0, 4).forEach((ln, idx) => {
-          tCtx.fillText(ln, 360, 224 + idx * 50);
-        });
-
-        tCtx.fillStyle = "#fbbf24";
-        tCtx.font = "bold 26px Arial, sans-serif";
-        tCtx.fillText("THUMBNAIL OTOMATIS • 9 ADEGAN SIAP TINJAU", 360, 1165);
-
-        gambarLencanaLogo(tCtx, 635, 110, 76);
-
-        return await new Promise((resolve) => {
-          try {
-            tKanvas.toBlob((blob) => resolve(blob || null), "image/png", 0.92);
-          } catch (_) {
-            resolve(null);
-          }
-        });
-      } catch (_) {
-        return null;
-      }
-    }
-
-    // =========================================================================
-    // 6. EKSEKUSI OTOMATIS HARIAN, PERSETUJUAN & ASET VIDEO JADI
-    // =========================================================================
-    function batasTargetHariIni() {
-      return Math.max(1, Math.min(MAX_HARIAN, Number(pengaturan.targetHarian) || MAX_HARIAN));
-    }
-
-    function perbaruiRingkasan() {
-      const target = batasTargetHariIni();
-      document.getElementById("angkaHariIni").textContent = `${catatanHarian.jumlah}/${target}`;
-      document.getElementById("angkaMenunggu").textContent = String(
-        daftarPaket.filter((p) => p.status === "menunggu" || p.status === "revisi").length
-      );
-      document.getElementById("angkaDisetujui").textContent = String(
-        daftarPaket.filter((p) => p.status === "disetujui").length
-      );
-    }
-
-    function bangunAsetDariPaket(paket, sumberStatus = "Tersimpan Otomatis") {
-      const sekarang = Date.now();
-      return {
-        id: "aset_" + paket.id,
-        sumberPaketId: paket.id,
-        judul: paket.judul,
-        tema: paket.tema || pengaturan.tema || "psikologi",
-        deskripsi: paket.deskripsi || "",
-        adegan: Array.isArray(paket.adegan) ? paket.adegan.slice(0, JUMLAH_ADEGAN_DEFAULT) : [],
-        thumbnailBlob: paket.thumbnailBlob instanceof Blob ? paket.thumbnailBlob : null,
-        videoBlob: paket.videoBlob instanceof Blob ? paket.videoBlob : null,
-        statusAset: sumberStatus,
-        catatanRevisi: paket.catatanRevisi || "",
-        dibuatPada: paket.dibuatPada || sekarang,
-        disimpanPada: sekarang
-      };
-    }
-
-    async function tambahkanKeAsetPermanen(paket, sumberStatus = "Disetujui Owner") {
-      const aset = bangunAsetDariPaket(paket, sumberStatus);
-      const indeksAda = daftarAset.findIndex((a) => a.id === aset.id || a.sumberPaketId === paket.id);
-      if (indeksAda >= 0) {
-        daftarAset[indeksAda] = Object.assign({}, daftarAset[indeksAda], aset, {
-          thumbnailBlob: aset.thumbnailBlob || daftarAset[indeksAda].thumbnailBlob || null,
-          videoBlob: aset.videoBlob || daftarAset[indeksAda].videoBlob || null,
-          disimpanPada: Date.now()
-        });
-      } else {
-        daftarAset.unshift(aset);
-      }
-      daftarAset.sort((a, b) => (b.disimpanPada || b.dibuatPada || 0) - (a.disimpanPada || a.dibuatPada || 0));
-      await simpanAsetKeDB(aset);
-      buatUlangURLMediaAset();
-      renderSemuaAset();
-    }
-
-    async function jalankanSatuSiklusOtomatis(catatanRevisi = null) {
-      if (sedangMemproses) return;
-      sedangMemproses = true;
-
-      try {
-        aturKemajuan(12, `Adegan 1/${JUMLAH_ADEGAN_DEFAULT}`, "1. Menulis 9 Adegan");
-        perbaruiStatusLog("Sedang menyusun skrip 9 adegan otomatis...");
-        const skrip = await buatSkripOtomatis(
-          pengaturan.tema,
-          catatanRevisi ? `${pengaturan.topikKustom} (Revisi: ${catatanRevisi})` : pengaturan.topikKustom
-        );
-
-        aturKemajuan(30, `Adegan 1/${JUMLAH_ADEGAN_DEFAULT}`, "2. Membaca Skrip");
-        perbaruiStatusLog(`Membacakan skrip 9 adegan: <b>${bersihkanHTML(skrip.judul)}</b>...`);
-
-        await bacaSeluruhSkrip(skrip, (indeks, total, baris) => {
-          perbaruiStatusLog(`Membacakan adegan ${indeks + 1}/${total}: "${bersihkanHTML(baris)}"`);
-        });
-
-        aturKemajuan(85, "Selesai Baca", "3. Membuat Thumbnail");
-        perbaruiStatusLog("Menyiapkan judul, deskripsi, dan thumbnail otomatis...");
-        const blobThumb = await buatThumbnailOtomatis(skrip.judul, pengaturan.tema);
-
-        const paketBaru = {
-          id: "pkt_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-          tanggal: tanggalHariIni(),
-          tema: pengaturan.tema,
-          judul: skrip.judul,
-          deskripsi: skrip.deskripsi,
-          adegan: skrip.adegan,
-          thumbnailBlob: blobThumb,
-          videoBlob: null,
-          status: "menunggu",
-          catatanRevisi: catatanRevisi || "",
-          dibuatPada: Date.now()
-        };
-
-        daftarPaket.unshift(paketBaru);
-        await simpanPaketKeDB(paketBaru);
-        await tambahkanKeAsetPermanen(paketBaru, "Tersimpan Otomatis di Aset");
-
-        if (!catatanRevisi) {
-          catatanHarian.jumlah = Math.min(MAX_HARIAN, catatanHarian.jumlah + 1);
-          tulisJSON(KUNCI_PENYIMPANAN.harian, catatanHarian);
-        }
-
-        aturKemajuan(100, "Selesai", "Menunggu Persetujuan", skrip.adegan[skrip.adegan.length - 1] || skrip.judul);
-        perbaruiRingkasan();
-        buatUlangURLThumbnail();
-        renderSemuaPaket();
-        perbaruiStatusLog(`Paket 9 adegan selesai &amp; tersimpan di Aset: <b>${bersihkanHTML(paketBaru.judul)}</b>.`);
-      } catch (err) {
-        perbaruiStatusLog(`Catatan proses: ${bersihkanHTML(err && err.message ? err.message : "Diproses aman")}`, true);
-      } finally {
-        sedangBicara = false;
-        sedangMemproses = false;
-      }
-    }
-
-    async function jalankanModeOtomatisHarian(dariPemulihanRefresh = false) {
-      if (mesinBerjalan && !dariPemulihanRefresh) {
-        mesinBerjalan = false;
-        pengaturan.modeOtomatisAktif = false;
-        tulisJSON(KUNCI_PENYIMPANAN.pengaturan, pengaturan);
-        hentikanSuaraNarasi();
-        document.getElementById("tombolOtomatis").textContent = "Jalankan Otomatis";
-        perbaruiLencanaMesin("Mesin Siap", false);
-        perbaruiStatusLog("Mode otomatis dihentikan.");
-        return;
-      }
-
-      if (mesinBerjalan && dariPemulihanRefresh) return;
-
-      mesinBerjalan = true;
-      pengaturan.modeOtomatisAktif = true;
-      tulisJSON(KUNCI_PENYIMPANAN.pengaturan, pengaturan);
-      document.getElementById("tombolOtomatis").textContent = "Hentikan Otomatis";
-      perbaruiLencanaMesin("Mode Otomatis Aktif", true);
-
-      const target = batasTargetHariIni();
-      if (catatanHarian.jumlah >= target) {
-        catatanHarian.jumlah = 0;
-        tulisJSON(KUNCI_PENYIMPANAN.harian, catatanHarian);
-      }
-
-      while (mesinBerjalan && catatanHarian.jumlah < target) {
-        await jalankanSatuSiklusOtomatis();
-        if (!mesinBerjalan) break;
-        if (catatanHarian.jumlah < target) {
-          perbaruiStatusLog(`Lanjut ke paket berikutnya (${catatanHarian.jumlah}/${target} selesai)...`);
-          await new Promise((r) => setTimeout(r, 450));
-        }
-      }
-
-      mesinBerjalan = false;
-      pengaturan.modeOtomatisAktif = false;
-      tulisJSON(KUNCI_PENYIMPANAN.pengaturan, pengaturan);
-      document.getElementById("tombolOtomatis").textContent = "Jalankan Otomatis";
-      perbaruiLencanaMesin(`Selesai (${catatanHarian.jumlah}/${target})`, false);
-      perbaruiStatusLog(`Siklus otomatis selesai: <b>${catatanHarian.jumlah}/${target}</b> paket (9 adegan/paket) masuk Aset Video Jadi.`);
-    }
-
-    function buatUlangURLThumbnail() {
-      Object.values(urlThumbnail).forEach((u) => {
-        try { URL.revokeObjectURL(u); } catch (_) {}
-      });
-      urlThumbnail = {};
-      daftarPaket.forEach((p) => {
-        if (p && p.id && p.thumbnailBlob instanceof Blob) {
-          try { urlThumbnail[p.id] = URL.createObjectURL(p.thumbnailBlob); } catch (_) {}
-        }
-      });
-    }
-
-    function buatUlangURLMediaAset() {
-      Object.values(urlAsetThumbnail).forEach((u) => {
-        try { URL.revokeObjectURL(u); } catch (_) {}
-      });
-      Object.values(urlAsetVideo).forEach((u) => {
-        try { URL.revokeObjectURL(u); } catch (_) {}
-      });
-      urlAsetThumbnail = {};
-      urlAsetVideo = {};
-
-      daftarAset.forEach((aset) => {
-        if (!aset || !aset.id) return;
-        if (aset.thumbnailBlob instanceof Blob && aset.thumbnailBlob.size > 0) {
-          try { urlAsetThumbnail[aset.id] = URL.createObjectURL(aset.thumbnailBlob); } catch (_) {}
-        }
-        if (aset.videoBlob instanceof Blob && aset.videoBlob.size > 0) {
-          try { urlAsetVideo[aset.id] = URL.createObjectURL(aset.videoBlob); } catch (_) {}
-        }
-      });
-    }
-
-    function renderTabFilter() {
-      const jmlMenunggu = daftarPaket.filter((p) => p.status === "menunggu" || p.status === "revisi").length;
-      const jmlDisetujui = daftarPaket.filter((p) => p.status === "disetujui").length;
-      const jmlDitolak = daftarPaket.filter((p) => p.status === "ditolak").length;
-
-      const tabs = [
-        ["semua", `Semua (${daftarPaket.length})`],
-        ["menunggu", `Menunggu (${jmlMenunggu})`],
-        ["disetujui", `Disetujui (${jmlDisetujui})`],
-        ["ditolak", `Ditolak (${jmlDitolak})`]
-      ];
-
-      const wadah = document.getElementById("daftarTabFilter");
-      wadah.innerHTML = tabs
-        .map(([kunci, label]) => {
-          const aktif = tabAktif === kunci;
-          return `<button type="button" data-tab="${kunci}" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition ${
-            aktif ? "bg-[#16325b] text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-          }">${label}</button>`;
-        })
-        .join("");
-
-      wadah.querySelectorAll("button[data-tab]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          tabAktif = btn.dataset.tab;
-          renderSemuaPaket();
-        });
-      });
-    }
-
-    function labelBadgeStatus(status) {
-      if (status === "disetujui") {
-        return `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">DISETUJUI</span>`;
-      }
-      if (status === "ditolak") {
-        return `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">DITOLAK</span>`;
-      }
-      if (status === "revisi") {
-        return `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">REVISI</span>`;
-      }
-      return `<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">MENUNGGU PERSETUJUAN</span>`;
-    }
-
-    function renderSemuaPaket() {
-      renderTabFilter();
-      perbaruiRingkasan();
-
-      const tersaring = daftarPaket.filter((p) => {
-        if (tabAktif === "semua") return true;
-        if (tabAktif === "disetujui") return p.status === "disetujui";
-        if (tabAktif === "ditolak") return p.status === "ditolak";
-        return p.status === "menunggu" || p.status === "revisi";
-      });
-
-      const wadah = document.getElementById("daftarPaket");
-      if (!tersaring.length) {
-        wadah.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Belum ada paket pada tab ini.</div>`;
-        return;
-      }
-
-      wadah.innerHTML = tersaring
-        .map((pkt) => {
-          const srcThumb = urlThumbnail[pkt.id] || "";
-          const daftarAdeganHTML = (pkt.adegan || [])
-            .map((baris, idx) => `<li><b>Adegan ${idx + 1}:</b> ${bersihkanHTML(baris)}</li>`)
-            .join("");
-          const sedangHapus = konfirmasiHapusPaketId === pkt.id;
-
-          return `
-            <article class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50/60 flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                ${labelBadgeStatus(pkt.status)}
-                <span class="text-[11px] font-semibold text-slate-500">Tema: ${bersihkanHTML(pkt.tema)} &bull; ${(pkt.adegan || []).length} Adegan</span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                ${
-                  srcThumb
-                    ? `<div class="sm:col-span-4 flex flex-col items-center gap-1">
-                        <img src="${srcThumb}" alt="Thumbnail ${bersihkanHTML(pkt.judul)}" class="w-36 aspect-[9/16] object-cover rounded-xl border border-slate-300 bg-slate-900" />
-                        <span class="text-[11px] font-bold text-slate-600">Thumbnail Otomatis</span>
-                      </div>`
-                    : ""
-                }
-
-                <div class="${srcThumb ? "sm:col-span-8" : "sm:col-span-12"} flex flex-col gap-2">
-                  <div>
-                    <div class="text-[11px] font-bold text-slate-500">JUDUL OTOMATIS</div>
-                    <h3 class="text-sm font-extrabold text-[#16325b] leading-snug">${bersihkanHTML(pkt.judul)}</h3>
-                  </div>
-
-                  <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700">
-                    <div class="font-bold text-[#16325b] mb-0.5">Deskripsi Otomatis</div>
-                    <div>${bersihkanHTML(pkt.deskripsi)}</div>
-                  </div>
-
-                  <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700">
-                    <div class="font-bold text-[#16325b] mb-1">Skrip &amp; Narasi (${(pkt.adegan || []).length} Adegan)</div>
-                    <ul class="list-disc pl-4 space-y-1">${daftarAdeganHTML}</ul>
-                  </div>
-
-                  <div id="formRevisi_${pkt.id}" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 flex flex-col gap-2">
-                    <label class="text-xs font-bold text-indigo-900">Catatan Revisi</label>
-                    <input id="inputRevisi_${pkt.id}" type="text" placeholder="Contoh: buat kalimat pembuka lebih ringkas..." class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-300 text-xs bg-white" />
-                    <div class="flex gap-2">
-                      <button type="button" data-kirim-revisi="${pkt.id}" class="px-3 py-1.5 rounded-lg bg-indigo-700 text-white text-xs font-bold cursor-pointer">
-                        Proses Revisi Otomatis
-                      </button>
-                      <button type="button" data-batal-revisi="${pkt.id}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
-                        Batal
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              ${
-                sedangHapus
-                  ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span class="font-bold text-rose-800">Hapus paket "${bersihkanHTML(pkt.judul)}" dari daftar tinjau?</span>
-                      <div class="flex gap-2">
-                        <button type="button" data-konfirmasi-hapus-paket="${pkt.id}" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer">Ya, Hapus</button>
-                        <button type="button" data-batal-hapus-paket="${pkt.id}" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">Batal</button>
-                      </div>
-                    </div>`
-                  : ""
-              }
-
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" data-aksi="setujui" data-id="${pkt.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
-                  Setujui
-                </button>
-                <button type="button" data-aksi="revisi" data-id="${pkt.id}" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">
-                  Revisi
-                </button>
-                <button type="button" data-aksi="tolak" data-id="${pkt.id}" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer transition">
-                  Tolak
-                </button>
-                <button type="button" data-aksi="baca" data-id="${pkt.id}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#16325b] border border-slate-300 text-xs font-bold cursor-pointer transition">
-                  Baca Skrip Ini
-                </button>
-                <button type="button" data-aksi="unduh_thumb" data-id="${pkt.id}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#16325b] border border-slate-300 text-xs font-bold cursor-pointer transition">
-                  Unduh Thumbnail
-                </button>
-                <button type="button" data-aksi="hapus" data-id="${pkt.id}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer transition">
-                  Hapus
-                </button>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-
-      wadah.querySelectorAll("button[data-aksi]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.id;
-          const aksi = btn.dataset.aksi;
-          const pkt = daftarPaket.find((item) => item.id === id);
-          if (!pkt) return;
-
-          if (aksi === "setujui") {
-            pkt.status = "disetujui";
-            await simpanPaketKeDB(pkt);
-            await tambahkanKeAsetPermanen(pkt, "Disetujui Owner");
-            tabAktif = "disetujui";
-            renderSemuaPaket();
-            perbaruiStatusLog(`Paket <b>${bersihkanHTML(pkt.judul)}</b> disetujui &amp; tersimpan di Aset Video Jadi.`);
-          } else if (aksi === "tolak") {
-            pkt.status = "ditolak";
-            await simpanPaketKeDB(pkt);
-            renderSemuaPaket();
-            perbaruiStatusLog(`Paket <b>${bersihkanHTML(pkt.judul)}</b> ditandai <b>DITOLAK</b>.`);
-          } else if (aksi === "revisi") {
-            const formEl = document.getElementById(`formRevisi_${id}`);
-            if (formEl) formEl.classList.toggle("hidden");
-          } else if (aksi === "baca") {
-            await bacaSeluruhSkrip(pkt, (idx, tot, baris) => {
-              perbaruiStatusLog(`Membacakan: "${bersihkanHTML(baris)}"`);
-            });
-          } else if (aksi === "unduh_thumb") {
-            const href = urlThumbnail[id];
-            if (href) unduhBerkasURL(href, `${buatSlugNama(pkt.judul)}-thumbnail.png`);
-          } else if (aksi === "hapus") {
-            konfirmasiHapusPaketId = id;
-            renderSemuaPaket();
-          }
-        });
-      });
-
-      wadah.querySelectorAll("button[data-kirim-revisi]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.kirimRevisi;
-          const pkt = daftarPaket.find((item) => item.id === id);
-          const inp = document.getElementById(`inputRevisi_${id}`);
-          const catatan = (inp && inp.value ? inp.value : "").trim() || "Perbaiki ringkasan agar lebih jelas";
-          pkt.status = "revisi";
-          pkt.catatanRevisi = catatan;
-          await simpanPaketKeDB(pkt);
-          renderSemuaPaket();
-          await jalankanSatuSiklusOtomatis(catatan);
-        });
-      });
-
-      wadah.querySelectorAll("[data-batal-revisi]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const formEl = document.getElementById(`formRevisi_${btn.dataset.batalRevisi}`);
-          if (formEl) formEl.classList.add("hidden");
-        });
-      });
-
-      wadah.querySelectorAll("button[data-konfirmasi-hapus-paket]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.konfirmasiHapusPaket;
-          if (urlThumbnail[id]) {
-            try { URL.revokeObjectURL(urlThumbnail[id]); } catch (_) {}
-            delete urlThumbnail[id];
-          }
-          daftarPaket = daftarPaket.filter((item) => item.id !== id);
-          konfirmasiHapusPaketId = null;
-          await hapusPaketDariDB(id);
-          renderSemuaPaket();
-          perbaruiStatusLog("Paket dihapus dari antrean tinjau.");
-        });
-      });
-
-      wadah.querySelectorAll("button[data-batal-hapus-paket]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          konfirmasiHapusPaketId = null;
-          renderSemuaPaket();
-        });
-      });
-    }
-
-    // =========================================================================
-    // 7. ASET VIDEO JADI: INFO DETAIL + BAGIKAN + UNDUH + HAPUS (OWNER)
-    // =========================================================================
-    function formatTanggalIndo(ms) {
-      try {
-        return new Date(Number(ms) || Date.now()).toLocaleString("id-ID", {
-          dateStyle: "medium",
-          timeStyle: "short"
-        });
-      } catch (_) {
-        return "-";
-      }
-    }
-
-    function buatSlugNama(teks) {
-      return String(teks || "aset-joy-karya-mandiri")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 42) || "aset-joy-karya-mandiri";
-    }
-
-    function unduhBerkasURL(url, namaBerkas) {
-      if (!url) return;
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = namaBerkas;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-
-    async function unduhPaketAsetLengkap(aset) {
-      const slugNama = buatSlugNama(aset.judul);
-      if (urlAsetVideo[aset.id]) {
-        unduhBerkasURL(urlAsetVideo[aset.id], `${slugNama}.webm`);
-        await new Promise((r) => setTimeout(r, 250));
-      }
-      if (urlAsetThumbnail[aset.id]) {
-        unduhBerkasURL(urlAsetThumbnail[aset.id], `${slugNama}-thumbnail.png`);
-        await new Promise((r) => setTimeout(r, 250));
-      }
-      const rincian = [
-        "STUDIO: JOY KARYA MANDIRI",
-        `JUDUL: ${aset.judul}`,
-        `TEMA: ${aset.tema || "-"}`,
-        `STATUS ASET: ${aset.statusAset || "Tersimpan Aman"}`,
-        `DIBUAT: ${formatTanggalIndo(aset.dibuatPada)}`,
-        "",
-        "DESKRIPSI:",
-        aset.deskripsi || "-",
-        "",
-        "SKRIP & NARASI:",
-        ...(aset.adegan || []).map((b, i) => `${i + 1}. ${b}`)
-      ].join("\n");
-
-      const blobTeks = new Blob([rincian], { type: "text/plain;charset=utf-8" });
-      const urlTeks = URL.createObjectURL(blobTeks);
-      unduhBerkasURL(urlTeks, `${slugNama}-info-detail.txt`);
-      setTimeout(() => {
-        try { URL.revokeObjectURL(urlTeks); } catch (_) {}
-      }, 1200);
-    }
-
-    async function bagikanAset(aset) {
-      const ringkasanBagikan = [
-        `${aset.judul} — JOY KARYA MANDIRI`,
-        aset.deskripsi || "",
-        ...(aset.adegan || []).slice(0, 3)
-      ].filter(Boolean).join("\n\n");
-
-      try {
-        if (navigator.share) {
-          const dataBagikan = {
-            title: aset.judul,
-            text: ringkasanBagikan
-          };
-          if (aset.thumbnailBlob instanceof Blob && navigator.canShare) {
-            const berkasThumb = new File([aset.thumbnailBlob], `${buatSlugNama(aset.judul)}-thumbnail.png`, {
-              type: "image/png"
-            });
-            if (navigator.canShare({ files: [berkasThumb] })) {
-              dataBagikan.files = [berkasThumb];
-            }
-          }
-          await navigator.share(dataBagikan);
-          perbaruiStatusLog(`Aset <b>${bersihkanHTML(aset.judul)}</b> berhasil dibagikan.`);
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          perbaruiStatusLog("Berbagi dibatalkan.");
-          return;
-        }
-      }
-
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(ringkasanBagikan);
-        } else {
-          const area = document.createElement("textarea");
-          area.value = ringkasanBagikan;
-          document.body.appendChild(area);
-          area.select();
-          document.execCommand("copy");
-          document.body.removeChild(area);
-        }
-        perbaruiStatusLog(`Detail aset <b>${bersihkanHTML(aset.judul)}</b> disalin ke papan klip untuk dibagikan.`);
-      } catch (_) {
-        perbaruiStatusLog("Tidak dapat menyalin otomatis di lingkungan ini.", true);
-      }
-    }
-
-    function renderSemuaAset() {
-      const lencana = document.getElementById("jumlahAsetLencana");
-      const wadah = document.getElementById("daftarAsetVideo");
-      if (lencana) lencana.textContent = `${daftarAset.length} Aset`;
-      if (!wadah) return;
-
-      if (!daftarAset.length) {
-        wadah.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">Belum ada aset video jadi. Tekan <b>Jalankan Otomatis</b> atau <b>Buat 1 Paket Sekarang</b> agar tersimpan di sini.</div>`;
-        return;
-      }
-
-      wadah.innerHTML = daftarAset
-        .map((aset) => {
-          const srcThumb = urlAsetThumbnail[aset.id] || "";
-          const srcVideo = urlAsetVideo[aset.id] || "";
-          const daftarSkripHTML = (aset.adegan || [])
-            .map((baris, idx) => `<li><b>Adegan ${idx + 1}:</b> ${bersihkanHTML(baris)}</li>`)
-            .join("");
-          const sedangKonfirmasiHapus = konfirmasiHapusAsetId === aset.id;
-
-          return `
-            <article class="border border-slate-200 rounded-2xl p-3.5 bg-white flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                  ${bersihkanHTML(aset.statusAset || "Tersimpan Aman")}
-                </span>
-                <span class="text-[11px] font-semibold text-slate-500">
-                  Tema: <b>${bersihkanHTML(aset.tema || "psikologi")}</b> &bull; ${bersihkanHTML(formatTanggalIndo(aset.dibuatPada))}
-                </span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                <div class="sm:col-span-4 flex flex-col items-center gap-1.5">
-                  ${
-                    srcVideo
-                      ? `<video src="${srcVideo}" controls playsinline preload="metadata" class="w-36 aspect-[9/16] rounded-xl bg-slate-950 border border-slate-300 object-cover"></video>`
-                      : srcThumb
-                        ? `<img src="${srcThumb}" alt="Thumbnail ${bersihkanHTML(aset.judul)}" class="w-36 aspect-[9/16] rounded-xl bg-slate-900 border border-slate-300 object-cover" />`
-                        : `<div class="w-36 aspect-[9/16] rounded-xl bg-[#16325b] text-white text-[11px] font-bold flex items-center justify-center p-2 text-center">Aset Siap Pakai</div>`
-                  }
-                  <span class="text-[10.5px] font-semibold text-slate-500">ID: ${bersihkanHTML(aset.id)}</span>
-                </div>
-
-                <div class="sm:col-span-8 flex flex-col gap-2">
-                  <div>
-                    <div class="text-[11px] font-bold text-slate-500">INFO DETAIL ASET</div>
-                    <h3 class="text-sm font-extrabold text-[#16325b] leading-snug">${bersihkanHTML(aset.judul)}</h3>
-                  </div>
-
-                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700 space-y-1">
-                    <div><b>Deskripsi:</b> ${bersihkanHTML(aset.deskripsi || "-")}</div>
-                    <div><b>Jumlah Adegan:</b> ${(aset.adegan || []).length} adegan</div>
-                    <div><b>Disimpan:</b> ${bersihkanHTML(formatTanggalIndo(aset.disimpanPada || aset.dibuatPada))}</div>
-                  </div>
-
-                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700">
-                    <div class="font-bold text-[#16325b] mb-1">Rincian Skrip &amp; Narasi (${(aset.adegan || []).length} Adegan)</div>
-                    <ul class="list-disc pl-4 space-y-1">${daftarSkripHTML || "<li>-</li>"}</ul>
-                  </div>
-                </div>
-              </div>
-
-              ${
-                sedangKonfirmasiHapus
-                  ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span class="font-bold text-rose-800">Konfirmasi Owner: Hapus permanen aset "${bersihkanHTML(aset.judul)}"?</span>
-                      <div class="flex gap-2">
-                        <button type="button" data-aset-konfirmasi-hapus="${aset.id}" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer">
-                          Ya, Hapus Aset
-                        </button>
-                        <button type="button" data-aset-batal-hapus="${aset.id}" class="px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer">
-                          Batal
-                        </button>
-                      </div>
-                    </div>`
-                  : ""
-              }
-
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" data-aset-aksi="bagikan" data-id="${aset.id}" class="px-3 py-1.5 rounded-xl bg-[#16325b] hover:bg-[#1e437a] text-white text-xs font-bold cursor-pointer transition">
-                  Bagikan
-                </button>
-                <button type="button" data-aset-aksi="unduh" data-id="${aset.id}" class="px-3 py-1.5 rounded-xl bg-[#e67e22] hover:bg-[#cf6d17] text-white text-xs font-bold cursor-pointer transition">
-                  Unduh
-                </button>
-                ${
-                  srcThumb
-                    ? `<button type="button" data-aset-aksi="unduh_thumb" data-id="${aset.id}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#16325b] border border-slate-300 text-xs font-bold cursor-pointer transition">
-                        Unduh Thumbnail
-                      </button>`
-                    : ""
-                }
-                <button type="button" data-aset-aksi="minta_hapus" data-id="${aset.id}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer transition">
-                  Hapus
-                </button>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-
-      wadah.querySelectorAll("button[data-aset-aksi]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.id;
-          const aksi = btn.dataset.asetAksi;
-          const aset = daftarAset.find((item) => item.id === id);
-          if (!aset) return;
-
-          if (aksi === "bagikan") {
-            await bagikanAset(aset);
-          } else if (aksi === "unduh") {
-            await unduhPaketAsetLengkap(aset);
-            perbaruiStatusLog(`Mengunduh paket aset <b>${bersihkanHTML(aset.judul)}</b>.`);
-          } else if (aksi === "unduh_thumb") {
-            if (urlAsetThumbnail[aset.id]) {
-              unduhBerkasURL(urlAsetThumbnail[aset.id], `${buatSlugNama(aset.judul)}-thumbnail.png`);
-            }
-          } else if (aksi === "minta_hapus") {
-            konfirmasiHapusAsetId = id;
-            renderSemuaAset();
-          }
-        });
-      });
-
-      wadah.querySelectorAll("button[data-aset-konfirmasi-hapus]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.asetKonfirmasiHapus;
-          if (urlAsetThumbnail[id]) {
-            try { URL.revokeObjectURL(urlAsetThumbnail[id]); } catch (_) {}
-            delete urlAsetThumbnail[id];
-          }
-          if (urlAsetVideo[id]) {
-            try { URL.revokeObjectURL(urlAsetVideo[id]); } catch (_) {}
-            delete urlAsetVideo[id];
-          }
-          daftarAset = daftarAset.filter((item) => item.id !== id);
-          konfirmasiHapusAsetId = null;
-          await hapusAsetDariDB(id);
-          renderSemuaAset();
-          perbaruiStatusLog("Aset berhasil dihapus oleh owner.");
-        });
-      });
-
-      wadah.querySelectorAll("button[data-aset-batal-hapus]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          konfirmasiHapusAsetId = null;
-          renderSemuaAset();
-        });
-      });
-    }
-
-    // =========================================================================
-    // 8. ASISTEN CHAT AGENCY AI (INSTAN & ANDAL)
-    // =========================================================================
-    let riwayatObrolan = bacaJSON(KUNCI_PENYIMPANAN.obrolan, []);
-    if (!Array.isArray(riwayatObrolan)) riwayatObrolan = [];
-
-    function renderObrolan() {
-      const kotak = document.getElementById("kotakObrolan");
-      if (!kotak) return;
-      if (!riwayatObrolan.length) {
-        kotak.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700"><b>Asisten JOY KARYA MANDIRI:</b> Halo! Minta ide topik psikologi harian (9 adegan otomatis), cek status data tersimpan, atau kirim arahan topik untuk diproses otomatis.</div>`;
-        return;
-      }
-      kotak.innerHTML = riwayatObrolan
-        .slice(-20)
-        .map((m) => {
-          const dariUser = m.peran === "user";
-          return `<div class="${dariUser ? "bg-[#16325b] text-white self-end max-w-[88%]" : "bg-white border border-slate-200 text-slate-800 self-start max-w-[92%]"} rounded-xl p-2.5">
-            <div class="text-[10px] font-bold opacity-75 mb-0.5">${dariUser ? "Anda" : "Asisten Agency AI"}</div>
-            <div>${bersihkanHTML(m.teks)}</div>
-          </div>`;
-        })
-        .join("");
-      kotak.scrollTop = kotak.scrollHeight;
-    }
-
-    function buatJawabanFaktual(pesan) {
-      const target = batasTargetHariIni();
-      const disetujui = daftarPaket.filter((p) => p.status === "disetujui").length;
-      const menunggu = daftarPaket.filter((p) => p.status === "menunggu" || p.status === "revisi").length;
-      const ditolak = daftarPaket.filter((p) => p.status === "ditolak").length;
-
-      if (/status|data|jumlah|berapa|hari ini|disetujui|menunggu|aset/i.test(pesan)) {
-        return `Data tersimpan hari ini (${catatanHarian.tanggal}): dibuat ${catatanHarian.jumlah}/${target} (masing-masing ${JUMLAH_ADEGAN_DEFAULT} adegan), total paket ${daftarPaket.length}, aset tersimpan ${daftarAset.length}, menunggu tinjau ${menunggu}, disetujui ${disetujui}, ditolak ${ditolak}. Tema aktif: ${pengaturan.tema}.`;
-      }
-
-      const bank = BANK_TOPIK[pengaturan.tema] || BANK_TOPIK.psikologi;
-      const saranTopik = bank[catatanHarian.jumlah % bank.length].topik;
-      return `Untuk tema "${pengaturan.tema}" (format ${JUMLAH_ADEGAN_DEFAULT} adegan), ide relevan berikutnya: "${saranTopik}". Anda bisa klik "Jadikan Topik Otomatis" lalu tekan "Buat 1 Paket Sekarang".`;
-    }
-
-    async function kirimPesanObrolan() {
-      const inp = document.getElementById("inputObrolan");
-      const teks = (inp && inp.value ? inp.value : "").trim();
-      if (!teks) return;
-
-      riwayatObrolan.push({ peran: "user", teks });
-      inp.value = "";
-      tulisJSON(KUNCI_PENYIMPANAN.obrolan, riwayatObrolan);
-      renderObrolan();
-
-      let balasan = buatJawabanFaktual(teks);
-      const gemKey = (pengaturan.kunciGemini || "").trim();
-      const groqKey = (pengaturan.kunciGroq || "").trim();
-      const ringkasanData = `Dibuat hari ini: ${catatanHarian.jumlah}/${batasTargetHariIni()}, Format: ${JUMLAH_ADEGAN_DEFAULT} adegan, Disetujui: ${daftarPaket.filter((p) => p.status === "disetujui").length}, Menunggu: ${daftarPaket.filter((p) => p.status === "menunggu" || p.status === "revisi").length}, Aset: ${daftarAset.length}, Tema: ${pengaturan.tema}.`;
-      const promptChat = `Jawab singkat dan berbahasa Indonesia berdasarkan data berikut: ${ringkasanData}. Pertanyaan: ${teks}`;
-
-      if (gemKey) {
-        const hasilGem = await panggilGeminiGeneratif(gemKey, [{ parts: [{ text: promptChat }] }]);
-        if (hasilGem.ok && hasilGem.teks) {
-          balasan = hasilGem.teks;
-        } else if (groqKey) {
-          const hasilGroq = await panggilGroqGeneratif(groqKey, [{ role: "user", content: promptChat }], 0.6, 350);
-          if (hasilGroq.ok && hasilGroq.teks) balasan = hasilGroq.teks;
-        }
-      } else if (groqKey) {
-        const hasilGroq = await panggilGroqGeneratif(groqKey, [{ role: "user", content: promptChat }], 0.6, 350);
-        if (hasilGroq.ok && hasilGroq.teks) balasan = hasilGroq.teks;
-      }
-
-      riwayatObrolan.push({ peran: "assistant", teks: balasan });
-      tulisJSON(KUNCI_PENYIMPANAN.obrolan, riwayatObrolan);
-      renderObrolan();
-    }
-
-    // =========================================================================
-    // 9. INISIALISASI LANGSUNG & AMAN
-    // =========================================================================
-    function muatFormPengaturan() {
-      document.getElementById("pilihTema").value = pengaturan.tema || "psikologi";
-      document.getElementById("inputTargetHari").value = batasTargetHariIni();
-      document.getElementById("inputTopikKustom").value = pengaturan.topikKustom || "";
-      document.getElementById("inputKunciGemini").value = pengaturan.kunciGemini || "";
-      document.getElementById("inputKunciGroq").value = pengaturan.kunciGroq || "";
-      sinkronkanSakelarEfek();
-    }
-
-    function simpanFormPengaturan() {
-      pengaturan.tema = document.getElementById("pilihTema").value || "psikologi";
-      pengaturan.targetHarian = Math.max(1, Math.min(MAX_HARIAN, Number(document.getElementById("inputTargetHari").value) || MAX_HARIAN));
-      pengaturan.jumlahAdegan = JUMLAH_ADEGAN_DEFAULT;
-      pengaturan.topikKustom = (document.getElementById("inputTopikKustom").value || "").trim();
-      pengaturan.kunciGemini = (document.getElementById("inputKunciGemini").value || "").trim();
-      pengaturan.kunciGroq = (document.getElementById("inputKunciGroq").value || "").trim();
-
-      document.getElementById("inputTargetHari").value = pengaturan.targetHarian;
-      tulisJSON(KUNCI_PENYIMPANAN.pengaturan, pengaturan);
-      perbaruiRingkasan();
-
-      const pesan = document.getElementById("pesanSimpan");
-      if (pesan) {
-        pesan.textContent = "Pengaturan tersimpan.";
-        setTimeout(() => { pesan.textContent = ""; }, 2200);
-      }
-    }
-
-    function pasangSemuaEvent() {
-      document.getElementById("tombolSimpanPengaturan").addEventListener("click", simpanFormPengaturan);
-      document.getElementById("tombolUjiAPI").addEventListener("click", jalankanPengujianAPI);
-      document.getElementById("tombolOtomatis").addEventListener("click", () => {
-        simpanFormPengaturan();
-        jalankanModeOtomatisHarian(false);
-      });
-      document.getElementById("tombolSatuPaket").addEventListener("click", async () => {
-        simpanFormPengaturan();
-        perbaruiLencanaMesin("Membuat 1 Paket", true);
-        await jalankanSatuSiklusOtomatis();
-        if (!mesinBerjalan) perbaruiLencanaMesin("Mesin Siap", false);
-      });
-
-      document.getElementById("tombolBacaUlang").addEventListener("click", async () => {
-        const sumber = daftarPaket[0] || daftarAset[0] || {
-          judul: "Topik Psikologi Harian",
-          adegan: normalisasiSembilanAdegan([], {
-            topik: "Kenapa Otak Lebih Sering Cemas Saat Malam Hari?",
-            kait: "Siang hari penuh distraksi, sementara malam hari terasa lebih sunyi.",
-            inti: "Pikiran sering mengulang hal yang belum selesai saat suasana tenang.",
-            saran: "Catat langkah kecil untuk besok lalu beri jeda istirahat."
-          })
-        };
-        await bacaSeluruhSkrip(sumber, (idx, tot, baris) => {
-          perbaruiStatusLog(`Membacakan: "${bersihkanHTML(baris)}"`);
-        });
-      });
-
-      document.getElementById("tombolStopBaca").addEventListener("click", () => {
-        hentikanSuaraNarasi();
-        perbaruiStatusLog("Pembacaan suara dihentikan.");
-      });
-
-      document.getElementById("tombolKirimObrolan").addEventListener("click", kirimPesanObrolan);
-      document.getElementById("inputObrolan").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          kirimPesanObrolan();
-        }
-      });
-
-      document.getElementById("tombolPakaiIdeChat").addEventListener("click", () => {
-        const pesanTerakhir = [...riwayatObrolan].reverse().find((m) => m.peran === "user");
-        if (pesanTerakhir && pesanTerakhir.teks) {
-          document.getElementById("inputTopikKustom").value = pesanTerakhir.teks.slice(0, 120);
-          simpanFormPengaturan();
-          perbaruiStatusLog(`Topik kustom diisi dari chat: <b>${bersihkanHTML(pesanTerakhir.teks.slice(0, 120))}</b>`);
-        } else {
-          perbaruiStatusLog("Ketik topik di chat terlebih dahulu untuk dijadikan topik otomatis.");
-        }
-      });
-    }
-
-    async function jalankanInisialisasi() {
-      try {
-        muatFormPengaturan();
-        pasangSakelarEfek();
-        pasangSemuaEvent();
-        sesuaikanUkuranKanvas();
-        window.addEventListener("resize", sesuaikanUkuranKanvas);
-
-        mulaiLoopAnimasiAman();
-
-        aturKemajuan(
-          sesiAktif.persen || 0,
-          sesiAktif.labelAdegan || `Adegan 0/${JUMLAH_ADEGAN_DEFAULT}`,
-          sesiAktif.labelTahap || "Animasi Aktif",
-          sesiAktif.teksTakarir || "Siap membuat skrip 9 adegan & membaca narasi otomatis"
-        );
-        if (sesiAktif.pesanStatus) {
-          perbaruiStatusLog(bersihkanHTML(sesiAktif.pesanStatus));
-        }
-
-        daftarPaket = await ambilSemuaPaketDariDB();
-        daftarPaket.sort((a, b) => (b.dibuatPada || 0) - (a.dibuatPada || 0));
-
-        daftarAset = await ambilSemuaAsetDariDB();
-        daftarAset.sort((a, b) => (b.disimpanPada || b.dibuatPada || 0) - (a.disimpanPada || a.dibuatPada || 0));
-
-        for (const pkt of daftarPaket) {
-          const sudahAda = daftarAset.some((a) => a.id === "aset_" + pkt.id || a.sumberPaketId === pkt.id);
-          if (!sudahAda) {
-            daftarAset.push(bangunAsetDariPaket(pkt, pkt.status === "disetujui" ? "Disetujui Owner" : "Tersimpan Otomatis"));
-          }
-        }
-        daftarAset.sort((a, b) => (b.disimpanPada || b.dibuatPada || 0) - (a.disimpanPada || a.dibuatPada || 0));
-        sinkronkanCadanganRingan();
-
-        buatUlangURLThumbnail();
-        buatUlangURLMediaAset();
-        renderSemuaPaket();
-        renderSemuaAset();
-        renderObrolan();
-
-        if (pengaturan.modeOtomatisAktif && catatanHarian.jumlah < batasTargetHariIni()) {
-          perbaruiStatusLog("Melanjutkan mode otomatis setelah refresh...");
-          jalankanModeOtomatisHarian(true);
-        }
-      } catch (err) {
-        perbaruiStatusLog(`Inisialisasi selesai dengan mode cadangan aman (${bersihkanHTML(err && err.message ? err.message : "OK")}).`);
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", jalankanInisialisasi);
-    } else {
-      jalankanInisialisasi();
-    }
-  </script>
+<body>
+<div id="lock"><form id="lockForm"><b id="lockTitle"></b><input type="password" id="lockPin" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN"><button>Masuk</button> <button type="button" class="alt" id="lockForgot">Lupa PIN</button> <button type="button" class="alt" id="lockCancel">Batal</button><p id="lockNote"></p></form></div>
+<header><img alt="" src="data:image/jpeg;base64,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"><div><b>JOY KARYA MANDIRI</b><br><i>“Kami ada karena kamu Ade”</i></div></header>
+<main>
+<nav><button data-v="office">Kantor</button><button data-v="tasks">Tugas</button><button data-v="set">Peraturan</button></nav>
+<div id="office"><div class="boxes"><button data-go="asset">🗂️<br>Aset</button><button data-go="katalog">🏷️<br>Katalog</button><button data-go="cust">👥<br>Pelanggan</button></div>
+<div class="office" id="rooms"></div>
+<div class="card actlog">
+  <div class="acthead">
+    <b class="live"><span class="dot"></span>Log Aktivitas Divisi</b>
+    <button class="alt" id="clearLog">Hapus log</button>
+  </div>
+  <div class="actlist" id="actList"></div>
+</div>
+<div class="card profile">
+  <h3>Profil Kantor</h3>
+  <p><i>“Ubah uang menjadi aset, bangun ekosistem digital yang membuat uang bekerja untuk Anda”</i></p>
+  <p>Joy Karya Mandiri adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
+  <p><b>Founder:</b> Ade Kurnia Sandy<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
+</div></div>
+<div id="chat" hidden>
+<div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="who"></b><button class="alt" id="clear">Hapus chat</button></div>
+<div id="log"></div>
+<textarea id="text" rows="3" placeholder="Tulis pesan atau tugas"></textarea>
+<div class="row"><button id="send">Kirim chat</button><button id="task" class="on">Beri tugas</button></div>
+</div>
+<div id="tasks" hidden></div>
+<div id="asset" hidden><div class="card"><button id="assetMode" class="tg"></button><p id="assetMsg" style="margin-top:6px"></p></div><div class="card" id="assetForm">
+<label>Simpan file (gambar, video, PDF, dokumen)<input type="file" id="file" multiple></label>
+<label>Atau simpan link<input id="linkName" placeholder="Nama"><input id="linkUrl" type="url" placeholder="https://"></label>
+<button id="addLink">Simpan link</button></div><div id="list"></div></div>
+<div id="katalog" hidden><div class="card" data-mod="Tambah layanan"><input id="pName" placeholder="Nama layanan"><input id="pPrice" placeholder="Harga, contoh: Mulai Rp1.000.000"><textarea id="pDesc" rows="2" placeholder="Penjelasan singkat"></textarea><button id="pAdd">Tambah layanan</button></div><div class="card" data-mod="Daftar katalog" data-open="1"><div id="pList"></div></div></div>
+<div id="cust" hidden><div class="card" data-mod="Tambah pelanggan"><input id="cName" placeholder="Nama pelanggan"><input id="cWa" inputmode="numeric" placeholder="Nomor WhatsApp"><textarea id="cNeed" rows="2" placeholder="Kebutuhan"></textarea><button id="cAdd">Simpan pelanggan</button></div><div class="card" data-mod="Daftar pelanggan" data-open="1"><div id="cList"></div></div></div>
+<div id="set" hidden><div class="card" data-mod="Pengaturan AI dan catatan kantor">
+<label>Kunci API Gemini<input type="password" id="key" autocomplete="off"></label>
+<label>Model<input id="model"></label>
+<label>Kunci API Groq<input type="password" id="gkey" autocomplete="off"></label>
+<label>Model Groq<input id="gmodel"></label>
+<label>Dipakai lebih dulu<select id="first" style="width:100%;font:16px system-ui;padding:10px;margin:6px 0"><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
+<label>Catatan kantor (diingat semua pekerja)<textarea id="memo" rows="5" placeholder="Contoh: harga, target, aturan kerja"></textarea></label>
+<label><input type="checkbox" id="auto" style="width:auto"> Optimalisasi otomatis tiap 1 jam (memakai kuota API)</label><br><button id="save">Simpan</button> <button class="alt" id="ping">Tes koneksi</button> <span id="saved"></span>
+<p style="margin-top:10px;font-size:.85rem">Kunci hanya disimpan di HP ini. Jangan tulis PIN atau kata sandi di catatan atau chat.</p>
+</div><div class="card" data-mod="Ganti PIN"><input type="password" id="pin1" inputmode="numeric" placeholder="PIN baru"><input type="password" id="pin2" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="pinSave">Ganti PIN</button></div><div class="card" data-mod="Reset data"><p>Menghapus chat, tugas, pelanggan, katalog, dan file Aset. PIN dan kunci API tetap.</p><button id="reset">Reset data</button></div><div class="card" data-mod="Cadangan data"><p>File di Aset tidak ikut dicadangkan.</p><button id="backup">Unduh cadangan</button><label><p>Pulihkan dari cadangan</p><input type="file" id="restore" accept=".json"></label></div></div>
+</main>
+<script>
+const TEAM=[
+["dir","🧭","Direktur","Menyusun prioritas dan membagi pekerjaan"],
+["mkt","📣","Marketing","Konten, promosi, dan penawaran"],
+["web","💻","Web dan Desain","Website, aplikasi, dan tampilan"],
+["cs","🎧","Layanan Pelanggan","Balasan chat dan penanganan keluhan"],
+["fin","🧾","Keuangan","Anggaran, harga, dan catatan biaya"],
+["rst","🔎","Riset","Ide produk dan analisis pasar"]];
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("kantor_"+k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem("kantor_"+k,JSON.stringify(v))}catch{alert("Penyimpanan penuh")}};
+let chats=load("chats",{}),tasks=load("tasks",[]),logs=load("logs",[]),cfg=load("cfg",{key:"",model:"gemini-flash-latest",memo:""}),now=null,busy=false;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||"";e.textContent=text||"";return e};
+
+const IDLE_LIMIT=10*60*1000;
+function touch(){
+localStorage.setItem("kantor_last_active",String(Date.now()));
+localStorage.setItem("kantor_app_closed","0");
+}
+["pointerdown","keydown","scroll","input","touchstart"].forEach(ev=>window.addEventListener(ev,touch,{passive:true}));
+window.addEventListener("pagehide",()=>{localStorage.setItem("kantor_app_closed","1");localStorage.setItem("kantor_last_active",String(Date.now()))});
+
+function addLog(from,to,msg){
+const time=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+logs.unshift({from,to,msg,time});
+if(logs.length>6)logs.length=6;
+store("logs",logs);
+drawLogs();
+}
+function drawLogs(){
+const box=$("actList");
+if(!box)return;
+if(!logs.length){
+box.replaceChildren(el("div","actitem","Belum ada aktivitas lintas divisi. Buka ruang pekerja untuk memulai koordinasi."));
+return;
+}
+box.replaceChildren(...logs.map(l=>{
+const d=el("div","actitem");
+const b=el("b","",l.from+(l.to?" ➔ "+l.to:"")+": ");
+const s=document.createTextNode(l.msg);
+const t=el("small","",l.time);
+d.append(b,s,t);
+return d;
+}));
+}
+$("clearLog").onclick=()=>{logs=[];store("logs",logs);drawLogs()};
+
+const MAIN_MODS=["office","tasks","set"];
+let curView="office";
+function show(v){
+curView=v;
+["office","chat","tasks","asset","katalog","cust","set"].forEach(i=>$(i).hidden=i!==v);
+document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.v===v?"on":"alt");
+if(v==="tasks")drawTasks();
+if(v==="office"){drawRooms();drawLogs()}
+if(v==="asset")drawAssets();
+if(v==="katalog")drawP();
+if(v==="cust")drawC();
+touch();
+}
+function drawRooms(){
+$("rooms").replaceChildren(...TEAM.map(t=>{
+const b=el("button","room"),n=tasks.filter(x=>x.to===t[0]).length;
+b.append(el("i","",t[1]),el("b","",t[2]),el("small","",t[3]+(n?" · "+n+" tugas":"")));
+b.onclick=()=>{now=t;show("chat");drawChat()};return b}));
+}
+function drawChat(){
+$("who").textContent=now[1]+" "+now[2];
+$("log").replaceChildren(...(chats[now[0]]||[]).map(m=>el("div","msg"+(m.role==="user"?" me":""),m.text)));
+}
+function drawTasks(){
+$("tasks").replaceChildren(...(tasks.length?tasks.map((t,i)=>{
+const c=el("div","card"),d=el("button","alt","Hapus"),s=el("button","alt","Salin hasil");
+d.onclick=()=>{tasks.splice(i,1);store("tasks",tasks);drawTasks()};
+s.onclick=()=>navigator.clipboard.writeText(t.result).then(()=>s.textContent="Tersalin");
+const r=el("div","row");r.append(s,d);
+c.append(el("b","",t.name+": "+t.title),el("p","",t.date),el("div","msg",t.result),r);return c
+}):[el("div","card","Belum ada tugas. Buka ruang pekerja, lalu tekan Beri tugas.")]));
+}
+async function gemini(body){
+let err;
+for(const [i,m] of [cfg.model,"gemini-flash-lite-latest","gemini-flash-lite-latest"].entries()){
+if(i)await new Promise(ok=>setTimeout(ok,i*2000));
+let r,d;
+try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key},body,signal:AbortSignal.timeout(30000)});
+d=await r.json();}catch(e){err=e.name==="TimeoutError"?"Google tidak membalas dalam 30 detik. Coba lagi nanti.":"Tidak bisa menghubungi Google. Cek internet.";continue}
+if(r.ok)return {d,m};
+err=r.status===503?"Server Google sedang penuh. Coba lagi beberapa menit.":r.status===429?"Kuota API habis atau terlalu cepat. Coba lagi nanti.":d.error?.message||"HTTP "+r.status;
+if(r.status!==503&&r.status!==429&&r.status!==500)break;
+}
+throw Error(err);
+}
+async function groq(body){
+const b=JSON.parse(body),messages=[];
+if(b.systemInstruction)messages.push({role:"system",content:b.systemInstruction.parts[0].text});
+b.contents.forEach(c=>messages.push({role:c.role==="model"?"assistant":"user",content:c.parts[0].text}));
+const m=cfg.gmodel||"openai/gpt-oss-120b";
+let r,d;
+try{r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+cfg.gkey},body:JSON.stringify({model:m,messages}),signal:AbortSignal.timeout(30000)});d=await r.json()}
+catch(e){throw Error(e.name==="TimeoutError"?"Groq tidak membalas dalam 30 detik.":"Tidak bisa menghubungi Groq. Cek internet.")}
+if(!r.ok)throw Error(r.status===429?"Kuota Groq habis atau terlalu cepat.":r.status===401?"Kunci Groq salah.":d.error?.message||"HTTP "+r.status);
+return {d:{candidates:[{content:{parts:[{text:d.choices?.[0]?.message?.content||""}]}}]},m};
+}
+async function call(body){
+const engines=[["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]];
+if(cfg.first==="groq")engines.reverse();
+const errs=[];
+for(const [name,key,fn] of engines){if(!key)continue;try{return await fn(body)}catch(e){errs.push(name+": "+e.message)}}
+throw Error(errs.join(" | ")||"Kunci API belum diisi");
+}
+async function ask(worker,history){
+const otherTasks=tasks.filter(t=>t.to!==worker[0]&&t.to!=="auto").slice(0,4).map(t=>`- [${t.name}] ${t.title}: ${t.result.slice(0,180).replace(/\n/g," ")}...`).join("\n");
+const sys=`Anda ${worker[2]} di Joy Karya Mandiri, usaha jasa digital di Jakarta Barat. Tugas Anda: ${worker[3]}. Owner: Ade Kurnia Sandy.
+Aturan: bahasa Indonesia sederhana; proaktif; jujur sesuai fakta; solusi konkret dan efisien; jangan menebak, tanyakan jika data kurang; tetap tenang saat dikritik.
+Anda bekerja dalam satu tim terpadu. Gunakan hasil kerja divisi lain berikut jika relevan agar saling berkaitan dan terkoordinasi:
+${otherTasks||"(belum ada tugas divisi lain)"}
+Di akhir jawaban (jika ada tindak lanjut untuk divisi lain), Anda boleh menyebut divisi terkait seperti [Lanjut ke: Marketing/Web/Keuangan/Riset/CS/Direktur].
+Anda hanya bisa menulis teks di sini. Jangan mengaku sudah mengirim, memasang, membayar, atau mencari di internet.
+Catatan kantor: ${cfg.memo||"(kosong)"}
+Pelajaran kerja: ${cfg.learn||"(belum ada)"}`;
+const {d}=await call(JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:history.map(m=>({role:m.role,parts:[{text:m.text}]}))}));
+const t=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
+if(!t)throw Error("Jawaban kosong, coba lagi");return t;
+}
+async function send(isTask){
+touch();
+const q=$("text").value.trim(),w=now;
+if(!q||busy)return;
+if(!(cfg.key||cfg.gkey)){alert("Isi kunci API dulu di Setelan");return go("set")}
+busy=true;$("send").disabled=$("task").disabled=true;
+const h=chats[w[0]]||(chats[w[0]]=[]);
+const msg={role:"user",text:(isTask?"TUGAS: ":"")+q};
+h.push(msg);$("text").value="";drawChat();$("log").append(el("div","msg","Sedang mengetik..."));
+addLog("Founder",w[2],(isTask?"Beri tugas: ":"Chat: ")+q.slice(0,55)+(q.length>55?"...":""));
+try{
+const a=await ask(w,h.slice(-19));
+h.push({role:"model",text:a});store("chats",chats);
+const nextDiv=TEAM.find(t=>t[0]!==w[0]&&new RegExp("\\b"+t[2]+"\\b","i").test(a));
+if(isTask){
+tasks.unshift({to:w[0],name:w[2],title:q.slice(0,60),result:a,date:new Date().toLocaleString("id-ID")});
+store("tasks",tasks);
+addLog(w[2],nextDiv?nextDiv[2]:"Direktur","Selesai tugas & sinkronisasi konteks"+(nextDiv?" (terkait "+nextDiv[2]+")":""));
+}else{
+addLog(w[2],nextDiv?nextDiv[2]:"Founder","Merespons diskusi"+(nextDiv?" · koordinasi "+nextDiv[2]:""));
+}
+}catch(e){h.splice(h.indexOf(msg),1);$("text").value=q;alert("Gagal: "+e.message)}
+busy=false;$("send").disabled=$("task").disabled=false;
+if(now===w)drawChat();
+touch();
+}
+$("send").onclick=()=>send(false);
+$("task").onclick=()=>send(true);
+$("clear").onclick=()=>{if(!busy&&confirm("Hapus chat ini?")){delete chats[now[0]];store("chats",chats);drawChat()}};
+["key","model","memo"].forEach(k=>$(k).value=cfg[k]);
+$("save").onclick=()=>{cfg={...cfg,auto:$("auto").checked,gkey:$("gkey").value.trim(),gmodel:$("gmodel").value.trim()||"openai/gpt-oss-120b",first:$("first").value,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",memo:$("memo").value.trim()};store("cfg",cfg);$("saved").textContent="Tersimpan";addLog("Founder","Semua Divisi","Memperbarui peraturan & catatan kantor")};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+const dbp=new Promise((ok,no)=>{const r=indexedDB.open("kantor_aset",1);r.onupgradeneeded=()=>r.result.createObjectStore("a",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function db(mode,fn){const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const addAsset=async x=>{try{await db("readwrite",o=>o.add(x));$("assetMsg").textContent="Tersimpan: "+x.name;addLog("Aset","Web & Marketing","Menyimpan aset baru: "+x.name)}catch{alert("Gagal menyimpan. Penyimpanan HP mungkin penuh.")}};
+let assetOn=false;
+function applyMode(){const b=$("assetMode");b.className="tg"+(assetOn?" live":"");b.innerHTML='<span class="dot"></span><span>Aset: '+(assetOn?"ON, tampil unduh dan hapus":"OFF, simpan produk")+'</span><b>'+(assetOn?"ON":"OFF")+'</b>';$("assetForm").hidden=assetOn;$("list").hidden=!assetOn}
+$("assetMode").onclick=()=>{assetOn=!assetOn;applyMode();if(assetOn)drawAssets()};
+async function drawAssets(){applyMode();
+let keys=[],items=[];
+try{keys=await db("readonly",o=>o.getAllKeys());items=await db("readonly",o=>o.getAll())}catch{$("list").textContent="Penyimpanan aset tidak bisa dibuka.";return}
+$("list").replaceChildren(...items.map((x,i)=>{
+const c=el("div","card"),a=el("a","",x.file?"Unduh":"Buka"),d=el("button","alt","Hapus"),r=el("div","row");
+if(x.file){a.href=URL.createObjectURL(x.file);a.download=x.name}else{a.href=x.url;a.target="_blank";a.rel="noopener"}
+d.onclick=async()=>{if(confirm("Hapus "+x.name+"?")){await db("readwrite",o=>o.delete(keys[i]));drawAssets()}};
+r.append(a,d);c.append(el("b","",x.name),r);return c}).reverse());
+}
+$("file").onchange=async()=>{for(const f of $("file").files)await addAsset({name:f.name,file:f});$("file").value="";drawAssets()};
+$("addLink").onclick=async()=>{const url=$("linkUrl").value.trim();if(!/^https?:\/\//i.test(url))return alert("Link harus diawali https://");
+await addAsset({name:$("linkName").value.trim()||url,url});$("linkName").value=$("linkUrl").value="";drawAssets()};
+let prods=load("prods",[["Website usaha","Mulai Rp1.000.000","Profil usaha, layanan, dan tombol WhatsApp."],["Katalog online","Mulai Rp1.500.000","Daftar produk dan pemesanan lewat WhatsApp."],["Asisten chat AI","Segera hadir","Menjawab pertanyaan pelanggan."],["Aplikasi kasir","Segera hadir","Transaksi per cabang dan kasir."]].map(([n,p,d])=>({n,p,d}))),custs=load("custs",[]);
+function list(box,arr,key,view,draw){$(box).replaceChildren(...arr.map((x,i)=>{const c=el("div","card"),r=el("div","row"),d=el("button","alt","Hapus");
+d.onclick=()=>{if(confirm("Hapus data ini?")){arr.splice(i,1);store(key,arr);draw()}};view(x,c,r);r.append(d);c.append(r);return c}))}
+const drawP=()=>list("pList",prods,"prods",(x,c,r)=>{const b=el("button","","Salin untuk WhatsApp");b.onclick=()=>navigator.clipboard.writeText(`*${x.n}*\n${x.p}\n${x.d}\n\nJoy Karya Mandiri`).then(()=>b.textContent="Tersalin");c.append(el("b","",x.n),el("p","",x.p),el("p","",x.d));r.append(b)},drawP);
+const drawC=()=>list("cList",custs,"custs",(x,c,r)=>{const a=el("a","","Chat WhatsApp");a.href="https://wa.me/"+x.w.replace(/\D/g,"").replace(/^0/,"62");a.target="_blank";a.rel="noopener";c.append(el("b","",x.n),el("p","",x.w),el("p","",x.d));if(x.w)r.append(a)},drawC);
+function add(ids,arr,key,keys,draw){const v=ids.map(i=>$(i).value.trim());if(!v[0])return alert("Nama wajib diisi");arr.unshift(Object.fromEntries(keys.map((k,i)=>[k,v[i]])));store(key,arr);ids.forEach(i=>$(i).value="");draw();
+if(key==="prods")addLog("Katalog","Marketing & Keuangan","Layanan baru ditambahkan: "+v[0]);
+if(key==="custs")addLog("Pelanggan","Layanan Pelanggan","Data pelanggan masuk: "+v[0]);
+}
+$("pAdd").onclick=()=>add(["pName","pPrice","pDesc"],prods,"prods",["n","p","d"],drawP);
+$("cAdd").onclick=()=>add(["cName","cWa","cNeed"],custs,"custs",["n","w","d"],drawC);
+$("backup").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({prods,custs,tasks})],{type:"application/json"}));a.download="cadangan-kantor.json";a.click()};
+$("restore").onchange=async()=>{try{const d=JSON.parse(await $("restore").files[0].text());if(!Array.isArray(d.prods)||!Array.isArray(d.custs)||!Array.isArray(d.tasks))throw 0;if(!confirm("Ganti data sekarang dengan isi cadangan?"))return;prods=d.prods;custs=d.custs;tasks=d.tasks;store("prods",prods);store("custs",custs);store("tasks",tasks);alert("Data dipulihkan")}catch{alert("File cadangan tidak sesuai")}};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("kantor-sw.js");
+const BASE="7a9ad10839e325ccf431f45f578a88214d1506fd85a5cd22d1120f80c9cb59e4";
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let done=null,opened=false;
+function unlock(login){if(done)done(false);$("lockTitle").textContent=login?"Masuk Kantor":"Bagian terkunci";$("lockForgot").hidden=!login;$("lockCancel").hidden=login;$("lockPin").value=$("lockNote").textContent="";$("lock").hidden=false;return new Promise(ok=>done=ok)}
+const close=v=>{$("lock").hidden=true;touch();const f=done;done=null;f&&f(v)};
+$("lockForm").onsubmit=async e=>{e.preventDefault();if(await sha($("lockPin").value.trim())===load("pin",BASE))close(true);else $("lockNote").textContent="PIN tidak sesuai."};
+$("lockForgot").onclick=()=>{store("pin",BASE);$("lockNote").textContent="PIN dikembalikan ke PIN dasar."};
+$("lockCancel").onclick=()=>close(false);
+async function go(v){if((v==="asset"||v==="set")&&!await unlock(false))return;if(v==="asset"){assetOn=false;$("assetMsg").textContent=""}show(v)}
+$("pinSave").onclick=async()=>{const a=$("pin1").value.trim(),b=$("pin2").value.trim();if(a.length<4||a!==b)return alert("PIN minimal 4 angka dan kedua isian harus sama");store("pin",await sha(a));$("pin1").value=$("pin2").value="";alert("PIN sudah diganti")};
+$("reset").onclick=async()=>{if(busy||!confirm("Semua data dan file Aset akan hilang permanen. Lanjutkan?")||!await unlock(false))return;
+await db("readwrite",o=>o.clear());["chats","tasks","prods","custs","logs","last_active","app_closed"].forEach(k=>localStorage.removeItem("kantor_"+k));delete cfg.learn;delete cfg.memo;store("cfg",cfg);location.reload()};
+const MEMO=`PERATURAN KANTOR
+1. Jujur sesuai fakta, tidak menebak, tidak mengarang.
+2. Proaktif, beri solusi konkret dan efisien, tetap tenang.
+3. Keamanan sistem selalu ditingkatkan: usulkan perbaikan bila menemukan risiko.
+4. Optimalisasi setiap 1 jam tanpa menghapus file apa pun.
+5. Kemampuan tim ditingkatkan dari pelajaran pekerjaan sebelumnya.
+6. PIN dan kata sandi tidak boleh ditampilkan atau dibagikan di mana pun.
+7. Tidak menawarkan investasi atau menjanjikan keuntungan.
+8. Keputusan harga, pembayaran, dan pengiriman ada di Owner.`;
+if(!cfg.memo){cfg.memo=MEMO;$("memo").value=MEMO;store("cfg",cfg)}
+$("auto").checked=cfg.auto!==false;
+$("gkey").value=cfg.gkey||"";$("gmodel").value=cfg.gmodel||"openai/gpt-oss-120b";$("first").value=cfg.first||"gemini";
+async function optimize(){
+if(!opened||busy||document.hidden||!(cfg.key||cfg.gkey)||cfg.auto===false||!tasks.length||Date.now()-load("last",0)<3600000)return;
+store("last",Date.now());
+try{const recent=tasks.filter(t=>t.to!=="auto").slice(0,5).map(t=>t.name+": "+t.title+"\n"+t.result.slice(0,500)).join("\n\n");
+const a=await ask(TEAM[0],[{role:"user",text:"Tinjau pekerjaan berikut. Tulis maksimal 5 pelajaran singkat agar tim bekerja lebih baik dan lebih aman. Jangan menghapus apa pun.\n\n"+recent}]);
+cfg.learn=a.slice(0,1500);store("cfg",cfg);tasks.unshift({to:"auto",name:"Direktur",title:"Optimalisasi otomatis",result:a,date:new Date().toLocaleString("id-ID")});store("tasks",tasks);
+addLog("Direktur","Semua Divisi","Optimalisasi otomatis selesai & memperbarui pelajaran kerja");
+}catch{}
+}
+setInterval(optimize,60000);
+$("ping").onclick=async()=>{$("save").click();if(!(cfg.key||cfg.gkey)){$("saved").textContent="Kunci API belum diisi";return}
+$("saved").textContent="Menguji...";const out=[],body=JSON.stringify({contents:[{role:"user",parts:[{text:"Balas: ok"}]}]});
+for(const [n,k,fn] of [["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]]){if(!k){out.push("➖ "+n+": belum diisi");continue}
+try{const {m}=await fn(body);out.push("✅ "+n+" terhubung ("+m+")")}catch(e){out.push("❌ "+n+": "+e.message)}}
+$("saved").style.cssText="display:block;white-space:pre-line";$("saved").textContent=out.join("\n")};
+const mods=load("mods",{});
+document.querySelectorAll("[data-mod]").forEach(card=>{const t=card.dataset.mod,body=el("div","modbody"),b=el("button","tg");
+while(card.firstChild)body.append(card.firstChild);
+const paint=()=>{const on=mods[t]??card.dataset.open==="1";b.className="tg"+(on?" live":"");b.innerHTML='<span class="dot"></span><span></span><b>'+(on?"ON":"OFF")+'</b>';b.children[1].textContent=t;body.hidden=!on;return on};
+b.onclick=()=>{mods[t]=!paint();store("mods",mods);paint()};paint();card.append(b,body)});
+
+let sx=0,sy=0,swActive=false;
+const mainEl=document.querySelector("main");
+mainEl.addEventListener("touchstart",e=>{
+if(!$("lock").hidden||e.touches.length!==1)return;
+const tag=e.target.tagName;
+if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+sx=e.touches[0].clientX;sy=e.touches[0].clientY;swActive=true;
+},{passive:true});
+mainEl.addEventListener("touchend",e=>{
+if(!swActive||!$("lock").hidden)return;
+swActive=false;
+const dx=e.changedTouches[0].clientX-sx;
+const dy=e.changedTouches[0].clientY-sy;
+if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.6){
+const idx=MAIN_MODS.indexOf(curView);
+if(idx!==-1){
+const next=dx<0?MAIN_MODS[(idx+1)%MAIN_MODS.length]:MAIN_MODS[(idx-1+MAIN_MODS.length)%MAIN_MODS.length];
+go(next);
+}
+}
+},{passive:true});
+
+show("office");
+const lastAct=Number(localStorage.getItem("kantor_last_active")||0);
+const wasClosed=localStorage.getItem("kantor_app_closed")==="1";
+const withinIdle=lastAct>0&&(Date.now()-lastAct)<IDLE_LIMIT;
+if(!wasClosed&&withinIdle){
+opened=true;
+touch();
+optimize();
+}else{
+unlock(true).then(()=>{opened=true;addLog("Sistem","Direktur","Kantor dibuka & seluruh divisi siap berkoordinasi");optimize()});
+}
+</script>
 </body>
 </html>
