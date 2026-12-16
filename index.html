@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="kantor.webmanifest"><meta name="theme-color" content="#0b2a4a"><link rel="apple-touch-icon" href="icon-192.png">
-<title>Kantor Joy Karya Mandiri</title>
+<title>Kantor Joy Corporation</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px/1.55 system-ui,sans-serif;background:#eaf4fc;color:#0b2a4a}
 header{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#0b2a4a;padding:10px 16px;border-bottom:3px solid #0b2a4a}header img{width:44px;height:44px;object-fit:contain;border-radius:8px}header b{font-size:1.15rem}header i{font-size:.85rem;color:#4a6078}
 main{max-width:720px;margin:auto;padding:14px;touch-action:pan-y}
-nav{display:flex;gap:8px;margin-bottom:14px}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 button{font:700 .9rem system-ui;border:0;border-radius:10px;padding:10px 14px;background:#0b2a4a;color:#fff;cursor:pointer}
 button.alt{background:#fff;color:#0b2a4a;border:1px solid #9cc9e8}
 button.on{background:#0369a1;color:#fff}
@@ -25,7 +25,7 @@ button:disabled{opacity:.5}
 .agency-bar b{color:#0b2a4a}.agency-bar span{color:#0369a1;font-weight:600}
 .msg{white-space:pre-wrap;word-break:break-word;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;max-width:90%}
 .me{background:#0369a1;color:#fff;margin-left:auto}
-textarea,input{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-radius:10px;padding:10px;margin:6px 0}
+textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-radius:10px;padding:10px;margin:6px 0;background:#fff;color:#0b2a4a}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .actlog{margin-top:14px}
 .acthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -36,7 +36,7 @@ textarea,input{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-ra
 .actitem small{color:#4a6078;display:block;font-size:.74rem}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .profile{margin-top:10px;text-align:center}.profile h3{font-size:1.05rem;margin-bottom:4px}.profile p{margin-top:8px}
-.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.boxes button{background:#fff;color:#0b2a4a;border:2px solid #0b2a4a;padding:14px 2px;font-size:.85rem}nav{flex-wrap:wrap}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.boxes button{background:#fff;color:#0b2a4a;border:2px solid #0b2a4a;padding:14px 2px;font-size:.85rem}
 #lock{position:fixed;inset:0;z-index:9;background:#0b2a4a;display:grid;place-items:center;padding:20px}#lock[hidden]{display:none}#lockForm{background:#fff;border-radius:16px;padding:20px;width:min(340px,100%);text-align:center}
 .tg{width:100%;display:flex;align-items:center;gap:10px;background:none;color:#0b2a4a;text-align:left;padding:4px 0;font-size:1rem}.tg span:nth-child(2){flex:1}
 .dot{width:14px;height:14px;border-radius:50%;background:#9aa9b8;flex:none}.live .dot{background:#16a34a;animation:bl 1s infinite}@keyframes bl{50%{opacity:.15}}
@@ -45,49 +45,79 @@ textarea,input{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-ra
 </style>
 </head>
 <body>
-<div id="lock"><form id="lockForm"><b id="lockTitle"></b><input type="password" id="lockPin" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN"><button>Masuk</button> <button type="button" class="alt" id="lockForgot">Lupa PIN</button> <button type="button" class="alt" id="lockCancel">Batal</button><p id="lockNote"></p></form></div>
+<div id="lock">
+  <form id="lockForm">
+    <b id="lockTitle"></b>
+    <input type="password" id="lockPin" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN">
+    <div class="row" style="justify-content:center;margin-top:6px">
+      <button type="submit">Masuk</button>
+      <button type="button" class="alt" id="lockForgot">Lupa PIN</button>
+      <button type="button" class="alt" id="lockCancel">Batal</button>
+    </div>
+    <p id="lockNote" style="margin-top:8px;font-size:.85rem"></p>
+  </form>
+</div>
 <header><img src="icon-192.png" alt="Logo Joy Karya Mandiri" onerror="this.style.display='none'"><div><b>JOY KARYA MANDIRI</b><br><i>“Kami ada karena kamu Ade”</i></div></header>
 <main>
 <nav><button data-v="office">Kantor</button><button data-v="tasks">Tugas</button><button data-v="set">Peraturan</button></nav>
-<div id="office"><div class="boxes"><button data-go="asset">🗂️<br>Aset</button><button data-go="katalog">🏷️<br>Katalog</button><button data-go="cust">👥<br>Pelanggan</button></div>
-<div class="office" id="rooms"></div>
-<div class="card actlog">
-  <div class="acthead">
-    <b class="live"><span class="dot"></span>Log Aktivitas Divisi</b>
-    <button class="alt" id="clearLog">Hapus log</button>
+<div id="office">
+  <div class="boxes"><button data-go="asset">🗂️<br>Aset</button><button data-go="katalog">🏷️<br>Katalog</button><button data-go="cust">👥<br>Pelanggan</button></div>
+  <div class="office" id="rooms"></div>
+  <div class="card actlog">
+    <div class="acthead">
+      <b class="live"><span class="dot"></span>Log Aktivitas Divisi</b>
+      <button class="alt" id="clearLog">Hapus log</button>
+    </div>
+    <div class="actlist" id="actList"></div>
   </div>
-  <div class="actlist" id="actList"></div>
+  <div class="card profile">
+    <h3>Profil Kantor</h3>
+    <p><i>“Ubah uang menjadi aset, bangun ekosistem digital yang membuat uang bekerja untuk Anda”</i></p>
+    <p>Joy Karya Mandiri adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
+    <p><b>Founder:</b> Joy (Ade Kurnia Sandy)<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
+  </div>
 </div>
-<div class="card profile">
-  <h3>Profil Kantor</h3>
-  <p><i>“Ubah uang menjadi aset, bangun ekosistem digital yang membuat uang bekerja untuk Anda”</i></p>
-  <p>Joy Karya Mandiri adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
-  <p><b>Founder:</b> Joy (Ade Kurnia Sandy)<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
-</div></div>
 <div id="chat" hidden>
-<div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="who"></b><button class="alt" id="clear">Hapus chat</button></div>
-<div class="agency-bar" id="agencyInfo"></div>
-<div id="log"></div>
-<textarea id="text" rows="3" placeholder="Tulis pesan, tugas, atau estafet lintas divisi"></textarea>
-<div class="row"><button id="send">Kirim chat</button><button id="task" class="on">Beri tugas</button><button id="chain" class="alt">Alur estafet</button></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="who"></b><button class="alt" id="clear">Hapus chat</button></div>
+  <div class="agency-bar" id="agencyInfo"></div>
+  <div id="log"></div>
+  <textarea id="text" rows="3" placeholder="Tulis pesan, tugas, atau estafet lintas divisi"></textarea>
+  <div class="row"><button id="send">Kirim chat</button><button id="task" class="on">Beri tugas</button><button id="chain" class="alt">Alur estafet</button></div>
 </div>
 <div id="tasks" hidden></div>
-<div id="asset" hidden><div class="card"><button id="assetMode" class="tg"></button><p id="assetMsg" style="margin-top:6px"></p></div><div class="card" id="assetForm">
-<label>Simpan file (gambar, video, PDF, dokumen)<input type="file" id="file" multiple></label>
-<label>Atau simpan link<input id="linkName" placeholder="Nama"><input id="linkUrl" type="url" placeholder="https://"></label>
-<button id="addLink">Simpan link</button></div><div id="list"></div></div>
-<div id="katalog" hidden><div class="card" data-mod="Tambah layanan"><input id="pName" placeholder="Nama layanan"><input id="pPrice" placeholder="Harga, contoh: Mulai Rp1.000.000"><textarea id="pDesc" rows="2" placeholder="Penjelasan singkat"></textarea><button id="pAdd">Tambah layanan</button></div><div class="card" data-mod="Daftar katalog" data-open="1"><div id="pList"></div></div></div>
-<div id="cust" hidden><div class="card" data-mod="Tambah pelanggan"><input id="cName" placeholder="Nama pelanggan"><input id="cWa" inputmode="numeric" placeholder="Nomor WhatsApp"><textarea id="cNeed" rows="2" placeholder="Kebutuhan"></textarea><button id="cAdd">Simpan pelanggan</button></div><div class="card" data-mod="Daftar pelanggan" data-open="1"><div id="cList"></div></div></div>
-<div id="set" hidden><div class="card" data-mod="Pengaturan AI dan catatan kantor">
-<label>Kunci API Gemini<input type="password" id="key" autocomplete="off"></label>
-<label>Model<input id="model"></label>
-<label>Kunci API Groq<input type="password" id="gkey" autocomplete="off"></label>
-<label>Model Groq<input id="gmodel"></label>
-<label>Dipakai lebih dulu<select id="first" style="width:100%;font:16px system-ui;padding:10px;margin:6px 0"><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
-<label>Catatan kantor (diingat semua pekerja)<textarea id="memo" rows="5" placeholder="Contoh: harga, target, aturan kerja"></textarea></label>
-<label><input type="checkbox" id="auto" style="width:auto"> Optimalisasi otomatis tiap 1 jam (memakai kuota API)</label><br><button id="save">Simpan</button> <button class="alt" id="ping">Tes koneksi</button> <span id="saved"></span>
-<p style="margin-top:10px;font-size:.85rem">Kunci hanya disimpan di HP ini. Jangan tulis PIN atau kata sandi di catatan atau chat.</p>
-</div><div class="card" data-mod="Ganti PIN"><input type="password" id="pin1" inputmode="numeric" placeholder="PIN baru"><input type="password" id="pin2" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="pinSave">Ganti PIN</button></div><div class="card" data-mod="Reset data"><p>Menghapus chat, tugas, pelanggan, katalog, dan file Aset. PIN dan kunci API tetap.</p><button id="reset">Reset data</button></div><div class="card" data-mod="Cadangan data"><p>File di Aset tidak ikut dicadangkan.</p><button id="backup">Unduh cadangan</button><label><p>Pulihkan dari cadangan</p><input type="file" id="restore" accept=".json"></label></div></div>
+<div id="asset" hidden>
+  <div class="card"><button id="assetMode" class="tg"></button><p id="assetMsg" style="margin-top:6px"></p></div>
+  <div class="card" id="assetForm">
+    <label>Simpan file ke memori HP (gambar, video, PDF, dokumen)<input type="file" id="file" multiple></label>
+    <label>Atau simpan link<input id="linkName" placeholder="Nama"><input id="linkUrl" type="url" placeholder="https://"></label>
+    <button id="addLink">Simpan link</button>
+  </div>
+  <div id="list"></div>
+</div>
+<div id="katalog" hidden>
+  <div class="card" data-mod="Tambah layanan"><input id="pName" placeholder="Nama layanan"><input id="pPrice" placeholder="Harga, contoh: Mulai Rp1.000.000"><textarea id="pDesc" rows="2" placeholder="Penjelasan singkat"></textarea><button id="pAdd">Tambah layanan</button></div>
+  <div class="card" data-mod="Daftar katalog" data-open="1"><div id="pList"></div></div>
+</div>
+<div id="cust" hidden>
+  <div class="card" data-mod="Tambah pelanggan"><input id="cName" placeholder="Nama pelanggan"><input id="cWa" inputmode="numeric" placeholder="Nomor WhatsApp"><textarea id="cNeed" rows="2" placeholder="Kebutuhan"></textarea><button id="cAdd">Simpan pelanggan</button></div>
+  <div class="card" data-mod="Daftar pelanggan" data-open="1"><div id="cList"></div></div>
+</div>
+<div id="set" hidden>
+  <div class="card" data-mod="Pengaturan AI dan catatan kantor">
+    <label>Kunci API Gemini<input type="password" id="key" autocomplete="off"></label>
+    <label>Model<input id="model"></label>
+    <label>Kunci API Groq<input type="password" id="gkey" autocomplete="off"></label>
+    <label>Model Groq<input id="gmodel"></label>
+    <label>Dipakai lebih dulu<select id="first"><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
+    <label>Catatan kantor (diingat semua pekerja)<textarea id="memo" rows="5" placeholder="Contoh: harga, target, aturan kerja"></textarea></label>
+    <label><input type="checkbox" id="auto" style="width:auto"> Optimalisasi otomatis tiap 1 jam (memakai kuota API)</label><br>
+    <button id="save">Simpan</button> <button class="alt" id="ping">Tes koneksi</button> <span id="saved"></span>
+    <p style="margin-top:10px;font-size:.85rem">Kunci hanya disimpan di HP ini. Jangan tulis PIN atau kata sandi di catatan atau chat.</p>
+  </div>
+  <div class="card" data-mod="Ganti PIN"><input type="password" id="pin1" inputmode="numeric" placeholder="PIN baru"><input type="password" id="pin2" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="pinSave">Ganti PIN</button></div>
+  <div class="card" data-mod="Reset data"><p>Menghapus chat, tugas, pelanggan, katalog, dan file Aset. PIN dan kunci API tetap.</p><button id="reset">Reset data</button></div>
+  <div class="card" data-mod="Cadangan data"><p>File di Aset tidak ikut dicadangkan.</p><button id="backup">Unduh cadangan</button><label><p>Pulihkan dari cadangan</p><input type="file" id="restore" accept=".json"></label></div>
+</div>
 </main>
 <script>
 const TEAM=[
@@ -102,14 +132,18 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("kantor_"+k))??d}c
 const store=(k,v)=>{try{localStorage.setItem("kantor_"+k,JSON.stringify(v))}catch{alert("Penyimpanan penuh")}};
 let chats=load("chats",{}),tasks=load("tasks",[]),logs=load("logs",[]),cfg=load("cfg",{key:"",model:"gemini-flash-latest",memo:""}),now=null,busy=false;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||"";e.textContent=text||"";return e};
-const findByName=name=>TEAM.find(t=>t[2].toLowerCase()===String(name||"").toLowerCase());
+const findByName=name=>TEAM.find(t=>t[2].toLowerCase()===String(name||"").toLowerCase()||t[4].agency.toLowerCase()===String(name||"").toLowerCase());
 
 const IDLE_LIMIT=10*60*1000;
-function touch(){
-localStorage.setItem("kantor_last_active",String(Date.now()));
+let lastTouchWrite=0;
+function touch(force){
+const ts=Date.now();
+if(!force&&ts-lastTouchWrite<5000)return;
+lastTouchWrite=ts;
+localStorage.setItem("kantor_last_active",String(ts));
 localStorage.setItem("kantor_app_closed","0");
 }
-["pointerdown","keydown","scroll","input","touchstart"].forEach(ev=>window.addEventListener(ev,touch,{passive:true}));
+["pointerdown","keydown","scroll","input","touchstart"].forEach(ev=>window.addEventListener(ev,()=>touch(false),{passive:true}));
 window.addEventListener("pagehide",()=>{localStorage.setItem("kantor_app_closed","1");localStorage.setItem("kantor_last_active",String(Date.now()))});
 
 function addLog(from,to,msg){
@@ -148,7 +182,7 @@ if(v==="office"){drawRooms();drawLogs()}
 if(v==="asset")drawAssets();
 if(v==="katalog")drawP();
 if(v==="cust")drawC();
-touch();
+touch(true);
 }
 function drawRooms(){
 $("rooms").replaceChildren(...TEAM.map(t=>{
@@ -167,6 +201,16 @@ $("who").textContent=now[1]+" "+now[2];
 drawAgencyBar();
 $("log").replaceChildren(...(chats[now[0]]||[]).map(m=>el("div","msg"+(m.role==="user"?" me":""),m.text)));
 }
+function detectTargetDiv(currentDivName,text){
+const m=String(text||"").match(/\[Estafet ke:\s*([^\]]+)\]/i);
+if(m){
+const found=findByName(m[1].trim());
+if(found&&found[2]!==currentDivName)return found;
+}
+const cur=findByName(currentDivName);
+const defTarget=findByName((cur?.[4]?.outTo||"").split("(")[0].split(",")[0].split("&")[0].trim());
+return defTarget&&defTarget[2]!==currentDivName?defTarget:TEAM[0];
+}
 function relayTask(sourceTask,targetName){
 const target=findByName(targetName)||TEAM[0];
 now=target;
@@ -182,8 +226,7 @@ const c=el("div","card"),d=el("button","alt","Hapus"),s=el("button","alt","Salin
 d.onclick=()=>{tasks.splice(i,1);store("tasks",tasks);drawTasks()};
 s.onclick=()=>navigator.clipboard.writeText(t.result).then(()=>s.textContent="Tersalin");
 const r=el("div","row");r.append(s,d);
-const match=TEAM.find(x=>x[2]!==t.name&&new RegExp("\\b"+x[2]+"\\b","i").test(t.result));
-const nextDiv=match||findByName((findByName(t.name)?.[4]?.outTo||"").split("(")[0].split(",")[0].split("&")[0].trim())||TEAM[0];
+const nextDiv=detectTargetDiv(t.name,t.result);
 if(nextDiv&&nextDiv[2]!==t.name){
 const rel=el("button","on","Estafet ke "+nextDiv[2]);
 rel.onclick=()=>relayTask(t,nextDiv[2]);
@@ -239,10 +282,10 @@ const t=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
 if(!t)throw Error("Jawaban kosong, coba lagi");return t;
 }
 async function send(isTask,customPrompt){
-touch();
+touch(true);
 const q=customPrompt||$("text").value.trim(),w=now;
 if(!q||busy||!w)return;
-if(!(cfg.key||cfg.gkey)){alert("Isi kunci API dulu di Setelan");return go("set")}
+if(!(cfg.key||cfg.gkey)){alert("Isi kunci API dulu di Peraturan");return go("set")}
 busy=true;$("send").disabled=$("task").disabled=$("chain").disabled=true;
 const h=chats[w[0]]||(chats[w[0]]=[]);
 const msg={role:"user",text:(isTask?"TUGAS: ":"")+q};
@@ -251,7 +294,7 @@ addLog("Founder Joy",w[2]+" ("+w[4].agency+")",(isTask?"Beri tugas: ":"Chat: ")+
 try{
 const a=await ask(w,h.slice(-19));
 h.push({role:"model",text:a});store("chats",chats);
-const nextDiv=TEAM.find(t=>t[0]!==w[0]&&new RegExp("\\b"+t[2]+"\\b","i").test(a))||findByName(w[4].outTo.split("(")[0].split(",")[0].split("&")[0].trim());
+const nextDiv=detectTargetDiv(w[2],a);
 if(isTask){
 tasks.unshift({to:w[0],name:w[2],title:q.slice(0,60),result:a,date:new Date().toLocaleString("id-ID")});
 store("tasks",tasks);
@@ -262,7 +305,7 @@ addLog(w[2]+" ("+w[4].agency+")",nextDiv?nextDiv[2]+" ("+nextDiv[4].agency+")":"
 }catch(e){h.splice(h.indexOf(msg),1);if(!customPrompt)$("text").value=q;alert("Gagal: "+e.message)}
 busy=false;$("send").disabled=$("task").disabled=$("chain").disabled=false;
 if(now===w)drawChat();
-touch();
+touch(true);
 }
 $("send").onclick=()=>send(false);
 $("task").onclick=()=>send(true);
@@ -272,22 +315,29 @@ const base=$("text").value.trim()||`Sinkronkan alur kerja ${now[2]} (${now[4].ag
 send(true,"[ALUR ESTAFET LINTAS DIVISI] "+base);
 };
 $("clear").onclick=()=>{if(!busy&&confirm("Hapus chat ini?")){delete chats[now[0]];store("chats",chats);drawChat()}};
-["key","model","memo"].forEach(k=>$(k).value=cfg[k]);
+["key","model","memo"].forEach(k=>$(k).value=cfg[k]||"");
 $("save").onclick=()=>{cfg={...cfg,auto:$("auto").checked,gkey:$("gkey").value.trim(),gmodel:$("gmodel").value.trim()||"openai/gpt-oss-120b",first:$("first").value,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",memo:$("memo").value.trim()};store("cfg",cfg);$("saved").textContent="Tersimpan";addLog("Founder Joy","Semua Agency","Memperbarui peraturan & catatan kantor")};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open("kantor_aset",1);r.onupgradeneeded=()=>r.result.createObjectStore("a",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function db(mode,fn){const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
-const addAsset=async x=>{try{await db("readwrite",o=>o.add(x));$("assetMsg").textContent="Tersimpan: "+x.name;addLog("vodka","wine","Aset siap pakai: "+x.name)}catch{alert("Gagal menyimpan. Penyimpanan HP mungkin penuh.")}};
+const addAsset=async x=>{try{await db("readwrite",o=>o.add(x));$("assetMsg").textContent="Tersimpan di memori HP: "+x.name;addLog("vodka","wine","Aset siap pakai: "+x.name)}catch{alert("Gagal menyimpan. Penyimpanan HP mungkin penuh.")}};
 let assetOn=false;
 function applyMode(){const b=$("assetMode");b.className="tg"+(assetOn?" live":"");b.innerHTML='<span class="dot"></span><span>Aset: '+(assetOn?"ON, tampil unduh dan hapus":"OFF, simpan produk")+'</span><b>'+(assetOn?"ON":"OFF")+'</b>';$("assetForm").hidden=assetOn;$("list").hidden=!assetOn}
 $("assetMode").onclick=()=>{assetOn=!assetOn;applyMode();if(assetOn)drawAssets()};
 async function drawAssets(){applyMode();
 let keys=[],items=[];
 try{keys=await db("readonly",o=>o.getAllKeys());items=await db("readonly",o=>o.getAll())}catch{$("list").textContent="Penyimpanan aset tidak bisa dibuka.";return}
+if(!items.length){$("list").replaceChildren(el("div","card","Belum ada file atau link tersimpan di Aset."));return}
 $("list").replaceChildren(...items.map((x,i)=>{
 const c=el("div","card"),a=el("a","",x.file?"Unduh":"Buka"),d=el("button","alt","Hapus"),r=el("div","row");
 if(x.file){a.href=URL.createObjectURL(x.file);a.download=x.name}else{a.href=x.url;a.target="_blank";a.rel="noopener"}
-d.onclick=async()=>{if(confirm("Hapus "+x.name+"?")){await db("readwrite",o=>o.delete(keys[i]));drawAssets()}};
+d.onclick=async()=>{
+const ok=confirm(`Yakin ingin menghapus "${x.name}" dari memori HP? Tindakan ini tidak bisa dibatalkan.`);
+if(!ok)return;
+await db("readwrite",o=>o.delete(keys[i]));
+$("assetMsg").textContent="Dihapus dari memori HP: "+x.name;
+drawAssets();
+};
 r.append(a,d);c.append(el("b","",x.name),r);return c}).reverse());
 }
 $("file").onchange=async()=>{for(const f of $("file").files)await addAsset({name:f.name,file:f});$("file").value="";drawAssets()};
@@ -311,15 +361,24 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 const BASE="7a9ad10839e325ccf431f45f578a88214d1506fd85a5cd22d1120f80c9cb59e4";
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 let done=null,opened=false;
-function unlock(login){if(done)done(false);$("lockTitle").textContent=login?"Masuk Kantor":"Bagian terkunci";$("lockForgot").hidden=!login;$("lockCancel").hidden=login;$("lockPin").value=$("lockNote").textContent="";$("lock").hidden=false;return new Promise(ok=>done=ok)}
-const close=v=>{$("lock").hidden=true;touch();const f=done;done=null;f&&f(v)};
+function unlock(login){
+if(done)done(false);
+$("lockTitle").textContent=login?"Masuk Kantor":"Bagian terkunci";
+$("lockForgot").hidden=!login;
+$("lockCancel").hidden=login;
+$("lockPin").value=$("lockNote").textContent="";
+$("lock").hidden=false;
+setTimeout(()=>$("lockPin").focus(),50);
+return new Promise(ok=>done=ok);
+}
+const close=v=>{$("lock").hidden=true;touch(true);const f=done;done=null;f&&f(v)};
 $("lockForm").onsubmit=async e=>{e.preventDefault();if(await sha($("lockPin").value.trim())===load("pin",BASE))close(true);else $("lockNote").textContent="PIN tidak sesuai."};
 $("lockForgot").onclick=()=>{store("pin",BASE);$("lockNote").textContent="PIN dikembalikan ke PIN dasar."};
 $("lockCancel").onclick=()=>close(false);
 async function go(v){if((v==="asset"||v==="set")&&!await unlock(false))return;if(v==="asset"){assetOn=false;$("assetMsg").textContent=""}show(v)}
 $("pinSave").onclick=async()=>{const a=$("pin1").value.trim(),b=$("pin2").value.trim();if(a.length<4||a!==b)return alert("PIN minimal 4 angka dan kedua isian harus sama");store("pin",await sha(a));$("pin1").value=$("pin2").value="";alert("PIN sudah diganti")};
 $("reset").onclick=async()=>{if(busy||!confirm("Semua data dan file Aset akan hilang permanen. Lanjutkan?")||!await unlock(false))return;
-await db("readwrite",o=>o.clear());["chats","tasks","prods","custs","logs","last_active","app_closed"].forEach(k=>localStorage.removeItem("kantor_"+k));delete cfg.learn;delete cfg.memo;store("cfg",cfg);location.reload()};
+await db("readwrite",o=>o.clear());["chats","tasks","prods","custs","logs","last_active","app_closed","last"].forEach(k=>localStorage.removeItem("kantor_"+k));delete cfg.learn;delete cfg.memo;store("cfg",cfg);location.reload()};
 const MEMO=`PERATURAN KANTOR
 1. Jujur sesuai fakta, tidak menebak, tidak mengarang.
 2. Proaktif, beri solusi konkret dan efisien, tetap tenang.
@@ -381,7 +440,7 @@ const wasClosed=localStorage.getItem("kantor_app_closed")==="1";
 const withinIdle=lastAct>0&&(Date.now()-lastAct)<IDLE_LIMIT;
 if(!wasClosed&&withinIdle){
 opened=true;
-touch();
+touch(true);
 optimize();
 }else{
 unlock(true).then(()=>{opened=true;addLog("Whisky","Semua Agency","Kantor dibuka oleh Founder Joy · alur agency aktif");optimize()});
