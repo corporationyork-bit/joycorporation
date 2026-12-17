@@ -96,7 +96,6 @@ textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;bo
 </head>
 <body>
 
-<!-- LAYAR LOGIN EMAIL (full-screen, background foto) -->
 <div id="emailScreen" hidden>
   <form id="emailForm">
     <h3>Masuk Kantor Joy Corporation</h3>
@@ -114,7 +113,6 @@ textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;bo
   </form>
 </div>
 
-<!-- LAYAR PIN (lapis kedua / fallback mode lokal) -->
 <div id="lock" hidden>
   <form id="lockForm">
     <b id="lockTitle"></b>
@@ -127,7 +125,6 @@ textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;bo
   </form>
 </div>
 
-<!-- MODAL KONFIRMASI SYNC -->
 <div id="syncModal" class="sync-modal" hidden>
   <div class="sync-box">
     <h4>☁️ Data cloud ditemukan</h4>
@@ -248,12 +245,8 @@ textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;bo
 </div>
 </main>
 <script>
-// ============================================================
-// KONFIGURASI SUPABASE — ISI ANON KEY DI BAWAH INI
-// ============================================================
 const SUPABASE_URL = "https://bmkvjvocmgxotcwtamlq.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtdmtqdm9jbWd4b3Rjd3RhbWxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDY2MTgsImV4cCI6MjExMzAyMjYxOH0.lwZOqP1s-KAgnKnQMxlivLZnkisHuH69Kk6ZgG1ut04";
-// ============================================================
 
 const TEAM=[
 ["dir","🧭","Direktur","Menyusun prioritas, validasi produk, dan membagi pekerjaan lintas divisi",{agency:"Whisky",inFrom:"Founder Joy & Riset (soju)",outTo:"Marketing (wine) & Keuangan (rum)"}],
@@ -279,7 +272,6 @@ const findByName=name=>TEAM.find(t=>t[2].toLowerCase()===String(name||"").toLowe
 const fmtRp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
-// ===== SUPABASE INIT =====
 let supabase=null,currentUser=null,syncTimer=null;
 try{
   if(SUPABASE_URL.includes("bmkvjvocmgxotcwtamlq")&&SUPABASE_ANON_KEY.length>50){
@@ -291,7 +283,6 @@ try{
 
 function setSyncStatus(msg){const s=$("syncStatus");if(s)s.textContent=msg}
 
-// ===== AUTH EMAIL =====
 function showEmailScreen(){
   $("emailScreen").hidden=false;
   $("lock").hidden=true;
@@ -599,7 +590,7 @@ await db("readwrite",o=>o.add({name:p.name+" [TERUJI]",file,path}));
 p.status="archived";
 p.archivedDate=new Date().toISOString();
 store("pipeline",pipeline);
-addDailyTested(p.name,p.createdBy); // PERBAIKAN: hitung target harian saat produk teruji masuk Aset
+addDailyTested(p.name,p.createdBy);
 addLog("Aset","Marketing (wine)","Produk teruji masuk Aset: "+p.name.slice(0,35));
 $("assetMsg").textContent="✅ "+p.name+" masuk Aset dengan metadata QC lengkap";
 drawPipeline();
@@ -1224,12 +1215,7 @@ go(next);
 }
 },{passive:true});
 
-// ===== RENDER AWAL (isi konten sebelum login, biar tidak ada bar gelap kosong) =====
-show("office");
-
-// ===== INIT =====
 async function init(){
-  // Mode lokal (anon key belum diisi) — pakai PIN saja, aplikasi tetap jalan
   if(!supabase){
     opened=true;
     setSyncStatus("⚠️ Mode lokal (isi anon key untuk cloud)");
@@ -1244,7 +1230,6 @@ async function init(){
     }
     return;
   }
-  // Mode cloud — cek sesi login
   if(sessionStorage.getItem("joy_corp_unlocked")==="1"){
     const {data:{session}}=await supabase.auth.getSession();
     if(session){
