@@ -3,1246 +3,423 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a4a"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Kantor Joy Corporation</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:16px/1.55 system-ui,sans-serif;background:#eaf4fc;color:#0b2a4a}
-header{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#0b2a4a;padding:10px 16px;border-bottom:3px solid #0b2a4a}header img{width:44px;height:44px;object-fit:contain;border-radius:8px}header b{font-size:1.15rem}header i{font-size:.85rem;color:#4a6078}
-main{max-width:720px;margin:auto;padding:14px;touch-action:pan-y}
+header{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#0b2a4a;padding:10px 16px;border-bottom:3px solid #0b2a4a}
+header b{font-size:1.15rem}header i{font-size:.85rem;color:#4a6078}
+main{max-width:720px;margin:auto;padding:14px}
 nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-button{font:700 .9rem system-ui;border:0;border-radius:10px;padding:10px 14px;background:#0b2a4a;color:#fff;cursor:pointer}
+button{font:700 .9rem system-ui;border:0;border-radius:10px;padding:10px 14px;background:#0b2a4a;color:#fff;cursor:pointer;touch-action:manipulation}
 button.alt{background:#fff;color:#0b2a4a;border:1px solid #9cc9e8}
 button.on{background:#0369a1;color:#fff}
-button:disabled{opacity:.5}
-.office{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0b2a4a;padding:6px;border-radius:14px}
-.room{background:#fff;color:#0b2a4a;text-align:left;border-radius:8px;min-height:136px;font-weight:400;padding:10px}
+.office{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0b2a4a;padding:6px;border-radius:14px;margin-bottom:10px}
+.room{background:#fff;color:#0b2a4a;text-align:left;border-radius:8px;min-height:136px;font-weight:400;padding:10px;touch-action:manipulation}
 .room i{font-style:normal;font-size:1.85rem;display:block;margin-bottom:2px}
 .room b{display:block}.room small{color:#4a6078;display:block;font-size:.8rem}
-.room .flow{color:#0369a1;font-size:.74rem;margin-top:4px;font-weight:600}
 .card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
-.agency-bar{background:#eaf4fc;border:1px solid #9cc9e8;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:.84rem}
-.agency-bar b{color:#0b2a4a}.agency-bar span{color:#0369a1;font-weight:600}
 .msg{white-space:pre-wrap;word-break:break-word;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;max-width:90%}
 .me{background:#0369a1;color:#fff;margin-left:auto}
 textarea,input,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-radius:10px;padding:10px;margin:6px 0;background:#fff;color:#0b2a4a}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.actlog{margin-top:14px}
-.acthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.acthead b{display:flex;align-items:center;gap:8px;font-size:.95rem}
-.acthead button{padding:5px 10px;font-size:.78rem}
-.actlist{display:flex;flex-direction:column;gap:6px;font-size:.83rem}
-.actitem{background:#eaf4fc;border-left:3px solid #0369a1;padding:6px 9px;border-radius:6px;line-height:1.4;animation:fadeIn .35s ease}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actlist{display:flex;flex-direction:column;gap:6px;font-size:.83rem;margin-top:8px}
+.actitem{background:#eaf4fc;border-left:3px solid #0369a1;padding:6px 9px;border-radius:6px}
 .actitem small{color:#4a6078;display:block;font-size:.74rem}
-@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .profile{margin-top:10px;text-align:center}.profile h3{font-size:1.05rem;margin-bottom:4px}.profile p{margin-top:8px}
-.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.boxes button{background:#fff;color:#0b2a4a;border:2px solid #0b2a4a;padding:14px 2px;font-size:.85rem}
-#lock{position:fixed;inset:0;z-index:9;background:#0b2a4a;display:grid;place-items:center;padding:20px}
-#lock.login-bg{background:linear-gradient(rgba(11,42,74,.55),rgba(11,42,74,.7)),var(--custom-bg, url("1000073093.jpg")) center/cover no-repeat}
-#lock[hidden]{display:none}
-#lockForm,#emailForm{background:rgba(255,255,255,.95);border-radius:16px;padding:20px;width:min(340px,100%);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-#emailScreen{position:fixed;inset:0;z-index:8;background:linear-gradient(rgba(11,42,74,.55),rgba(11,42,74,.7)),var(--custom-bg, url("1000073093.jpg")) center/cover no-repeat;display:grid;place-items:center;padding:20px}
-#emailScreen[hidden]{display:none}
-#emailForm h3{margin-bottom:10px;font-size:1.1rem}
-#emailForm .tabs{display:flex;gap:6px;margin-bottom:10px}
-#emailForm .tabs button{flex:1;padding:8px;font-size:.85rem}
-#emailForm .tabs button.on{background:#0369a1}
-.tg{width:100%;display:flex;align-items:center;gap:10px;background:none;color:#0b2a4a;text-align:left;padding:4px 0;font-size:1rem}.tg span:nth-child(2){flex:1}
-.dot{width:14px;height:14px;border-radius:50%;background:#9aa9b8;flex:none}.live .dot{background:#16a34a;animation:bl 1s infinite}@keyframes bl{50%{opacity:.15}}
-.card .card{background:#eaf4fc}.modbody{margin-top:10px}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.boxes button{background:#fff;color:#0b2a4a;border:2px solid #0b2a4a;padding:14px 2px;font-size:.85rem}
 [hidden]{display:none!important}
-.daily-widget{background:linear-gradient(135deg,#fff,#eaf4fc);border:1px solid #9cc9e8}
-.daily-widget b{color:#0b2a4a;display:block;margin-bottom:6px}
-.daily-progress{height:8px;background:#eaf4fc;border-radius:4px;overflow:hidden;margin:6px 0}
-.daily-progress-bar{height:100%;background:#0369a1;transition:width .4s}
-.daily-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.daily-list span{background:#0b2a4a;color:#fff;padding:3px 8px;border-radius:12px;font-size:.75rem}
-.quick-prompts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.quick-prompts button{background:#eaf4fc;color:#0b2a4a;border:1px solid #9cc9e8;padding:6px 10px;font-size:.78rem;font-weight:600}
-.fin-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;text-align:center}
-.fin-summary div{background:#eaf4fc;padding:8px;border-radius:8px;font-size:.82rem}
-.fin-summary b{display:block;font-size:1rem;color:#0369a1}
-.fin-in{color:#16a34a!important}.fin-out{color:#dc2626!important}
-.fin-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eaf4fc;font-size:.85rem}
-.fin-item small{color:#4a6078;display:block}
-.quote-modal,.sync-modal{position:fixed;inset:0;z-index:10;background:rgba(11,42,74,.7);display:grid;place-items:center;padding:20px}
-.quote-box,.sync-box{background:#fff;border-radius:16px;padding:18px;width:min(420px,100%);max-height:85vh;overflow-y:auto}
-.quote-box h4,.sync-box h4{margin-bottom:10px}
-.quote-box label,.sync-box label{display:block;margin:6px 0;font-size:.85rem}
-.quote-box select,.quote-box input,.sync-box input{margin:4px 0 8px}
-.pipeline-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.pipeline-head b{font-size:.95rem}
-.pipeline-head small{color:#4a6078;font-size:.78rem}
-.pipeline-item{background:#fff;border:1px solid #9cc9e8;border-radius:10px;padding:10px;margin-bottom:8px}
-.pipeline-item .p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
-.pipeline-item .p-head b{font-size:.92rem;flex:1}
-.status-badge{padding:3px 8px;border-radius:12px;font-size:.72rem;font-weight:700;white-space:nowrap}
-.status-draft{background:#fbbf24;color:#78350f}
-.status-review{background:#3b82f6;color:#fff}
-.status-tested{background:#16a34a;color:#fff}
-.status-rejected{background:#dc2626;color:#fff}
-.pipeline-item .p-meta{font-size:.78rem;color:#4a6078;margin-bottom:6px}
-.pipeline-item .p-desc{font-size:.85rem;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
-.pipeline-item .p-actions{display:flex;gap:6px;flex-wrap:wrap}
-.pipeline-item .p-actions button{padding:6px 10px;font-size:.78rem}
-.qc-result{background:#eaf4fc;border-left:3px solid #0369a1;padding:8px 10px;border-radius:6px;margin-top:8px;font-size:.83rem;white-space:pre-wrap;word-break:break-word}
-.qc-result small{color:#4a6078;display:block;margin-bottom:4px;font-size:.74rem}
-.user-bar{background:#0b2a4a;color:#fff;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem}
-.user-bar b{color:#fff}
-.user-bar button{padding:5px 10px;font-size:.75rem;background:#fff;color:#0b2a4a}
-.sync-status{font-size:.78rem;color:#4a6078;margin-top:4px}
 </style>
 </head>
 <body>
-
-<div id="emailScreen" hidden>
-  <form id="emailForm">
-    <h3>Masuk Kantor Joy Corporation</h3>
-    <div class="tabs">
-      <button type="button" id="tabLogin" class="on">Masuk</button>
-      <button type="button" id="tabRegister">Daftar</button>
-    </div>
-    <input type="email" id="emailInput" placeholder="Email" autocomplete="email" required>
-    <input type="password" id="passInput" placeholder="Password (min 6 karakter)" autocomplete="current-password" required>
-    <div class="row" style="justify-content:center;margin-top:6px">
-      <button type="submit" id="emailSubmit">Masuk</button>
-    </div>
-    <p id="emailNote" style="margin-top:8px;font-size:.82rem;color:#dc2626"></p>
-    <p style="margin-top:10px;font-size:.75rem;color:#4a6078">Data tersimpan aman di cloud. Ganti HP? Login pakai email yang sama.</p>
-  </form>
-</div>
-
-<div id="lock" hidden>
-  <form id="lockForm">
-    <b id="lockTitle"></b>
-    <input type="password" id="lockPin" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN">
-    <div class="row" style="justify-content:center;margin-top:6px">
-      <button type="submit">Buka</button>
-      <button type="button" class="alt" id="lockForgot">Lupa PIN</button>
-    </div>
-    <p id="lockNote" style="margin-top:8px;font-size:.85rem"></p>
-  </form>
-</div>
-
-<div id="syncModal" class="sync-modal" hidden>
-  <div class="sync-box">
-    <h4>☁️ Data cloud ditemukan</h4>
-    <p style="margin:10px 0;font-size:.9rem">Akun ini sudah punya data di cloud. Data lokal di HP ini akan <b>diganti total</b> dengan data dari cloud.</p>
-    <p style="font-size:.82rem;color:#4a6078;margin-bottom:10px">API key Gemini & Groq tetap lokal (tidak ikut cloud).</p>
-    <div class="row" style="justify-content:center">
-      <button id="syncYes" class="on">Ya, pakai data cloud</button>
-      <button id="syncNo" class="alt">Batal, keluar</button>
-    </div>
-  </div>
-</div>
-
-<header><img src="icon-192.png" alt="Logo Joy Corporation" onerror="this.style.display='none'"><div><b>JOY CORPORATION</b><br><i>"Kami ada karena kamu Ade"</i></div></header>
+<header><div><b>JOY CORPORATION</b><br><i>"Kami ada karena kamu Ade"</i></div></header>
 <main>
-<nav><button data-v="office">Kantor</button><button data-v="tasks">Tugas</button><button data-v="fin">Keuangan</button><button data-v="set">Peraturan</button></nav>
+<nav>
+<button type="button" data-v="office">Kantor</button>
+<button type="button" data-v="tasks">Tugas</button>
+<button type="button" data-v="fin">Keuangan</button>
+<button type="button" data-v="set">Peraturan</button>
+</nav>
+
 <div id="office">
-  <div class="user-bar" id="userBar">
-    <b id="userEmail">—</b>
-    <button id="logoutBtn">Keluar</button>
-  </div>
-  <div class="sync-status" id="syncStatus">Menyambung ke cloud...</div>
-  <div class="card daily-widget">
-    <b>🎯 Target Harian: <span id="dailyCount">0</span>/5 produk digital teruji</b>
-    <div class="daily-progress"><div class="daily-progress-bar" id="dailyBar" style="width:0%"></div></div>
-    <small id="dailyDate"></small>
-    <div class="daily-list" id="dailyList"></div>
-  </div>
-  <div class="card">
-    <div class="pipeline-head">
-      <b>📦 Pipeline Produk (QC)</b>
-      <small id="pipelineStats"></small>
-    </div>
-    <div id="pipelineList"></div>
-  </div>
-  <div class="boxes"><button data-go="asset">🗂️<br>Aset</button><button data-go="katalog">🏷️<br>Katalog</button><button data-go="cust">👥<br>Pelanggan</button></div>
-  <div class="office" id="rooms"></div>
-  <div class="card actlog">
-    <div class="acthead">
-      <b class="live"><span class="dot"></span>Log Aktivitas Divisi</b>
-      <button class="alt" id="clearLog">Hapus log</button>
-    </div>
-    <div class="actlist" id="actList"></div>
-  </div>
-  <div class="card profile">
-    <h3>Profil Kantor</h3>
-    <p><i>"Ubah uang menjadi aset, bangun ekosistem digital yang membuat uang bekerja untuk Anda"</i></p>
-    <p>Joy Corporation adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
-    <p><b>Founder:</b> Joy (Ade Kurnia Sandy)<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
-  </div>
+<div class="boxes">
+<button type="button" data-go="asset">🗂️<br>Aset</button>
+<button type="button" data-go="katalog">🏷️<br>Katalog</button>
+<button type="button" data-go="cust">👥<br>Pelanggan</button>
 </div>
+<div class="office" id="rooms"></div>
+<div class="card">
+<b>📋 Log Aktivitas</b>
+<div class="actlist" id="actList"></div>
+</div>
+<div class="card profile">
+<h3>Profil Kantor</h3>
+<p><i>"Ubah uang menjadi aset, bangun ekosistem digital"</i></p>
+<p>Joy Corporation - usaha jasa digital</p>
+<p><b>Founder:</b> Joy (Ade Kurnia Sandy)<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat</p>
+</div>
+</div>
+
 <div id="chat" hidden>
-  <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="who"></b><button class="alt" id="clear">Hapus chat</button></div>
-  <div class="agency-bar" id="agencyInfo"></div>
-  <div class="quick-prompts" id="quickPrompts"></div>
-  <div id="log"></div>
-  <textarea id="text" rows="3" placeholder="Tulis pesan, tugas, atau estafet lintas divisi"></textarea>
-  <div class="row"><button id="send">Kirim chat</button><button id="task" class="on">Beri tugas</button><button id="chain" class="alt">Alur estafet</button></div>
+<div class="row" style="justify-content:space-between;margin-bottom:8px">
+<b id="who"></b>
+<button type="button" class="alt" id="backOffice">← Kembali</button>
 </div>
-<div id="tasks" hidden></div>
+<div id="log"></div>
+<textarea id="text" rows="3" placeholder="Tulis pesan"></textarea>
+<div class="row"><button type="button" id="send">Kirim</button></div>
+</div>
+
+<div id="tasks" hidden>
+<div class="card">
+<b>✅ Tambah Tugas</b>
+<input id="tName" placeholder="Penanggung jawab / Divisi">
+<input id="tTitle" placeholder="Judul tugas">
+<textarea id="tResult" rows="2" placeholder="Catatan / hasil tugas"></textarea>
+<button type="button" id="tAdd">Tambah Tugas</button>
+</div>
+<div class="card" id="taskList"></div>
+</div>
+
 <div id="fin" hidden>
-  <div class="card">
-    <b>💰 Catat Transaksi</b>
-    <div class="row">
-      <input id="finAmount" type="number" inputmode="numeric" placeholder="Nominal (Rp)">
-      <select id="finType"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select>
-    </div>
-    <input id="finDesc" placeholder="Keterangan (contoh: Jasa website klien A)">
-    <input id="finDate" type="date">
-    <button id="finAdd">Tambah transaksi</button>
-  </div>
-  <div class="card">
-    <div class="fin-summary">
-      <div>Hari ini<b id="finToday">Rp0</b></div>
-      <div>Bulan ini<b id="finMonth">Rp0</b></div>
-      <div>Saldo<b id="finBalance">Rp0</b></div>
-    </div>
-    <div id="finList"></div>
-  </div>
+<div class="card">
+<b>💰 Keuangan</b>
+<div class="row">
+<input id="finAmount" type="number" placeholder="Nominal">
+<select id="finType"><option value="in">Masuk</option><option value="out">Keluar</option></select>
 </div>
+<input id="finDesc" placeholder="Keterangan">
+<button type="button" id="finAdd">Tambah</button>
+<div id="finList" style="margin-top:10px"></div>
+</div>
+</div>
+
 <div id="asset" hidden>
-  <div class="card"><button id="assetMode" class="tg"></button><p id="assetMsg" style="margin-top:6px"></p></div>
-  <div class="card" id="assetForm">
-    <label>Simpan file ke memori HP & cloud (gambar, video, PDF, dokumen)<input type="file" id="file" multiple></label>
-    <label>Atau simpan link<input id="linkName" placeholder="Nama"><input id="linkUrl" type="url" placeholder="https://"></label>
-    <button id="addLink">Simpan link</button>
-  </div>
-  <div id="list"></div>
+<div class="card">
+<b>🗂️ Aset</b>
+<input type="file" id="file" multiple>
+<div id="assetList" style="margin-top:10px"></div>
 </div>
+</div>
+
 <div id="katalog" hidden>
-  <div class="card" data-mod="Tambah layanan"><input id="pName" placeholder="Nama layanan"><input id="pPrice" placeholder="Harga, contoh: Mulai Rp1.000.000"><textarea id="pDesc" rows="2" placeholder="Penjelasan singkat"></textarea><button id="pAdd">Tambah layanan</button></div>
-  <div class="card" data-mod="Daftar katalog" data-open="1"><div id="pList"></div></div>
+<div class="card">
+<b>🏷️ Katalog</b>
+<input id="pName" placeholder="Nama layanan">
+<input id="pPrice" placeholder="Harga">
+<textarea id="pDesc" rows="2" placeholder="Deskripsi"></textarea>
+<button type="button" id="pAdd">Tambah</button>
+<div id="pList" style="margin-top:10px"></div>
 </div>
+</div>
+
 <div id="cust" hidden>
-  <div class="card" data-mod="Tambah pelanggan"><input id="cName" placeholder="Nama pelanggan"><input id="cWa" inputmode="numeric" placeholder="Nomor WhatsApp"><textarea id="cNeed" rows="2" placeholder="Kebutuhan"></textarea><button id="cAdd">Simpan pelanggan</button></div>
-  <div class="card" data-mod="Daftar pelanggan" data-open="1"><div id="cList"></div></div>
+<div class="card">
+<b>👥 Pelanggan</b>
+<input id="cName" placeholder="Nama">
+<input id="cWa" placeholder="WhatsApp">
+<textarea id="cNeed" rows="2" placeholder="Kebutuhan"></textarea>
+<button type="button" id="cAdd">Simpan</button>
+<div id="cList" style="margin-top:10px"></div>
 </div>
+</div>
+
 <div id="set" hidden>
-  <div class="card" data-mod="Pengaturan AI dan catatan kantor">
-    <label>Kunci API Gemini<input type="password" id="key" autocomplete="off"></label>
-    <label>Model<input id="model"></label>
-    <label>Kunci API Groq<input type="password" id="gkey" autocomplete="off"></label>
-    <label>Model Groq<input id="gmodel"></label>
-    <label>Dipakai lebih dulu<select id="first"><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
-    <label>Catatan kantor (diingat semua pekerja)<textarea id="memo" rows="5" placeholder="Contoh: harga, target, aturan kerja"></textarea></label>
-    <label><input type="checkbox" id="auto" style="width:auto"> Optimalisasi otomatis tiap 1 jam (memakai kuota API)</label><br>
-    <button id="save">Simpan</button> <button class="alt" id="ping">Tes koneksi</button> <span id="saved"></span>
-    <p style="margin-top:10px;font-size:.85rem">Kunci API hanya disimpan di HP ini (tidak ikut cloud). Jangan tulis PIN atau kata sandi di catatan atau chat.</p>
-  </div>
-  <div class="card" data-mod="Tampilan login">
-    <p>Ganti foto background layar login. Foto akan dikompres otomatis & di-upload ke cloud.</p>
-    <label>Pilih foto<input type="file" id="bgFile" accept="image/*"></label>
-    <div class="row"><button id="bgSave" class="on">Terapkan</button><button id="bgReset" class="alt">Kembalikan default</button></div>
-    <p id="bgStatus" style="margin-top:6px;font-size:.82rem"></p>
-  </div>
-  <div class="card" data-mod="Ganti PIN"><input type="password" id="pin1" inputmode="numeric" placeholder="PIN baru"><input type="password" id="pin2" inputmode="numeric" placeholder="Ulangi PIN baru"><button id="pinSave">Ganti PIN</button></div>
-  <div class="card" data-mod="Reset data"><p>Menghapus SEMUA data di cloud & HP (chat, tugas, pelanggan, katalog, keuangan, pipeline, file Aset). PIN dan kunci API tetap.</p><button id="reset">Reset data</button></div>
-  <div class="card" data-mod="Cadangan data lokal"><p>File di Aset tidak ikut dicadangkan (sudah di cloud).</p><button id="backup">Unduh cadangan</button><label><p>Pulihkan dari cadangan</p><input type="file" id="restore" accept=".json"></label></div>
+<div class="card">
+<b>⚙️ Pengaturan</b>
+<p>Mode Penyimpanan: <b id="modeStatus">Memeriksa...</b></p>
+<button type="button" id="reset" style="margin-top:8px">Reset Data</button>
+</div>
 </div>
 </main>
+
 <script>
-const SUPABASE_URL = "https://bmkvjvocmgxotcwtamlq.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtdmtqdm9jbWd4b3Rjd3RhbWxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0NDY2MTgsImV4cCI6MjExMzAyMjYxOH0.lwZOqP1s-KAgnKnQMxlivLZnkisHuH69Kk6ZgG1ut04";
+// ===== DATA STORAGE (WITH MEMORY FALLBACK) =====
+const memStore = {};
+let storageAvailable = true;
 
-const TEAM=[
-["dir","🧭","Direktur","Menyusun prioritas, validasi produk, dan membagi pekerjaan lintas divisi",{agency:"Whisky",inFrom:"Founder Joy & Riset (soju)",outTo:"Marketing (wine) & Keuangan (rum)"}],
-["mkt","📣","Marketing","Konten, promosi, penawaran, dan closing pelanggan",{agency:"wine",inFrom:"Riset (soju) & Web dan Desain (vodka)",outTo:"Layanan Pelanggan (tequila)"}],
-["web","💻","Web dan Desain","Website, aplikasi, dan eksekusi produk digital",{agency:"vodka",inFrom:"Direktur (Whisky) & Riset (soju)",outTo:"Marketing (wine)"}],
-["cs","🎧","Layanan Pelanggan","Balasan chat, FAQ produk, dan penanganan keluhan",{agency:"tequila",inFrom:"Marketing (wine) & Keuangan (rum)",outTo:"Keuangan (rum) & Direktur (Whisky)"}],
-["fin","🧾","Keuangan","Anggaran, harga, margin, dan catatan biaya per produk",{agency:"rum",inFrom:"Direktur (Whisky) & Layanan Pelanggan (tequila)",outTo:"Marketing (wine) & Web dan Desain (vodka)"}],
-["rst","🔎","Riset","Ide produk digital baru dan analisis pasar",{agency:"soju",inFrom:"Founder Joy & Layanan Pelanggan (tequila)",outTo:"Direktur (Whisky), Web dan Desain (vodka) & Marketing (wine)"}]];
-const QUICK_PROMPTS={
-dir:["📊 Ringkasan aktivitas hari ini","🎯 Prioritaskan 5 produk hari ini","🔄 Evaluasi alur kerja tim","✅ Review QC produk terbaru"],
-mkt:["📱 3 ide caption IG untuk produk terbaru","📧 Draft penawaran ke pelanggan","🎨 Konsep kampanye minggu ini","💬 Follow-up pelanggan dingin"],
-web:["💻 Struktur landing page produk","✍️ Copywriting tombol CTA","🎯 Wireframe fitur baru","📦 Buat produk digital lengkap"],
-cs:["💬 Balasan komplain yang sopan","📋 FAQ untuk produk baru","🤝 Template follow-up pelanggan","⚡ Respons cepat untuk chat masuk"],
-fin:["💰 Hitung modal + profit 30%","📊 Rincian biaya produksi produk","💵 Rekomendasi harga jual","📈 Proyeksi pendapatan bulan ini"],
-rst:["🔍 3 ide produk digital baru yang laku","📈 Analisis kompetitor minggu ini","🎯 Riset kebutuhan pasar","💡 Variasi produk dari yang sudah ada"]
-};
-const $=id=>document.getElementById(id);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("kantor_"+k))??d}catch{return d}};
-const store=(k,v)=>{try{localStorage.setItem("kantor_"+k,JSON.stringify(v))}catch{alert("Penyimpanan penuh")}};
-let chats=load("chats",{}),tasks=load("tasks",[]),logs=load("logs",[]),cfg=load("cfg",{key:"",model:"gemini-flash-latest",memo:""}),finData=load("fin",[]),pipeline=load("pipeline",[]),now=null,busy=false;
-const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||"";e.textContent=text||"";return e};
-const findByName=name=>TEAM.find(t=>t[2].toLowerCase()===String(name||"").toLowerCase()||t[4].agency.toLowerCase()===String(name||"").toLowerCase());
-const fmtRp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
-const todayKey=()=>new Date().toISOString().slice(0,10);
+try {
+  const testKey = "__joy_test__";
+  localStorage.setItem(testKey, "1");
+  localStorage.removeItem(testKey);
+} catch {
+  storageAvailable = false;
+}
 
-let supabase=null,currentUser=null,syncTimer=null;
-try{
-  if(SUPABASE_URL.includes("bmkvjvocmgxotcwtamlq")&&SUPABASE_ANON_KEY.length>50){
-    supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  }else{
-    console.warn("Supabase belum dikonfigurasi. Aplikasi berjalan mode lokal (PIN).");
+const load = (k, d) => {
+  try {
+    if (storageAvailable) {
+      const raw = localStorage.getItem("joy_" + k);
+      return raw !== null ? JSON.parse(raw) : d;
+    }
+    return k in memStore ? memStore[k] : d;
+  } catch {
+    return k in memStore ? memStore[k] : d;
   }
-}catch(e){console.error("Supabase init error:",e)}
-
-function setSyncStatus(msg){const s=$("syncStatus");if(s)s.textContent=msg}
-
-function showEmailScreen(){
-  $("emailScreen").hidden=false;
-  $("lock").hidden=true;
-  $("lock").classList.remove("login-bg");
-}
-function hideEmailScreen(){$("emailScreen").hidden=true}
-let authMode="login";
-$("tabLogin").onclick=()=>{authMode="login";$("tabLogin").className="on";$("tabRegister").className="alt";$("emailSubmit").textContent="Masuk";$("emailNote").textContent=""};
-$("tabRegister").onclick=()=>{authMode="register";$("tabRegister").className="on";$("tabLogin").className="alt";$("emailSubmit").textContent="Daftar";$("emailNote").textContent=""};
-$("emailForm").onsubmit=async e=>{
-  e.preventDefault();
-  const email=$("emailInput").value.trim().toLowerCase();
-  const pass=$("passInput").value;
-  if(!email||!pass)return $("emailNote").textContent="Email & password wajib diisi";
-  if(pass.length<6)return $("emailNote").textContent="Password minimal 6 karakter";
-  $("emailSubmit").disabled=true;
-  $("emailNote").style.color="#4a6078";
-  $("emailNote").textContent=authMode==="login"?"Sedang masuk...":"Mendaftar...";
-  try{
-    let res;
-    if(authMode==="login"){
-      res=await supabase.auth.signInWithPassword({email,password:pass});
-    }else{
-      res=await supabase.auth.signUp({email,password:pass});
-      if(res.error&&res.error.message.includes("already registered")){
-        $("emailNote").textContent="Email sudah terdaftar. Silakan masuk.";
-        authMode="login";$("tabLogin").click();
-        $("emailSubmit").disabled=false;return;
-      }
-    }
-    if(res.error)throw res.error;
-    if(authMode==="register"){
-      $("emailNote").style.color="#16a34a";
-      $("emailNote").textContent="✅ Berhasil daftar! Silakan masuk.";
-      authMode="login";$("tabLogin").click();
-    }else{
-      await handleAfterLogin();
-    }
-  }catch(err){
-    $("emailNote").style.color="#dc2626";
-    $("emailNote").textContent=err.message||"Gagal. Cek email/password.";
-  }
-  $("emailSubmit").disabled=false;
 };
 
-async function handleAfterLogin(){
-  currentUser=supabase.auth.getUser().then(r=>r.data.user).catch(()=>null);
-  const user=await currentUser;
-  if(!user){showEmailScreen();return}
-  $("userEmail").textContent=user.email;
-  hideEmailScreen();
-  try{
-    const {data,error}=await supabase.from("user_data").select("data").eq("user_id",user.id).single();
-    if(error&&error.code!=="PGRST116"){throw error}
-    if(data&&data.data&&Object.keys(data.data).length>0){
-      $("syncModal").hidden=false;
-    }else{
-      await syncLocalToCloud();
-      enterApp();
-    }
-  }catch(err){
-    console.error("Cek cloud error:",err);
-    enterApp();
-  }
-}
-$("syncYes").onclick=async()=>{
-  $("syncModal").hidden=true;
-  const user=await currentUser;
-  try{
-    const {data}=await supabase.from("user_data").select("data").eq("user_id",user.id).single();
-    if(data&&data.data){
-      const d=data.data;
-      chats=d.chats||{};tasks=d.tasks||[];logs=d.logs||[];
-      finData=d.finData||[];pipeline=d.pipeline||[];
-      prods=d.prods||prods;custs=d.custs||custs;
-      if(d.cfg){cfg={...cfg,...d.cfg}}
-      if(d.mods)store("mods",d.mods);
-      store("chats",chats);store("tasks",tasks);store("logs",logs);
-      store("fin",finData);store("pipeline",pipeline);
-      store("prods",prods);store("custs",custs);
-    }
-    setSyncStatus("✅ Data cloud dimuat");
-  }catch(e){console.error(e);setSyncStatus("⚠️ Gagal muat cloud, pakai lokal")}
-  enterApp();
-};
-$("syncNo").onclick=async()=>{
-  $("syncModal").hidden=true;
-  await supabase.auth.signOut();
-  showEmailScreen();
+const store = (k, v) => {
+  memStore[k] = v;
+  try {
+    if (storageAvailable) localStorage.setItem("joy_" + k, JSON.stringify(v));
+  } catch {}
 };
 
-async function syncLocalToCloud(){
-  if(!supabase||!currentUser)return;
-  const user=await currentUser;
-  if(!user)return;
-  const payload={chats,tasks,logs,finData,pipeline,prods,custs,cfg:{...cfg,key:"",gkey:""},mods:load("mods",{})};
-  try{
-    const {error}=await supabase.from("user_data").upsert({user_id:user.id,data:payload},{onConflict:"user_id"});
-    if(error)throw error;
-    setSyncStatus("✅ Tersinkron ke cloud");
-  }catch(e){console.error(e);setSyncStatus("⚠️ Gagal sinkron")}
-}
-function scheduleSync(){
-  clearTimeout(syncTimer);
-  syncTimer=setTimeout(syncLocalToCloud,2000);
+let chats = load("chats", {});
+let tasks = load("tasks", []);
+let logs = load("logs", []);
+let finData = load("fin", []);
+let prods = load("prods", []);
+let custs = load("custs", []);
+let assets = load("assets", []);
+let now = null;
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+};
+
+function addLog(text) {
+  logs.unshift({ text, time: new Date().toLocaleString("id-ID") });
+  logs = logs.slice(0, 20);
+  store("logs", logs);
+  drawLogs();
 }
 
-async function enterApp(){
-  $("lock").hidden=true;
-  $("lock").classList.remove("login-bg");
-  sessionStorage.setItem("joy_corp_unlocked","1");
-  opened=true;
-  touch(true);
-  show("office");
-  optimize();
-}
+const TEAM = [
+  ["dir", "🧭", "Direktur", "Menyusun prioritas"],
+  ["mkt", "📣", "Marketing", "Konten & promosi"],
+  ["web", "💻", "Web & Desain", "Website & aplikasi"],
+  ["cs", "🎧", "Layanan Pelanggan", "Balas chat & keluhan"],
+  ["fin", "🧾", "Keuangan", "Anggaran & harga"],
+  ["rst", "🔎", "Riset", "Ide produk baru"]
+];
 
-if(supabase){
-  supabase.auth.onAuthStateChange((event,session)=>{
-    if(event==="SIGNED_OUT"){
-      sessionStorage.removeItem("joy_corp_unlocked");
-      currentUser=null;
-      showEmailScreen();
-    }else if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){
-      currentUser=Promise.resolve(session?.user||null);
-    }
+// ===== NAVIGATION =====
+function show(v) {
+  ["office", "chat", "tasks", "fin", "asset", "katalog", "cust", "set"].forEach(i => {
+    $(i).hidden = i !== v;
   });
+  document.querySelectorAll("nav button").forEach(b => {
+    b.className = b.dataset.v === v ? "on" : "alt";
+  });
+  if (v === "office") { drawRooms(); drawLogs(); }
+  if (v === "tasks") drawTasks();
+  if (v === "fin") drawFin();
+  if (v === "asset") drawAssets();
+  if (v === "katalog") drawP();
+  if (v === "cust") drawC();
 }
 
-$("logoutBtn").onclick=async()=>{
-  if(!supabase){alert("Mode lokal: tidak ada akun cloud untuk keluar.");return}
-  if(!confirm("Keluar dari akun? Data tersimpan aman di cloud."))return;
-  await supabase.auth.signOut();
-};
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.v)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+$("backOffice").addEventListener("click", () => show("office"));
 
-const IDLE_LIMIT=10*60*1000;
-let lastTouchWrite=0;
-function touch(force){
-const ts=Date.now();
-if(!force&&ts-lastTouchWrite<5000)return;
-lastTouchWrite=ts;
-localStorage.setItem("kantor_last_active",String(ts));
-localStorage.setItem("kantor_app_closed","0");
-}
-["pointerdown","keydown","scroll","input","touchstart"].forEach(ev=>window.addEventListener(ev,()=>touch(false),{passive:true}));
-window.addEventListener("pagehide",()=>{localStorage.setItem("kantor_app_closed","1");localStorage.setItem("kantor_last_active",String(Date.now()));syncLocalToCloud()});
-
-const draftKey=()=>now?"kantor_draft_"+now[0]:null;
-function saveDraft(){const k=draftKey();if(k)sessionStorage.setItem(k,$("text").value)}
-function loadDraft(){const k=draftKey();if(k)$("text").value=sessionStorage.getItem(k)||""}
-$("text").addEventListener("input",saveDraft);
-
-function addLog(from,to,msg){
-const time=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-logs.unshift({from,to,msg,time});
-if(logs.length>8)logs.length=8;
-store("logs",logs);
-drawLogs();
-scheduleSync();
-}
-function drawLogs(){
-const box=$("actList");
-if(!box)return;
-if(!logs.length){
-box.replaceChildren(el("div","actitem","Belum ada aktivitas lintas divisi. Buka ruang pekerja untuk memulai koordinasi."));
-return;
-}
-box.replaceChildren(...logs.map(l=>{
-const d=el("div","actitem");
-const b=el("b","",l.from+(l.to?" ➔ "+l.to:"")+": ");
-const s=document.createTextNode(l.msg);
-const t=el("small","",l.time);
-d.append(b,s,t);
-return d;
-}));
-}
-$("clearLog").onclick=()=>{logs=[];store("logs",logs);drawLogs();scheduleSync()};
-
-function findCatalogPrice(name){
-const n=String(name||"").toLowerCase();
-const match=prods.find(p=>n.includes(p.n.toLowerCase())||p.n.toLowerCase().includes(n));
-return match||null;
-}
-function submitToPipeline(text,divName){
-const matches=[...String(text||"").matchAll(/\[PRODUK:\s*([^\]]+)\]/gi)];
-matches.forEach(m=>{
-const name=m[1].trim();
-if(pipeline.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.status!=="rejected"))return;
-const catalog=findCatalogPrice(name);
-pipeline.unshift({
-  id:Date.now()+Math.random(),
-  name,
-  description:"",
-  price:catalog?catalog.p:"Belum ada di katalog",
-  catalogRef:catalog?catalog.n:null,
-  status:"draft",
-  createdBy:divName,
-  date:new Date().toISOString(),
-  qcNotes:"",
-  testResults:"",
-  content:text.slice(0,3000)
-});
-});
-if(matches.length){store("pipeline",pipeline);drawPipeline();drawDaily();scheduleSync()}
-}
-async function validateProduct(id){
-const p=pipeline.find(x=>x.id===id);
-if(!p||busy)return;
-if(!(cfg.key||cfg.gkey)){alert("Isi kunci API dulu di Peraturan");return go("set")}
-busy=true;
-p.status="review";
-store("pipeline",pipeline);
-drawPipeline();
-addLog(p.createdBy,"Direktur (Whisky)","Meminta QC produk: "+p.name.slice(0,35));
-const catalogInfo=p.catalogRef?`Produk ini ada di katalog sebagai "${p.catalogRef}" dengan harga "${p.price}".`:`Produk "${p.name}" BELUM ada di katalog. Harga pasar wajar harus direkomendasikan.`;
-const sys=`Anda Direktur Joy Corporation + tim QC. Tugas Anda memvalidasi produk digital sebelum dijual.
-Produk yang divalidasi:
-- Nama: ${p.name}
-- Pembuat: ${p.createdBy}
-- Status katalog: ${catalogInfo}
-
-Konten produk dari tim:
-${p.content}
-
-VALIDASI 4 POIN WAJIB (jawab dengan format ketat):
-1. ✅/❌ SESUAI HARGA: Apakah spesifikasi produk sepadan dengan harga? Jika belum ada di katalog, rekomendasikan harga wajar.
-2. ✅/❌ TERUKUR: Apakah ada angka/metric jelas (jumlah halaman, fitur, ukuran file, durasi, dll)?
-3. ✅/❋ TERUJI: Apakah produk sudah ditest/simulasi? Sebutkan cara uji yang sudah/sudah dilakukan.
-4. ✅/❌ MAKSIMAL: Apakah kualitas sudah optimal (tidak ada placeholder, "contoh", "segera", TBD)?
-
-FORMAT OUTPUT WAJIB:
-STATUS: [LOLOS/REVISI]
-SKOR: [X]/4
-CATATAN QC: [penjelasan singkat per poin, maksimal 150 kata]
-REKOMENDASI HARGA: [harga wajar jika produk layak jual]
-REVISI_DIBUTUHKAN: [jika REVISI, tulis instruksi perbaikan spesifik untuk divisi ${p.createdBy}]
-
-Jujur dan ketat. Jangan meloloskan produk yang masih ada placeholder atau belum terukur.`;
-try{
-const {d}=await call(JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:"Validasi produk: "+p.name}]}]}));
-const result=d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("")||"(kosong)";
-p.qcNotes=result;
-const isPass=/STATUS:\s*\[?LOLOS/i.test(result);
-p.status=isPass?"tested":"rejected";
-p.testDate=new Date().toISOString();
-const scoreMatch=result.match(/SKOR:\s*\[?(\d)/i);
-p.score=scoreMatch?Number(scoreMatch[1]):0;
-store("pipeline",pipeline);
-addLog("Direktur (Whisky)",isPass?"Aset (teruji)":p.createdBy,"QC "+p.name+": "+(isPass?"LOLOS ✓":"PERLU REVISI"));
-drawPipeline();
-drawDaily();
-scheduleSync();
-}catch(e){
-p.status="draft";
-store("pipeline",pipeline);
-drawPipeline();
-alert("Gagal QC: "+e.message);
-}
-busy=false;
-}
-async function reviseProduct(id){
-const p=pipeline.find(x=>x.id===id);
-if(!p)return;
-const feedback=prompt("Instruksi perbaikan untuk "+p.createdBy+":",p.qcNotes||"");
-if(!feedback)return;
-p.status="draft";
-p.revisionFeedback=feedback;
-store("pipeline",pipeline);
-drawPipeline();
-const div=findByName(p.createdBy);
-if(div){
-now=div;
-show("chat");
-drawChat();
-$("text").value=`[REVISI PRODUK: ${p.name}]\nFeedback QC:\n${feedback}\n\nPerbaiki produk agar lolos validasi (harga sesuai, terukur, teruji, maksimal).`;
-saveDraft();
-addLog("Direktur (Whisky)",div[2],"Mengirim revisi produk: "+p.name.slice(0,35));
-}
-}
-async function moveToAsset(id){
-const p=pipeline.find(x=>x.id===id);
-if(!p||p.status!=="tested")return alert("Produk harus lolos QC dulu");
-const meta={
-  name:p.name,
-  type:"Produk Digital (Teruji QC)",
-  price:p.price,
-  createdBy:p.createdBy,
-  createdDate:p.date,
-  testedDate:p.testDate,
-  score:p.score+"/4",
-  qcNotes:p.qcNotes,
-  catalogRef:p.catalogRef||"Produk baru (ditambahkan ke katalog)"
-};
-const metaText=Object.entries(meta).map(([k,v])=>`${k}: ${v}`).join("\n");
-const blob=new Blob([metaText+"\n\n=== KONTEN PRODUK ===\n\n"+p.content],{type:"text/plain"});
-const user=await currentUser;
-const path=user?`${user.id}/${p.name.replace(/[^\w\-]/g,"_")+".txt"}`:p.name.replace(/[^\w\-]/g,"_")+".txt";
-try{
-if(supabase&&user){
-  const {error}=await supabase.storage.from("assets").upload(path,blob,{upsert:true});
-  if(error)throw error;
-}
-const file=new File([blob],p.name.replace(/[^\w\-]/g,"_")+".txt",{type:"text/plain"});
-await db("readwrite",o=>o.add({name:p.name+" [TERUJI]",file,path}));
-p.status="archived";
-p.archivedDate=new Date().toISOString();
-store("pipeline",pipeline);
-addDailyTested(p.name,p.createdBy);
-addLog("Aset","Marketing (wine)","Produk teruji masuk Aset: "+p.name.slice(0,35));
-$("assetMsg").textContent="✅ "+p.name+" masuk Aset dengan metadata QC lengkap";
-drawPipeline();
-drawDaily();
-if(!assetOn){assetOn=true;applyMode();drawAssets()}
-scheduleSync();
-}catch(e){alert("Gagal memindahkan ke Aset: "+e.message)}
-}
-function deletePipeline(id){
-if(!confirm("Hapus produk ini dari pipeline?"))return;
-pipeline=pipeline.filter(x=>x.id!==id);
-store("pipeline",pipeline);
-drawPipeline();
-drawDaily();
-scheduleSync();
-}
-function drawPipeline(){
-const box=$("pipelineList");
-const stats=pipeline.reduce((a,p)=>{a[p.status]=(a[p.status]||0)+1;return a},{});
-$("pipelineStats").textContent=`${stats.draft||0} draft · ${stats.review||0} review · ${stats.tested||0} teruji`;
-if(!pipeline.length){
-box.replaceChildren(el("div","qc-result","Belum ada produk di pipeline. Produk akan otomatis masuk saat AI menulis [PRODUK: nama]."));
-return;
-}
-box.replaceChildren(...pipeline.filter(p=>p.status!=="archived").map(p=>{
-const card=el("div","pipeline-item");
-const head=el("div","p-head");
-const title=el("b","",p.name);
-const statusMap={draft:["status-draft","🟡 Draft"],review:["status-review","🔵 Review QC"],tested:["status-tested","🟢 Teruji"],rejected:["status-rejected","🔴 Revisi"]};
-const [cls,label]=statusMap[p.status]||["status-draft","Draft"];
-const badge=el("span","status-badge "+cls,label);
-head.append(title,badge);
-const meta=el("div","p-meta","Oleh: "+p.createdBy+" · "+new Date(p.date).toLocaleString("id-ID")+" · Harga: "+p.price);
-const desc=el("div","p-desc",(p.description||p.content||"").slice(0,200)+(p.content&&p.content.length>200?"...":""));
-const actions=el("div","p-actions");
-if(p.status==="draft"){
-const v=el("button","on","🔍 Validasi QC");v.onclick=()=>validateProduct(p.id);
-const d=el("button","alt","Hapus");d.onclick=()=>deletePipeline(p.id);
-actions.append(v,d);
-}else if(p.status==="review"){
-const w=el("button","alt","⏳ Menunggu QC...");w.disabled=true;
-actions.append(w);
-}else if(p.status==="tested"){
-const m=el("button","on","📦 Pindahkan ke Aset");m.onclick=()=>moveToAsset(p.id);
-const d=el("button","alt","Hapus");d.onclick=()=>deletePipeline(p.id);
-actions.append(m,d);
-}else if(p.status==="rejected"){
-const r=el("button","on","✏️ Kirim Revisi ke "+p.createdBy);r.onclick=()=>reviseProduct(p.id);
-const v=el("button","alt","🔍 Validasi Ulang");v.onclick=()=>validateProduct(p.id);
-const d=el("button","alt","Hapus");d.onclick=()=>deletePipeline(p.id);
-actions.append(r,v,d);
-}
-card.append(head,meta,desc,actions);
-if(p.qcNotes){
-const qc=el("div","qc-result");
-qc.append(el("small","","📋 Hasil QC · Skor: "+(p.score||"?")+"/4"));
-qc.append(document.createTextNode(p.qcNotes));
-card.append(qc);
-}
-if(p.revisionFeedback){
-const rf=el("div","qc-result");
-rf.style.borderLeftColor="#dc2626";
-rf.append(el("small","","📝 Feedback Revisi"));
-rf.append(document.createTextNode(p.revisionFeedback));
-card.append(rf);
-}
-return card;
-}));
+// ===== ROOMS & LOGS =====
+function drawRooms() {
+  $("rooms").replaceChildren(...TEAM.map(t => {
+    const b = el("button", "room");
+    b.type = "button";
+    b.append(el("i", "", t[1]), el("b", "", t[2]), el("small", "", t[3]));
+    b.addEventListener("click", () => {
+      now = t;
+      show("chat");
+      $("who").textContent = t[1] + " " + t[2];
+      drawChat();
+    });
+    return b;
+  }));
 }
 
-function getDailyTested(){
-const key="kantor_daily_"+todayKey();
-return load(key,[]);
-}
-function addDailyTested(name,divName){
-const key="kantor_daily_"+todayKey();
-const list=getDailyTested();
-if(list.some(p=>p.name.toLowerCase()===name.toLowerCase()))return;
-list.push({name,div:divName,time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})});
-store(key,list);
-drawDaily();
-}
-function drawDaily(){
-const list=getDailyTested();
-$("dailyCount").textContent=list.length;
-$("dailyBar").style.width=Math.min(100,list.length/5*100)+"%";
-$("dailyDate").textContent="Tanggal: "+new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"})+" · hanya produk teruji QC";
-$("dailyList").replaceChildren(...list.map(p=>{
-const s=el("span","","✓ "+p.name);
-s.title="Diuji oleh QC · "+p.time;
-return s;
-}));
-if(!list.length)$("dailyList").replaceChildren(el("small","","Belum ada produk teruji hari ini. Produk harus lolos QC dulu untuk dihitung."));
-}
-
-const MAIN_MODS=["office","tasks","fin","set"];
-let curView="office";
-function show(v){
-curView=v;
-["office","chat","tasks","fin","asset","katalog","cust","set"].forEach(i=>$(i).hidden=i!==v);
-document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.v===v?"on":"alt");
-if(v==="tasks")drawTasks();
-if(v==="office"){drawRooms();drawLogs();drawDaily();drawPipeline()}
-if(v==="fin")drawFin();
-if(v==="asset")drawAssets();
-if(v==="katalog")drawP();
-if(v==="cust")drawC();
-touch(true);
-}
-function drawRooms(){
-$("rooms").replaceChildren(...TEAM.map(t=>{
-const b=el("button","room"),n=tasks.filter(x=>x.to===t[0]).length;
-const todayProd=getDailyTested().filter(p=>p.div===t[2]).length;
-const fl=el("small","flow","Agency: "+t[4].agency+" · "+t[4].inFrom+" ➔ "+t[4].outTo);
-b.append(el("i","",t[1]),el("b","",t[2]),el("small","",t[3]+(n?" · "+n+" tugas":"")+(todayProd?" · "+todayProd+" teruji":"")),fl);
-b.onclick=()=>{now=t;show("chat");drawChat()};return b}));
-}
-function drawAgencyBar(){
-if(!now)return;
-const a=now[4];
-$("agencyInfo").innerHTML=`<b>Agency:</b> <span>${a.agency}</span> · <b>Input:</b> ${a.inFrom} · <b>Estafet:</b> ${a.outTo}`;
-}
-function drawQuickPrompts(){
-const box=$("quickPrompts");
-if(!now){box.replaceChildren();return}
-const list=QUICK_PROMPTS[now[0]]||[];
-box.replaceChildren(...list.map(p=>{
-const b=el("button","",p);
-b.onclick=()=>{$("text").value=p.slice(p.indexOf(" ")+1);$("text").focus();saveDraft()};
-return b;
-}));
-}
-function drawChat(){
-$("who").textContent=now[1]+" "+now[2];
-drawAgencyBar();
-drawQuickPrompts();
-loadDraft();
-$("log").replaceChildren(...(chats[now[0]]||[]).map(m=>el("div","msg"+(m.role==="user"?" me":""),m.text)));
-}
-function detectTargetDiv(currentDivName,text){
-const m=String(text||"").match(/\[Estafet ke:\s*([^\]]+)\]/i);
-if(m){
-const found=findByName(m[1].trim());
-if(found&&found[2]!==currentDivName)return found;
-}
-const cur=findByName(currentDivName);
-const defTarget=findByName((cur?.[4]?.outTo||"").split("(")[0].split(",")[0].split("&")[0].trim());
-return defTarget&&defTarget[2]!==currentDivName?defTarget:TEAM[0];
-}
-function relayTask(sourceTask,targetName){
-const target=findByName(targetName)||TEAM[0];
-now=target;
-show("chat");
-drawChat();
-$("text").value=`[Estafet dari ${sourceTask.name} - ${sourceTask.title}]\nTindak lanjuti hasil berikut sesuai peran ${target[2]} (${target[4].agency}):\n${sourceTask.result.slice(0,900)}`;
-saveDraft();
-addLog(sourceTask.name,target[2],"Menyiapkan estafet tugas: "+sourceTask.title.slice(0,45));
-$("text").focus();
-}
-function drawTasks(){
-$("tasks").replaceChildren(...(tasks.length?tasks.map((t,i)=>{
-const c=el("div","card"),d=el("button","alt","Hapus"),s=el("button","alt","Salin hasil");
-d.onclick=()=>{tasks.splice(i,1);store("tasks",tasks);drawTasks();scheduleSync()};
-s.onclick=()=>navigator.clipboard.writeText(t.result).then(()=>s.textContent="Tersalin");
-const r=el("div","row");r.append(s,d);
-const nextDiv=detectTargetDiv(t.name,t.result);
-if(nextDiv&&nextDiv[2]!==t.name){
-const rel=el("button","on","Estafet ke "+nextDiv[2]);
-rel.onclick=()=>relayTask(t,nextDiv[2]);
-r.append(rel);
-}
-c.append(el("b","",t.name+": "+t.title),el("p","",t.date),el("div","msg",t.result),r);return c
-}):[el("div","card","Belum ada tugas. Buka ruang pekerja, lalu tekan Beri tugas.")]));
-}
-
-function drawFin(){
-const today=todayKey();
-const month=today.slice(0,7);
-let todayNet=0,monthNet=0,total=0;
-finData.forEach(f=>{
-const d=f.date||todayKey();
-const val=f.type==="in"?Number(f.amount):-Number(f.amount);
-total+=val;
-if(d===today)todayNet+=val;
-if(d.startsWith(month))monthNet+=val;
-});
-$("finToday").textContent=fmtRp(todayNet);
-$("finToday").className=todayNet>=0?"fin-in":"fin-out";
-$("finMonth").textContent=fmtRp(monthNet);
-$("finMonth").className=monthNet>=0?"fin-in":"fin-out";
-$("finBalance").textContent=fmtRp(total);
-$("finBalance").className=total>=0?"fin-in":"fin-out";
-$("finDate").value=today;
-const sorted=[...finData].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id-a.id);
-$("finList").replaceChildren(...(sorted.length?sorted.map(f=>{
-const d=el("div","fin-item");
-const left=el("div","");
-left.append(el("b","",fmtRp(f.amount)),el("small","",(f.date||"")+" · "+f.desc));
-const right=el("div","");
-right.style.textAlign="right";
-const tag=el("b",f.type==="in"?"fin-in":"fin-out",f.type==="in"?"+ Masuk":"- Keluar");
-const del=el("button","alt","Hapus");
-del.style.cssText="padding:3px 8px;font-size:.72rem;margin-top:4px";
-del.onclick=()=>{if(confirm("Hapus transaksi ini?")){finData=finData.filter(x=>x.id!==f.id);store("fin",finData);drawFin();scheduleSync()}};
-right.append(tag,el("br"),del);
-d.append(left,right);return d;
-}):[el("div","fin-item",el("small","","Belum ada transaksi."))]));
-}
-$("finAdd").onclick=()=>{
-const amt=Number($("finAmount").value);
-const desc=$("finDesc").value.trim();
-const date=$("finDate").value||todayKey();
-if(!amt||amt<=0)return alert("Nominal harus lebih dari 0");
-if(!desc)return alert("Keterangan wajib diisi");
-finData.unshift({id:Date.now(),amount:amt,type:$("finType").value,desc,date});
-store("fin",finData);
-$("finAmount").value=$("finDesc").value="";
-addLog("Founder Joy","Keuangan (rum)",($("finType").value==="in"?"Pemasukan ":"Pengeluaran ")+fmtRp(amt)+" · "+desc.slice(0,30));
-drawFin();
-scheduleSync();
-};
-
-async function gemini(body){
-let err;
-for(const [i,m] of [cfg.model,"gemini-flash-lite-latest","gemini-flash-lite-latest"].entries()){
-if(i)await new Promise(ok=>setTimeout(ok,i*2000));
-let r,d;
-try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key},body,signal:AbortSignal.timeout(30000)});
-d=await r.json();}catch(e){err=e.name==="TimeoutError"?"Google tidak membalas dalam 30 detik. Coba lagi nanti.":"Tidak bisa menghubungi Google. Cek internet.";continue}
-if(r.ok)return {d,m};
-err=r.status===503?"Server Google sedang penuh. Coba lagi beberapa menit.":r.status===429?"Kuota API habis atau terlalu cepat. Coba lagi nanti.":d.error?.message||"HTTP "+r.status;
-if(r.status!==503&&r.status!==429&&r.status!==500)break;
-}
-throw Error(err);
-}
-async function groq(body){
-const b=JSON.parse(body),messages=[];
-if(b.systemInstruction)messages.push({role:"system",content:b.systemInstruction.parts[0].text});
-b.contents.forEach(c=>messages.push({role:c.role==="model"?"assistant":"user",content:c.parts[0].text}));
-const m=cfg.gmodel||"openai/gpt-oss-120b";
-let r,d;
-try{r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+cfg.gkey},body:JSON.stringify({model:m,messages}),signal:AbortSignal.timeout(30000)});d=await r.json()}
-catch(e){throw Error(e.name==="TimeoutError"?"Groq tidak membalas dalam 30 detik.":"Tidak bisa menghubungi Groq. Cek internet.")}
-if(!r.ok)throw Error(r.status===429?"Kuota Groq habis atau terlalu cepat.":r.status===401?"Kunci Groq salah.":d.error?.message||"HTTP "+r.status);
-return {d:{candidates:[{content:{parts:[{text:d.choices?.[0]?.message?.content||""}]}}]},m};
-}
-async function call(body){
-const engines=[["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]];
-if(cfg.first==="groq")engines.reverse();
-const errs=[];
-for(const [name,key,fn] of engines){if(!key)continue;try{return await fn(body)}catch(e){errs.push(name+": "+e.message)}}
-throw Error(errs.join(" | ")||"Kunci API belum diisi");
-}
-async function ask(worker,history,extraContext=""){
-const ag=worker[4];
-const todayProds=getDailyTested();
-const dailyStatus=`Target hari ini: ${todayProds.length}/5 produk digital TERUJI QC. ${todayProds.length? "Sudah teruji: "+todayProds.map(p=>p.name).join(", ")+".":"Belum ada produk teruji hari ini."}`;
-const otherTasks=tasks.filter(t=>t.to!==worker[0]&&t.to!=="auto").slice(0,6).map(t=>`- [${t.name}] ${t.title}: ${t.result.slice(0,180).replace(/\n/g," ")}...`).join("\n");
-const sys=`Anda ${worker[2]} (Agency: ${ag.agency}) di Joy Corporation, usaha jasa digital di Jakarta Barat.
-Tugas utama Anda: ${worker[3]}.
-Input alur: ${ag.inFrom}. Estafet alur: ${ag.outTo}.
-Founder / Owner: Joy (Ade Kurnia Sandy).
-
-TARGET HARIAN: 5 produk digital TERUJI berbeda setiap hari. Produk harus melalui QC ketat sebelum dihitung.
-${dailyStatus}
-
-ATURAN PRODUK DIGITAL (WAJIB):
-1. Setiap produk harus SESUAI HARGA — spesifikasi sepadan dengan harga di katalog.
-2. Setiap produk harus TERUKUR — ada angka jelas (jumlah halaman, fitur, ukuran, durasi, dll).
-3. Setiap produk harus TERUJI — sudah ditest/simulasi, bukan sekadar konsep.
-4. Setiap produk harus MAKSIMAL — tidak ada placeholder, "contoh", "segera", TBD.
-5. Jika Anda membuat produk digital BARU, tulis di akhir jawaban: [PRODUK: nama singkat produk]
-6. Produk akan otomatis masuk Pipeline QC. Hanya yang lolos QC (skor 4/4) yang dihitung di target harian dan bisa masuk Aset.
-
-STATUS KOLABORASI TIM:
-${otherTasks||"(belum ada tugas divisi lain)"}
-
-ATURAN KERJA:
-1. Bahasa Indonesia sederhana, proaktif, jujur sesuai fakta, solusi konkret dan efisien.
-2. JANGAN menebak. Tanyakan jika data kurang. Tetap tenang saat dikritik.
-3. Selalu rujuk hasil kerja divisi lain agar saling berkaitan.
-4. Di bagian akhir jawaban, tulis satu baris: [Estafet ke: <Nama Divisi>] <instruksi singkat>
-5. Anda hanya bisa menulis teks. Jangan mengaku sudah mengirim, memasang, membayar, atau mencari di internet.
-${extraContext}
-
-Catatan kantor: ${cfg.memo||"(kosong)"}
-Pelajaran kerja: ${cfg.learn||"(belum ada)"}`;
-const {d}=await call(JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:history.map(m=>({role:m.role,parts:[{text:m.text}]}))}));
-const t=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
-if(!t)throw Error("Jawaban kosong, coba lagi");return t;
-}
-async function send(isTask,customPrompt){
-touch(true);
-const q=customPrompt||$("text").value.trim(),w=now;
-if(!q||busy||!w)return;
-if(!(cfg.key||cfg.gkey)){alert("Isi kunci API dulu di Peraturan");return go("set")}
-busy=true;$("send").disabled=$("task").disabled=$("chain").disabled=true;
-const h=chats[w[0]]||(chats[w[0]]=[]);
-const msg={role:"user",text:(isTask?"TUGAS: ":"")+q};
-h.push(msg);if(!customPrompt){$("text").value="";saveDraft()}drawChat();$("log").append(el("div","msg","Sedang mengetik..."));
-addLog("Founder Joy",w[2]+" ("+w[4].agency+")",(isTask?"Beri tugas: ":"Chat: ")+q.slice(0,55)+(q.length>55?"...":""));
-try{
-const a=await ask(w,h.slice(-19));
-h.push({role:"model",text:a});store("chats",chats);
-submitToPipeline(a,w[2]);
-const nextDiv=detectTargetDiv(w[2],a);
-if(isTask){
-tasks.unshift({to:w[0],name:w[2],title:q.slice(0,60),result:a,date:new Date().toLocaleString("id-ID")});
-store("tasks",tasks);
-addLog(w[2]+" ("+w[4].agency+")",nextDiv?nextDiv[2]+" ("+nextDiv[4].agency+")":"Whisky","Selesai tugas & siap estafet"+(nextDiv?" ke "+nextDiv[2]:""));
-}else{
-addLog(w[2]+" ("+w[4].agency+")",nextDiv?nextDiv[2]+" ("+nextDiv[4].agency+")":"Founder Joy","Merespons diskusi"+(nextDiv?" · terkait "+nextDiv[2]:""));
-}
-scheduleSync();
-}catch(e){h.splice(h.indexOf(msg),1);if(!customPrompt){$("text").value=q;saveDraft()}alert("Gagal: "+e.message)}
-busy=false;$("send").disabled=$("task").disabled=$("chain").disabled=false;
-if(now===w)drawChat();
-touch(true);
-}
-$("send").onclick=()=>send(false);
-$("task").onclick=()=>send(true);
-$("chain").onclick=()=>{
-if(!now||busy)return;
-const base=$("text").value.trim()||`Sinkronkan alur kerja ${now[2]} (${now[4].agency}) dari ${now[4].inFrom} menuju ${now[4].outTo} untuk mencapai target 5 produk teruji hari ini`;
-send(true,"[ALUR ESTAFET LINTAS DIVISI] "+base);
-};
-$("clear").onclick=()=>{if(!busy&&confirm("Hapus chat ini?")){delete chats[now[0]];sessionStorage.removeItem(draftKey());store("chats",chats);drawChat();scheduleSync()}};
-["key","model","memo"].forEach(k=>$(k).value=cfg[k]||"");
-$("save").onclick=()=>{cfg={...cfg,auto:$("auto").checked,gkey:$("gkey").value.trim(),gmodel:$("gmodel").value.trim()||"openai/gpt-oss-120b",first:$("first").value,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",memo:$("memo").value.trim()};store("cfg",cfg);$("saved").textContent="Tersimpan";addLog("Founder Joy","Semua Agency","Memperbarui peraturan & catatan kantor");scheduleSync()};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
-const dbp=new Promise((ok,no)=>{const r=indexedDB.open("kantor_aset",1);r.onupgradeneeded=()=>r.result.createObjectStore("a",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function db(mode,fn){const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
-const addAsset=async x=>{try{await db("readwrite",o=>o.add(x));$("assetMsg").textContent="Tersimpan di memori HP: "+x.name;addLog("vodka","wine","Aset siap pakai: "+x.name);scheduleSync()}catch{alert("Gagal menyimpan. Penyimpanan HP mungkin penuh.")}};
-let assetOn=false;
-function applyMode(){const b=$("assetMode");b.className="tg"+(assetOn?" live":"");b.innerHTML='<span class="dot"></span><span>Aset: '+(assetOn?"ON, tampil unduh dan hapus":"OFF, simpan produk")+'</span><b>'+(assetOn?"ON":"OFF")+'</b>';$("assetForm").hidden=assetOn;$("list").hidden=!assetOn}
-$("assetMode").onclick=()=>{assetOn=!assetOn;applyMode();if(assetOn)drawAssets()};
-async function drawAssets(){applyMode();
-let keys=[],items=[];
-try{keys=await db("readonly",o=>o.getAllKeys());items=await db("readonly",o=>o.getAll())}catch{$("list").textContent="Penyimpanan aset tidak bisa dibuka.";return}
-items=items.filter(x=>x.name!=="__bg__");
-if(!items.length){$("list").replaceChildren(el("div","card","Belum ada file atau link tersimpan di Aset."));return}
-$("list").replaceChildren(...items.map((x,i)=>{
-const c=el("div","card"),a=el("a","",x.file?"Unduh":"Buka"),d=el("button","alt","Hapus"),r=el("div","row");
-if(x.file){a.href=URL.createObjectURL(x.file);a.download=x.name}else{a.href=x.url;a.target="_blank";a.rel="noopener"}
-d.onclick=async()=>{
-const ok=confirm(`Yakin ingin menghapus "${x.name}" dari memori HP? Tindakan ini tidak bisa dibatalkan.`);
-if(!ok)return;
-if(x.path&&supabase){
-  try{await supabase.storage.from("assets").remove([x.path])}catch{}
-}
-await db("readwrite",o=>o.delete(keys[i]));
-$("assetMsg").textContent="Dihapus dari memori HP: "+x.name;
-drawAssets();
-scheduleSync();
-};
-r.append(a,d);c.append(el("b","",x.name),r);return c}).reverse());
-}
-$("file").onchange=async()=>{
-const user=await currentUser;
-for(const f of $("file").files){
-  let path=null;
-  if(supabase&&user){
-    path=`${user.id}/${Date.now()}_${f.name}`;
-    try{
-      const {error}=await supabase.storage.from("assets").upload(path,f,{upsert:true});
-      if(error)throw error;
-    }catch(e){alert("Gagal upload ke cloud: "+e.message);path=null}
-  }
-  await addAsset({name:f.name,file:f,path});
-}
-$("file").value="";drawAssets()
-};
-$("addLink").onclick=async()=>{const url=$("linkUrl").value.trim();if(!/^https?:\/\//i.test(url))return alert("Link harus diawali https://");
-await addAsset({name:$("linkName").value.trim()||url,url});$("linkName").value=$("linkUrl").value="";drawAssets()};
-let prods=load("prods",[["Website usaha","Mulai Rp1.000.000","Profil usaha, layanan, dan tombol WhatsApp."],["Katalog online","Mulai Rp1.500.000","Daftar produk dan pemesanan lewat WhatsApp."],["Asisten chat AI","Segera hadir","Menjawab pertanyaan pelanggan."],["Aplikasi kasir","Segera hadir","Transaksi per cabang dan kasir."]].map(([n,p,d])=>({n,p,d}))),custs=load("custs",[]);
-function list(box,arr,key,view,draw){$(box).replaceChildren(...arr.map((x,i)=>{const c=el("div","card"),r=el("div","row"),d=el("button","alt","Hapus");
-d.onclick=()=>{if(confirm("Hapus data ini?")){arr.splice(i,1);store(key,arr);draw();scheduleSync()}};view(x,c,r,i);r.append(d);c.append(r);return c}))}
-const drawP=()=>list("pList",prods,"prods",(x,c,r)=>{const b=el("button","","Salin untuk WhatsApp");b.onclick=()=>navigator.clipboard.writeText(`*${x.n}*\n${x.p}\n${x.d}\n\nJoy Corporation`).then(()=>b.textContent="Tersalin");c.append(el("b","",x.n),el("p","",x.p),el("p","",x.d));r.append(b)},drawP);
-const drawC=()=>list("cList",custs,"custs",(x,c,r,i)=>{
-const a=el("a","","Chat WhatsApp");a.href="https://wa.me/"+x.w.replace(/\D/g,"").replace(/^0/,"62");a.target="_blank";a.rel="noopener";
-const q=el("button","on","Buat Penawaran");
-q.onclick=()=>openQuoteModal(x,i);
-c.append(el("b","",x.n),el("p","",x.w),el("p","",x.d));
-if(x.w)r.append(a);
-r.append(q);
-},drawC);
-
-function openQuoteModal(cust,custIdx){
-const modal=el("div","quote-modal");
-const box=el("div","quote-box");
-box.innerHTML=`<h4>📧 Penawaran untuk ${cust.n}</h4>
-<label>Pilih produk dari katalog:</label>
-<div id="qProds"></div>
-<label>Atau tulis manual (pisahkan koma):</label>
-<input id="qCustom" placeholder="Contoh: Website usaha, Katalog online">
-<label>Diskon khusus (opsional):</label>
-<input id="qDiscount" placeholder="Contoh: 10% atau gratis maintenance 1 bulan">
-<label>Catatan tambahan:</label>
-<textarea id="qNote" rows="2" placeholder="Catatan untuk AI agar penawaran lebih personal"></textarea>
-<div class="row" style="margin-top:10px">
-<button id="qGen" class="on">Generate dengan AI</button>
-<button id="qCancel" class="alt">Batal</button>
-</div>
-<div id="qResult" style="margin-top:10px"></div>`;
-modal.append(box);document.body.append(modal);
-const prodBox=box.querySelector("#qProds");
-prods.forEach((p,i)=>{
-const lb=el("label","");
-lb.style.cssText="display:flex;gap:6px;align-items:center;font-size:.85rem;margin:4px 0";
-const cb=el("input","");cb.type="checkbox";cb.style.width="auto";cb.value=i;
-lb.append(cb,document.createTextNode(" "+p.n+" — "+p.p));
-prodBox.append(lb);
-});
-box.querySelector("#qCancel").onclick=()=>modal.remove();
-box.querySelector("#qGen").onclick=async()=>{
-const selected=[...prodBox.querySelectorAll("input:checked")].map(c=>prods[c.value]);
-const custom=box.querySelector("#qCustom").value.trim();
-const disc=box.querySelector("#qDiscount").value.trim();
-const note=box.querySelector("#qNote").value.trim();
-if(!selected.length&&!custom)return alert("Pilih minimal 1 produk");
-const prodList=selected.map(p=>`- ${p.n} (${p.p}): ${p.d}`).join("\n")+(custom?"\n- "+custom:"");
-const resultBox=box.querySelector("#qResult");
-resultBox.innerHTML="<small>AI sedang membuat penawaran...</small>";
-const sys=`Anda Marketing Joy Corporation. Buat teks penawaran WhatsApp yang profesional, ramah, dan persuasif untuk pelanggan bernama ${cust.n} dengan kebutuhan: ${cust.d||"belum dijelaskan"}.
-Produk yang ditawarkan:
-${prodList}
-${disc?"Penawaran spesial: "+disc:""}
-${note?"Catatan tambahan: "+note:""}
-Format: sapaan personal, ringkasan kebutuhan, daftar produk dengan harga, nilai tambah, ajakan bertindak, penutup hangat. Jangan pakai emoji berlebihan. Maksimal 250 kata.`;
-try{
-const {d}=await call(JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:"Buatkan penawaran untuk "+cust.n}]}]}));
-const text=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"(kosong)";
-resultBox.innerHTML="";
-const ta=el("textarea","");ta.rows=10;ta.value=text;
-const copy=el("button","on","Salin & buka WhatsApp");
-copy.onclick=()=>{
-navigator.clipboard.writeText(text).then(()=>{
-copy.textContent="Tersalin!";
-setTimeout(()=>window.open("https://wa.me/"+cust.w.replace(/\D/g,"").replace(/^0/,"62"),"_blank"),500);
-});
-};
-resultBox.append(ta,copy);
-addLog("Marketing (wine)","Layanan Pelanggan (tequila)","Membuat penawaran untuk "+cust.n);
-}catch(e){resultBox.textContent="Gagal: "+e.message}
-};
-}
-
-function add(ids,arr,key,keys,draw){const v=ids.map(i=>$(i).value.trim());if(!v[0])return alert("Nama wajib diisi");arr.unshift(Object.fromEntries(keys.map((k,i)=>[k,v[i]])));store(key,arr);ids.forEach(i=>$(i).value="");draw();
-if(key==="prods")addLog("Keuangan (rum)","Marketing (wine)","Layanan katalog baru: "+v[0]);
-if(key==="custs")addLog("Marketing (wine)","Layanan Pelanggan (tequila)","Prospek/pelanggan baru: "+v[0]);
-scheduleSync();
-}
-$("pAdd").onclick=()=>add(["pName","pPrice","pDesc"],prods,"prods",["n","p","d"],drawP);
-$("cAdd").onclick=()=>add(["cName","cWa","cNeed"],custs,"custs",["n","w","d"],drawC);
-$("backup").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({prods,custs,tasks,fin:finData,logs,pipeline})],{type:"application/json"}));a.download="cadangan-joy-corp.json";a.click()};
-$("restore").onchange=async()=>{try{const d=JSON.parse(await $("restore").files[0].text());if(!Array.isArray(d.prods)||!Array.isArray(d.custs)||!Array.isArray(d.tasks))throw 0;if(!confirm("Ganti data sekarang dengan isi cadangan?"))return;prods=d.prods;custs=d.custs;tasks=d.tasks;finData=Array.isArray(d.fin)?d.fin:finData;if(Array.isArray(d.logs))logs=d.logs;if(Array.isArray(d.pipeline))pipeline=d.pipeline;store("prods",prods);store("custs",custs);store("tasks",tasks);store("fin",finData);store("logs",logs);store("pipeline",pipeline);alert("Data dipulihkan");scheduleSync();location.reload()}catch{alert("File cadangan tidak sesuai")}};
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
-const BASE="7a9ad10839e325ccf431f45f578a88214d1506fd85a5cd22d1120f80c9cb59e4";
-const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-let done=null,opened=false;
-function unlock(login){
-if(done)done(false);
-const isLogin=Boolean(login);
-$("lockTitle").textContent=isLogin?"Masuk Kantor Joy Corporation":"Bagian terkunci (PIN)";
-$("lock").classList.toggle("login-bg",isLogin);
-$("lockForgot").hidden=!isLogin;
-$("lockPin").value=$("lockNote").textContent="";
-$("lock").hidden=false;
-setTimeout(()=>$("lockPin").focus(),50);
-return new Promise(ok=>done=ok);
-}
-const close=v=>{$("lock").hidden=true;$("lock").classList.remove("login-bg");touch(true);const f=done;done=null;f&&f(v)};
-$("lockForm").onsubmit=async e=>{e.preventDefault();if(await sha($("lockPin").value.trim())===load("pin",BASE)){
-  sessionStorage.setItem("joy_corp_unlocked","1");
-  close(true);
-}else $("lockNote").textContent="PIN tidak sesuai."};
-$("lockForgot").onclick=()=>{store("pin",BASE);$("lockNote").textContent="PIN dikembalikan ke PIN dasar."};
-
-async function go(v){
-if((v==="asset"||v==="set")&&!await unlock(false))return;
-if(v==="asset"){assetOn=false;$("assetMsg").textContent=""}
-show(v);
-}
-$("pinSave").onclick=async()=>{const a=$("pin1").value.trim(),b=$("pin2").value.trim();if(a.length<4||a!==b)return alert("PIN minimal 4 angka dan kedua isian harus sama");store("pin",await sha(a));$("pin1").value=$("pin2").value="";alert("PIN sudah diganti")};
-$("reset").onclick=async()=>{
-if(busy||!confirm("Semua data di cloud & HP akan hilang permanen. Lanjutkan?")||!await unlock(false))return;
-const user=await currentUser;
-if(supabase&&user){
-  try{
-    await supabase.from("user_data").delete().eq("user_id",user.id);
-    const {data:files}=await supabase.storage.from("assets").list(user.id);
-    if(files&&files.length){
-      const paths=files.map(f=>`${user.id}/${f.name}`);
-      await supabase.storage.from("assets").remove(paths);
-    }
-  }catch(e){console.error(e)}
-}
-await db("readwrite",o=>o.clear());["chats","tasks","prods","custs","logs","fin","pipeline","last_active","app_closed","last"].forEach(k=>localStorage.removeItem("kantor_"+k));
-for(let i=0;i<10;i++)localStorage.removeItem("kantor_daily_"+new Date(Date.now()-i*86400000).toISOString().slice(0,10));
-delete cfg.learn;delete cfg.memo;store("cfg",cfg);location.reload()};
-const MEMO=`PERATURAN KANTOR
-1. Jujur sesuai fakta, tidak menebak, tidak mengarang.
-2. Proaktif, beri solusi konkret dan efisien, tetap tenang.
-3. Keamanan sistem selalu ditingkatkan: usulkan perbaikan bila menemukan risiko.
-4. Optimalisasi setiap 1 jam tanpa menghapus file apa pun.
-5. Kemampuan tim ditingkatkan dari pelajaran pekerjaan sebelumnya.
-6. PIN dan kata sandi tidak boleh ditampilkan atau dibagikan di mana pun.
-7. Tidak menawarkan investasi atau menjanjikan keuntungan.
-8. Keputusan harga, pembayaran, dan pengiriman ada di Owner Joy.
-9. TARGET HARIAN: 5 produk digital TERUJI berbeda. Setiap produk harus:
-   - SESUAI HARGA (spesifikasi sepadan dengan harga katalog)
-   - TERUKUR (ada angka jelas: jumlah, ukuran, durasi, fitur)
-   - TERUJI (sudah ditest/simulasi, bukan konsep)
-   - MAKSIMAL (tidak ada placeholder, "contoh", "segera", TBD)
-10. Produk hanya dihitung di target harian setelah LOLOS QC (skor 4/4).`;
-if(!cfg.memo){cfg.memo=MEMO;$("memo").value=MEMO;store("cfg",cfg)}
-$("auto").checked=cfg.auto!==false;
-$("gkey").value=cfg.gkey||"";$("gmodel").value=cfg.gmodel||"openai/gpt-oss-120b";$("first").value=cfg.first||"gemini";
-async function optimize(){
-if(!opened||busy||document.hidden||!(cfg.key||cfg.gkey)||cfg.auto===false||!tasks.length||Date.now()-load("last",0)<3600000)return;
-store("last",Date.now());
-try{const recent=tasks.filter(t=>t.to!=="auto").slice(0,5).map(t=>t.name+": "+t.title+"\n"+t.result.slice(0,500)).join("\n\n");
-const daily=getDailyTested();
-const a=await ask(TEAM[0],[{role:"user",text:`Tinjau pekerjaan berikut. Target hari ini: ${daily.length}/5 produk TERUJI (${daily.map(p=>p.name).join(", ")||"belum ada"}).
-Tulis maksimal 5 pelajaran singkat agar tim bekerja lebih baik, lebih kolaboratif, dan lebih cepat mencapai target 5 produk teruji/hari. Fokus pada kualitas produk (sesuai harga, terukur, teruji, maksimal). Jangan menghapus apa pun.
-
-${recent}`}]);
-cfg.learn=a.slice(0,1500);store("cfg",cfg);tasks.unshift({to:"auto",name:"Direktur",title:"Optimalisasi otomatis",result:a,date:new Date().toLocaleString("id-ID")});store("tasks",tasks);
-addLog("Whisky","Semua Agency","Optimalisasi otomatis selesai & sinkronisasi pelajaran kerja");
-}catch{}
-}
-setInterval(optimize,60000);
-$("ping").onclick=async()=>{$("save").click();if(!(cfg.key||cfg.gkey)){$("saved").textContent="Kunci API belum diisi";return}
-$("saved").textContent="Menguji...";const out=[],body=JSON.stringify({contents:[{role:"user",parts:[{text:"Balas: ok"}]}]});
-for(const [n,k,fn] of [["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]]){if(!k){out.push("➖ "+n+": belum diisi");continue}
-try{const {m}=await fn(body);out.push("✅ "+n+" terhubung ("+m+")")}catch(e){out.push("❌ "+n+": "+e.message)}}
-$("saved").style.cssText="display:block;white-space:pre-line";$("saved").textContent=out.join("\n")};
-const mods=load("mods",{});
-document.querySelectorAll("[data-mod]").forEach(card=>{const t=card.dataset.mod,body=el("div","modbody"),b=el("button","tg");
-while(card.firstChild)body.append(card.firstChild);
-const paint=()=>{const on=mods[t]??card.dataset.open==="1";b.className="tg"+(on?" live":"");b.innerHTML='<span class="dot"></span><span></span><b>'+(on?"ON":"OFF")+'</b>';b.children[1].textContent=t;body.hidden=!on;return on};
-b.onclick=()=>{mods[t]=!paint();store("mods",mods);paint()};paint();card.append(b,body)});
-
-function compressImage(file,maxW=1400,quality=0.75){
-return new Promise(resolve=>{
-const img=new Image();
-img.onload=()=>{
-const canvas=document.createElement("canvas");
-const ratio=Math.min(1,maxW/img.width);
-canvas.width=img.width*ratio;canvas.height=img.height*ratio;
-canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-resolve(canvas.toDataURL("image/jpeg",quality));
-};
-img.onerror=()=>resolve(null);
-img.src=URL.createObjectURL(file);
-});
-}
-async function applyCustomBg(){
-const bg=localStorage.getItem("kantor_custom_bg");
-if(bg){document.documentElement.style.setProperty("--custom-bg",`url("${bg}")`)}
-else{document.documentElement.style.removeProperty("--custom-bg")}
-}
-applyCustomBg();
-let pendingBg=null;
-$("bgFile").onchange=async()=>{
-const f=$("bgFile").files[0];
-if(!f)return;
-$("bgStatus").textContent="Mengompres foto...";
-const dataUrl=await compressImage(f);
-if(!dataUrl){$("bgStatus").textContent="Gagal memproses foto.";return}
-pendingBg=dataUrl;
-$("bgStatus").textContent="Foto siap. Tekan 'Terapkan' untuk menyimpan.";
-};
-$("bgSave").onclick=async()=>{
-if(!pendingBg)return alert("Pilih foto dulu");
-const user=await currentUser;
-if(supabase&&user){
-  $("bgStatus").textContent="Mengupload ke cloud...";
-  try{
-    const blob=await (await fetch(pendingBg)).blob();
-    const path=`${user.id}/__bg__.jpg`;
-    const {error}=await supabase.storage.from("assets").upload(path,blob,{upsert:true});
-    if(error)throw error;
-  }catch(e){$("bgStatus").textContent="Gagal upload: "+e.message;return}
-}
-localStorage.setItem("kantor_custom_bg",pendingBg);
-applyCustomBg();
-pendingBg=null;
-$("bgStatus").textContent="✅ Background login berhasil disimpan.";
-$("bgFile").value="";
-};
-$("bgReset").onclick=async()=>{
-const user=await currentUser;
-if(supabase&&user){
-  try{await supabase.storage.from("assets").remove([`${user.id}/__bg__.jpg`])}catch{}
-}
-localStorage.removeItem("kantor_custom_bg");
-applyCustomBg();
-$("bgStatus").textContent="Background dikembalikan ke default.";
-};
-
-let sx=0,sy=0,swActive=false;
-const mainEl=document.querySelector("main");
-mainEl.addEventListener("touchstart",e=>{
-if(!$("lock").hidden||!$("emailScreen").hidden||e.touches.length!==1)return;
-const tag=e.target.tagName;
-if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
-sx=e.touches[0].clientX;sy=e.touches[0].clientY;swActive=true;
-},{passive:true});
-mainEl.addEventListener("touchend",e=>{
-if(!swActive||!$("lock").hidden||!$("emailScreen").hidden)return;
-swActive=false;
-const dx=e.changedTouches[0].clientX-sx;
-const dy=e.changedTouches[0].clientY-sy;
-if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.6){
-const idx=MAIN_MODS.indexOf(curView);
-if(idx!==-1){
-const next=dx<0?MAIN_MODS[(idx+1)%MAIN_MODS.length]:MAIN_MODS[(idx-1+MAIN_MODS.length)%MAIN_MODS.length];
-go(next);
-}
-}
-},{passive:true});
-
-async function init(){
-  if(!supabase){
-    opened=true;
-    setSyncStatus("⚠️ Mode lokal (isi anon key untuk cloud)");
-    const lastAct=Number(localStorage.getItem("kantor_last_active")||0);
-    const wasClosed=localStorage.getItem("kantor_app_closed")==="1";
-    const withinIdle=lastAct>0&&(Date.now()-lastAct)<IDLE_LIMIT;
-    if(!wasClosed&&withinIdle){
-      touch(true);
-      optimize();
-    }else{
-      unlock(true).then(()=>{opened=true;addLog("Whisky","Semua Agency","Kantor dibuka (mode lokal)");optimize()});
-    }
+function drawLogs() {
+  if (!logs.length) {
+    $("actList").replaceChildren(el("div", "actitem", "Belum ada aktivitas tercatat."));
     return;
   }
-  if(sessionStorage.getItem("joy_corp_unlocked")==="1"){
-    const {data:{session}}=await supabase.auth.getSession();
-    if(session){
-      currentUser=Promise.resolve(session.user);
-      $("userEmail").textContent=session.user.email;
-      setSyncStatus("✅ Tersambung");
-      enterApp();
-      return;
-    }
-  }
-  showEmailScreen();
+  $("actList").replaceChildren(...logs.map(item => {
+    const row = el("div", "actitem");
+    row.append(el("span", "", item.text), el("small", "", item.time));
+    return row;
+  }));
 }
-init();
+
+// ===== CHAT =====
+function drawChat() {
+  if (!now) return;
+  $("log").replaceChildren(...(chats[now[0]] || []).map(m =>
+    el("div", "msg" + (m.role === "user" ? " me" : ""), m.text)
+  ));
+}
+
+$("send").addEventListener("click", () => {
+  const q = $("text").value.trim();
+  if (!q || !now) return;
+  const h = chats[now[0]] || (chats[now[0]] = []);
+  h.push({ role: "user", text: q });
+  h.push({ role: "model", text: `[${now[2]}] Pesan diterima: ${q}` });
+  store("chats", chats);
+  addLog(`Chat ke ${now[2]}: "${q}"`);
+  $("text").value = "";
+  drawChat();
+});
+
+// ===== TASKS =====
+function drawTasks() {
+  $("taskList").replaceChildren(...(tasks.length ? tasks.map((t, i) => {
+    const c = el("div", "card");
+    const d = el("button", "alt", "Hapus");
+    d.type = "button";
+    d.addEventListener("click", () => {
+      tasks.splice(i, 1);
+      store("tasks", tasks);
+      drawTasks();
+    });
+    c.append(
+      el("b", "", (t.name || "Umum") + ": " + t.title),
+      el("p", "", t.date || ""),
+      el("div", "msg", t.result || ""),
+      d
+    );
+    return c;
+  }) : [el("div", "card", "Belum ada tugas")]));
+}
+
+$("tAdd").addEventListener("click", () => {
+  const name = $("tName").value.trim() || "Tim";
+  const title = $("tTitle").value.trim();
+  const result = $("tResult").value.trim() || "Dalam proses";
+  if (!title) return;
+  tasks.unshift({ name, title, result, date: new Date().toLocaleString("id-ID") });
+  store("tasks", tasks);
+  addLog(`Tugas baru: ${title} (${name})`);
+  $("tName").value = $("tTitle").value = $("tResult").value = "";
+  drawTasks();
+});
+
+// ===== FINANCE =====
+function drawFin() {
+  let total = 0;
+  finData.forEach(f => { total += f.type === "in" ? Number(f.amount) : -Number(f.amount); });
+  $("finList").innerHTML =
+    "<b>Saldo: Rp" + total.toLocaleString("id-ID") + "</b>" +
+    finData.map(f => "<div>" + (f.type === "in" ? "+ " : "- ") + f.desc + " - Rp" + Number(f.amount).toLocaleString("id-ID") + "</div>").join("");
+}
+
+$("finAdd").addEventListener("click", () => {
+  const amt = Number($("finAmount").value);
+  const desc = $("finDesc").value.trim();
+  const type = $("finType").value;
+  if (!amt || !desc) return;
+  finData.unshift({ id: Date.now(), amount: amt, type, desc });
+  store("fin", finData);
+  addLog(`Keuangan (${type === "in" ? "Masuk" : "Keluar"}): ${desc} Rp${amt.toLocaleString("id-ID")}`);
+  $("finAmount").value = $("finDesc").value = "";
+  drawFin();
+});
+
+// ===== ASSETS =====
+function drawAssets() {
+  $("assetList").replaceChildren(...assets.map((a, i) => {
+    const d = el("div", "card");
+    d.textContent = a.name + " ";
+    const del = el("button", "alt", "Hapus");
+    del.type = "button";
+    del.addEventListener("click", () => {
+      assets.splice(i, 1);
+      store("assets", assets);
+      drawAssets();
+    });
+    d.append(del);
+    return d;
+  }));
+}
+
+$("file").addEventListener("change", () => {
+  for (const f of $("file").files) {
+    assets.push({ name: f.name, date: new Date().toISOString() });
+    addLog(`Aset ditambahkan: ${f.name}`);
+  }
+  store("assets", assets);
+  $("file").value = "";
+  drawAssets();
+});
+
+// ===== KATALOG =====
+function drawP() {
+  $("pList").replaceChildren(...prods.map((p, i) => {
+    const d = el("div", "card");
+    d.textContent = p.n + (p.p ? " - " + p.p : "") + " ";
+    const del = el("button", "alt", "Hapus");
+    del.type = "button";
+    del.addEventListener("click", () => {
+      prods.splice(i, 1);
+      store("prods", prods);
+      drawP();
+    });
+    d.append(del);
+    return d;
+  }));
+}
+
+$("pAdd").addEventListener("click", () => {
+  const n = $("pName").value.trim();
+  const p = $("pPrice").value.trim();
+  const d = $("pDesc").value.trim();
+  if (!n) return;
+  prods.unshift({ n, p, d });
+  store("prods", prods);
+  addLog(`Katalog ditambah: ${n}`);
+  $("pName").value = $("pPrice").value = $("pDesc").value = "";
+  drawP();
+});
+
+// ===== CUSTOMERS =====
+function drawC() {
+  $("cList").replaceChildren(...custs.map((c, i) => {
+    const d = el("div", "card");
+    d.textContent = c.n + (c.w ? " - " + c.w : "") + " ";
+    const del = el("button", "alt", "Hapus");
+    del.type = "button";
+    del.addEventListener("click", () => {
+      custs.splice(i, 1);
+      store("custs", custs);
+      drawC();
+    });
+    d.append(del);
+    return d;
+  }));
+}
+
+$("cAdd").addEventListener("click", () => {
+  const n = $("cName").value.trim();
+  const w = $("cWa").value.trim();
+  const d = $("cNeed").value.trim();
+  if (!n) return;
+  custs.unshift({ n, w, d });
+  store("custs", custs);
+  addLog(`Pelanggan disimpan: ${n}`);
+  $("cName").value = $("cWa").value = $("cNeed").value = "";
+  drawC();
+});
+
+// ===== RESET =====
+$("reset").addEventListener("click", () => {
+  if (confirm("Hapus semua data?")) {
+    Object.keys(memStore).forEach(k => delete memStore[k]);
+    try {
+      ["chats", "tasks", "logs", "fin", "prods", "custs", "assets"].forEach(k => localStorage.removeItem("joy_" + k));
+    } catch {}
+    location.reload();
+  }
+});
+
+// ===== INIT =====
+$("modeStatus").textContent = storageAvailable ? "Lokal (localStorage)" : "Memori Sementara (localStorage diblokir)";
+show("office");
 </script>
 </body>
 </html>
