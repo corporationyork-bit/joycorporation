@@ -1,33 +1,34 @@
 {
   "used_fingerprints": [
-    "1cd994bd38ec4683",
-    "ed169353e361ede4",
-    "b2f2e8408599f8ca",
-    "f6030f6114b6c18b",
-    "f4fc32e9477a3d63",
     "34484b715e4ffcce",
-    "660440e89fe0f544",
+    "f9c0c4ff367c994e",
+    "543022fe7cca166a",
+    "f4fc32e9477a3d63",
     "1057d258ef366d50",
     "e32b1854f1ec70f7",
+    "b2f2e8408599f8ca",
     "080128273dcfba35",
+    "1cd994bd38ec4683",
     "a0351e852e994642",
-    "a1b2c3d4e5f60718",
-    "f9c0c4ff367c994e"
+    "660440e89fe0f544",
+    "f6030f6114b6c18b",
+    "ed169353e361ede4",
+    "a1b2c3d4e5f60718"
   ],
   "used_base_titles": [
-    "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?",
-    "Kenapa Nostalgia Sering Muncul Saat Hidup Sedang Penuh Tekanan?",
     "Kenapa Tidur Berkualitas Adalah Pondasi Kesehatan Mental?",
     "Kebiasaan Menunda Sering Kali Soal Mengatur Emosi",
+    "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?",
+    "Kenapa Orang yang Terlalu Mandiri Susah Minta Tolong?",
+    "Kenapa Nostalgia Sering Muncul Saat Hidup Sedang Penuh Tekanan?",
+    "Beda Tenang yang Sehat dengan Memendam Masalah",
     "Tanda Kamu Sebenarnya Lelah Emosional, Bukan Pemalas",
-    "Kenapa Lingkungan Sangat Mempengaruhi Pola Pikir Harianmu?",
+    "Kenapa Kepala Sering Ramai Justru Saat Kamar Sudah Sepi?",
     "Kenapa Sulit Bilang Tidak Meski Hati Sudah Keberatan?",
     "Tiga Kebiasaan Kecil yang Menenangkan Sistem Saraf dalam 60 Detik",
+    "Kenapa Lingkungan Sangat Mempengaruhi Pola Pikir Harianmu?",
     "Cara Berhenti Menyalahkan Diri Sendiri atas Hal di Luar Kendali",
-    "Beda Tenang yang Sehat dengan Memendam Masalah",
-    "Efek Spotlight: Orang Lain Tidak Memperhatikanmu Sebanyak Itu",
-    "Kenapa Orang yang Terlalu Mandiri Susah Minta Tolong?",
-    "Kenapa Kepala Sering Ramai Justru Saat Kamar Sudah Sepi?"
+    "Efek Spotlight: Orang Lain Tidak Memperhatikanmu Sebanyak Itu"
   ],
   "runs": [
     {
@@ -241,7 +242,7 @@
     {
       "date": "2026-12-21",
       "category": "psikologi",
-      "count": 1,
+      "count": 2,
       "request_prompt": "",
       "videos": [
         {
@@ -254,6 +255,18 @@
           "topic_source": "psikologi_berdekatan",
           "theme": "navy_amber",
           "fingerprint": "34484b715e4ffcce",
+          "review_status": "pending_review"
+        },
+        {
+          "slot": 2,
+          "asset_path": "asset/2026-12-21_v01_543022fe7cca166a.mp4",
+          "file": "2026-12-21_v01_543022fe7cca166a.mp4",
+          "video_url": "./asset/2026-12-21_v01_543022fe7cca166a.mp4",
+          "title": "Kenapa Nostalgia Sering Muncul Saat Hidup Sedang Penuh Tekanan?",
+          "description": "Tiba-tiba kangen masa lalu bukan berarti kamu gagal bergerak maju.\n\nSecara psikologis, nostalgia berfungsi sebagai penyeimbang emosi ketika masa kini terasa tidak pasti. Otak memanggil kenangan hangat untuk mengingatkan bahwa kamu pernah melewati masa sulit sebelumnya.\n\n#psikologi #emosi #refleksi",
+          "topic_source": "psikologi_berdekatan",
+          "theme": "navy_amber",
+          "fingerprint": "543022fe7cca166a",
           "review_status": "pending_review"
         }
       ]
