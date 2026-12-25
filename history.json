@@ -1,39 +1,40 @@
 {
   "used_fingerprints": [
-    "f9c0c4ff367c994e",
     "e32b1854f1ec70f7",
-    "a0351e852e994642",
-    "f6030f6114b6c18b",
-    "1cd994bd38ec4683",
-    "f4fc32e9477a3d63",
-    "660440e89fe0f544",
-    "44656da2ebcde2b7",
-    "34484b715e4ffcce",
-    "0d4c9c76f6aed008",
-    "f307c859fe5296fb",
-    "b2f2e8408599f8ca",
-    "543022fe7cca166a",
-    "080128273dcfba35",
-    "a75a6718775c6517",
     "ed169353e361ede4",
-    "1057d258ef366d50",
+    "0d4c9c76f6aed008",
+    "a0351e852e994642",
+    "a75a6718775c6517",
     "a1b2c3d4e5f60718",
-    "3a82a236ede17185"
+    "1cd994bd38ec4683",
+    "543022fe7cca166a",
+    "f9c0c4ff367c994e",
+    "1057d258ef366d50",
+    "f307c859fe5296fb",
+    "44656da2ebcde2b7",
+    "3a82a236ede17185",
+    "c8c44d80619be6b3",
+    "f4fc32e9477a3d63",
+    "34484b715e4ffcce",
+    "080128273dcfba35",
+    "f6030f6114b6c18b",
+    "b2f2e8408599f8ca",
+    "660440e89fe0f544"
   ],
   "used_base_titles": [
     "Cara Berhenti Menyalahkan Diri Sendiri atas Hal di Luar Kendali",
-    "Kenapa Sulit Bilang Tidak Meski Hati Sudah Keberatan?",
-    "Tanda Kamu Sebenarnya Lelah Emosional, Bukan Pemalas",
-    "Kenapa Lingkungan Sangat Mempengaruhi Pola Pikir Harianmu?",
-    "Kenapa Orang yang Terlalu Mandiri Susah Minta Tolong?",
-    "Kenapa Tidur Berkualitas Adalah Pondasi Kesehatan Mental?",
-    "Kenapa Nostalgia Sering Muncul Saat Hidup Sedang Penuh Tekanan?",
+    "Kebiasaan Menunda Sering Kali Soal Mengatur Emosi",
     "Tiga Kebiasaan Kecil yang Menenangkan Sistem Saraf dalam 60 Detik",
     "Beda Tenang yang Sehat dengan Memendam Masalah",
+    "Kenapa Orang yang Terlalu Mandiri Susah Minta Tolong?",
+    "Kenapa Kepala Sering Ramai Justru Saat Kamar Sudah Sepi?",
+    "Kenapa Sulit Bilang Tidak Meski Hati Sudah Keberatan?",
+    "Tanda Kamu Sebenarnya Lelah Emosional, Bukan Pemalas",
+    "Kenapa Nostalgia Sering Muncul Saat Hidup Sedang Penuh Tekanan?",
+    "Kenapa Lingkungan Sangat Mempengaruhi Pola Pikir Harianmu?",
     "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?",
-    "Efek Spotlight: Orang Lain Tidak Memperhatikanmu Sebanyak Itu",
-    "Kebiasaan Menunda Sering Kali Soal Mengatur Emosi",
-    "Kenapa Kepala Sering Ramai Justru Saat Kamar Sudah Sepi?"
+    "Kenapa Tidur Berkualitas Adalah Pondasi Kesehatan Mental?",
+    "Efek Spotlight: Orang Lain Tidak Memperhatikanmu Sebanyak Itu"
   ],
   "runs": [
     {
@@ -356,6 +357,26 @@
           "topic_source": "psikologi_utama",
           "theme": "navy_amber",
           "fingerprint": "a75a6718775c6517",
+          "review_status": "pending_review"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "category": "psikologi",
+      "count": 1,
+      "request_prompt": "",
+      "videos": [
+        {
+          "slot": 1,
+          "asset_path": "asset/2026-12-25_v01_c8c44d80619be6b3.mp4",
+          "file": "2026-12-25_v01_c8c44d80619be6b3.mp4",
+          "video_url": "./asset/2026-12-25_v01_c8c44d80619be6b3.mp4",
+          "title": "Cara Berhenti Menyalahkan Diri Sendiri atas Hal di Luar Kendali",
+          "description": "Tidak semua hasil yang meleset adalah bukti kamu kurang berusaha.\n\nMembedakan lingkaran kendali membantu otak berhenti membuang energi pada reaksi orang lain atau keadaan yang tak bisa diubah. Fokuskan tenaga hanya pada keputusanmu berikutnya.\n\n#psikologi #stoikisme #ketenangan",
+          "topic_source": "psikologi_utama",
+          "theme": "navy_amber",
+          "fingerprint": "c8c44d80619be6b3",
           "review_status": "pending_review"
         }
       ]
