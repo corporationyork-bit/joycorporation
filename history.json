@@ -1,43 +1,44 @@
 {
   "used_fingerprints": [
-    "34484b715e4ffcce",
-    "1cd994bd38ec4683",
-    "9a62927415a8e7b6",
-    "3a82a236ede17185",
-    "080128273dcfba35",
-    "543022fe7cca166a",
     "a75a6718775c6517",
+    "d5a848b4aa2e0a8f",
+    "3a82a236ede17185",
+    "a1b2c3d4e5f60718",
     "e32b1854f1ec70f7",
-    "6abdcfe4cd4d9df6",
     "660440e89fe0f544",
-    "b2f2e8408599f8ca",
-    "ed169353e361ede4",
+    "6abdcfe4cd4d9df6",
     "c8c44d80619be6b3",
     "1057d258ef366d50",
-    "a0351e852e994642",
-    "f6030f6114b6c18b",
-    "adafddde7a2c88e1",
-    "f4fc32e9477a3d63",
-    "44656da2ebcde2b7",
-    "f9c0c4ff367c994e",
-    "0d4c9c76f6aed008",
     "f307c859fe5296fb",
-    "a1b2c3d4e5f60718"
+    "34484b715e4ffcce",
+    "f9c0c4ff367c994e",
+    "543022fe7cca166a",
+    "adafddde7a2c88e1",
+    "44656da2ebcde2b7",
+    "0d4c9c76f6aed008",
+    "ed169353e361ede4",
+    "1cd994bd38ec4683",
+    "b2f2e8408599f8ca",
+    "9a62927415a8e7b6",
+    "f4fc32e9477a3d63",
+    "080128273dcfba35",
+    "a0351e852e994642",
+    "f6030f6114b6c18b"
   ],
   "used_base_titles": [
-    "Beda Tenang yang Sehat dengan Memendam Masalah",
+    "Tanda Kamu Sebenarnya Lelah Emosional, Bukan Pemalas",
     "Kenapa Orang yang Terlalu Mandiri Susah Minta Tolong?",
+    "Efek Spotlight: Orang Lain Tidak Memperhatikanmu Sebanyak Itu",
     "Kenapa Lingkungan Sangat Mempengaruhi Pola Pikir Harianmu?",
     "Kenapa Tidur Berkualitas Adalah Pondasi Kesehatan Mental?",
-    "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?",
-    "Tiga Kebiasaan Kecil yang Menenangkan Sistem Saraf dalam 60 Detik",
-    "Kebiasaan Menunda Sering Kali Soal Mengatur Emosi",
-    "Kenapa Nostalgia Sering Muncul Saat Hidup Sedang Penuh Tekanan?",
-    "Tanda Kamu Sebenarnya Lelah Emosional, Bukan Pemalas",
+    "Kenapa Kepala Sering Ramai Justru Saat Kamar Sudah Sepi?",
     "Cara Berhenti Menyalahkan Diri Sendiri atas Hal di Luar Kendali",
-    "Efek Spotlight: Orang Lain Tidak Memperhatikanmu Sebanyak Itu",
     "Kenapa Sulit Bilang Tidak Meski Hati Sudah Keberatan?",
-    "Kenapa Kepala Sering Ramai Justru Saat Kamar Sudah Sepi?"
+    "Kebiasaan Menunda Sering Kali Soal Mengatur Emosi",
+    "Beda Tenang yang Sehat dengan Memendam Masalah",
+    "Kenapa Nostalgia Sering Muncul Saat Hidup Sedang Penuh Tekanan?",
+    "Tiga Kebiasaan Kecil yang Menenangkan Sistem Saraf dalam 60 Detik",
+    "Pernah Ngerasa Kepala Berisik Padahal Kamar Udah Sepi?"
   ],
   "runs": [
     {
@@ -424,6 +425,26 @@
           "topic_source": "psikologi_berdekatan",
           "theme": "navy_amber",
           "fingerprint": "9a62927415a8e7b6",
+          "review_status": "pending_review"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "category": "psikologi",
+      "count": 1,
+      "request_prompt": "",
+      "videos": [
+        {
+          "slot": 1,
+          "asset_path": "asset/2026-12-27_v01_d5a848b4aa2e0a8f.mp4",
+          "file": "2026-12-27_v01_d5a848b4aa2e0a8f.mp4",
+          "video_url": "./asset/2026-12-27_v01_d5a848b4aa2e0a8f.mp4",
+          "title": "Tanda Kamu Sebenarnya Lelah Emosional, Bukan Pemalas",
+          "description": "Susah mulai kerja padahal tugasnya kelihatan sepele?\n\nKelelahan emosional membuat sistem saraf berada di mode bertahan. Akibatnya energi mental habis sebelum kamu sempat bergerak. Mulai dari langkah paling kecil selama dua menit sering kali cukup untuk memutus kebuntuan.\n\n#psikologi #burnout #selfcare",
+          "topic_source": "psikologi_utama",
+          "theme": "navy_amber",
+          "fingerprint": "d5a848b4aa2e0a8f",
           "review_status": "pending_review"
         }
       ]
